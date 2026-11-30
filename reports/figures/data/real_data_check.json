@@ -201,6 +201,26 @@
    "median_non_claimants": 5.3315
   }
  ],
+ "fleet_per_doubling": {
+  "km_per_week": {
+   "rate_ratio": 1.2102013200955017,
+   "lo": 0.9054266142880438,
+   "hi": 1.7440089128507563,
+   "median_synthetic_units": 19584.04542684486
+  },
+  "harsh_braking": {
+   "rate_ratio": 0.9675818466063233,
+   "lo": 0.7859774244588051,
+   "hi": 1.1324958073791171,
+   "median_synthetic_units": 1.0064053582808214
+  },
+  "harsh_acceleration": {
+   "rate_ratio": 0.9744947789067299,
+   "lo": 0.795509680643548,
+   "hi": 1.1104995518383853,
+   "median_synthetic_units": 0.1169929403341391
+  }
+ },
  "detectable_rate_ratio_80pct_power": 1.4273244510696652,
  "tests": 13,
  "expected_false_positives_at_5pct": 0.65,
@@ -209,19 +229,31 @@
    "synthetic_feature": "tm_annual_miles",
    "rate_ratio_per_sd": 2.9428585940673706,
    "lo": 2.781025852956871,
-   "hi": 3.1141086644225777
+   "hi": 3.1141086644225777,
+   "rate_ratio_per_doubling": 1.8769009567462227,
+   "per_doubling_lo": 1.815986148596827,
+   "per_doubling_hi": 1.9398590700467866,
+   "median": 4380.476711436699
   },
   "harsh_braking": {
    "synthetic_feature": "Brake.08miles",
    "rate_ratio_per_sd": 1.3828744430384827,
    "lo": 1.3354681309351593,
-   "hi": 1.4319635795950292
+   "hi": 1.4319635795950292,
+   "rate_ratio_per_doubling": 1.3076291783199467,
+   "per_doubling_lo": 1.2704279325755423,
+   "per_doubling_hi": 1.3459197677803145,
+   "median": 6.0
   },
   "harsh_acceleration": {
    "synthetic_feature": "Accel.08miles",
    "rate_ratio_per_sd": 1.2241853504814875,
    "lo": 1.186536316887056,
-   "hi": 1.2630289954084344
+   "hi": 1.2630289954084344,
+   "rate_ratio_per_doubling": 1.1654558190116542,
+   "per_doubling_lo": 1.1382219052100695,
+   "per_doubling_hi": 1.1933413509709612,
+   "median": 1.0
   }
  }
 }
