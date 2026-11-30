@@ -1,6 +1,8 @@
 PY ?= python
 
 .PHONY: install data facts report report-fast realdata figures site test lint all clean
+# each step reads the previous one's outputs, so `make -j all` must still run them in order
+.NOTPARALLEL:
 
 install:            ## install the package with dev tools
 	$(PY) -m pip install -e ".[dev]"
