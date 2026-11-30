@@ -55,6 +55,9 @@ BASE_PARAMS = {
     "monotone_constraints_method": "advanced",
     "verbose": -1,
     "num_threads": 0,
+    # Same result whatever the thread count: fixed row-wise histograms, deterministic sums.
+    "deterministic": True,
+    "force_row_wise": True,
 }
 
 GRID = {

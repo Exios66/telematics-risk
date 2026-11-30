@@ -51,7 +51,8 @@ def proxy_auc(df: pd.DataFrame, features: list[str], target: pd.Series, seed: in
     oof = np.zeros(len(y))
     for tr, va in StratifiedKFold(3, shuffle=True, random_state=seed).split(X, y):
         m = lgb.LGBMClassifier(n_estimators=300, learning_rate=0.05, num_leaves=31,
-                               verbose=-1, random_state=seed)
+                               verbose=-1, random_state=seed,
+                               deterministic=True, force_row_wise=True)
         m.fit(X.iloc[tr], y[tr])
         oof[va] = m.predict_proba(X.iloc[va])[:, 1]
     from sklearn.metrics import roc_auc_score
@@ -72,7 +73,7 @@ def proxy_r2(df: pd.DataFrame, features: list[str], target: pd.Series, seed: int
     oof = np.zeros(len(y))
     for tr, va in KFold(3, shuffle=True, random_state=seed).split(X):
         m = lgb.LGBMRegressor(n_estimators=300, learning_rate=0.05, num_leaves=31, verbose=-1,
-                              random_state=seed)
+                              random_state=seed, deterministic=True, force_row_wise=True)
         m.fit(X.iloc[tr], y[tr])
         oof[va] = m.predict(X.iloc[va])
     return float(1 - np.sum((y - oof) ** 2) / np.sum((y - y.mean()) ** 2))
