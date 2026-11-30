@@ -21,6 +21,18 @@ def sha256(path: Path) -> str:
     return h.hexdigest()
 
 
+# Some hosts (Mendeley Data) refuse urllib's default "Python-urllib/3.x" agent with a 403.
+USER_AGENT = "telematics-risk/0.1 (+python-urllib)"
+
+
+def fetch(url: str, dest: Path) -> None:
+    """Stream ``url`` to ``dest``, sending a named User-Agent."""
+    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+    with urllib.request.urlopen(req, timeout=120) as resp, open(dest, "wb") as f:
+        while chunk := resp.read(1 << 20):
+            f.write(chunk)
+
+
 def download(dest_dir: Path = C.DATA_RAW, force: bool = False) -> Path:
     """Fetch the CSV from the authors' host and verify its checksum."""
     dest_dir.mkdir(parents=True, exist_ok=True)
@@ -32,7 +44,7 @@ def download(dest_dir: Path = C.DATA_RAW, force: bool = False) -> Path:
                              f"expected {C.DATA_SHA256}; delete it and run `make data` again")
         return path
     tmp = path.with_suffix(".part")
-    urllib.request.urlretrieve(C.DATA_URL, tmp)
+    fetch(C.DATA_URL, tmp)
     digest = sha256(tmp)
     if digest != C.DATA_SHA256:
         tmp.unlink()

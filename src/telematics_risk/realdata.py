@@ -21,7 +21,6 @@ Usage: ``python -m telematics_risk.realdata``
 from __future__ import annotations
 
 import json
-import urllib.request
 
 import numpy as np
 import pandas as pd
@@ -29,7 +28,7 @@ import statsmodels.api as sm
 from sklearn.metrics import roc_auc_score
 
 from . import config as C
-from .data import sha256
+from .data import fetch, sha256
 
 FLEET_DIR = C.DATA_RAW / "irish_fleet"
 FLEET_FILE = "weekly_driving_profiles.csv"
@@ -73,7 +72,7 @@ def download(force: bool = False):
                              "`make realdata` again")
         return path
     tmp = path.with_suffix(".part")
-    urllib.request.urlretrieve(FLEET_URL, tmp)
+    fetch(FLEET_URL, tmp)
     if sha256(tmp) != FLEET_SHA256:
         tmp.unlink()
         raise ValueError("Checksum mismatch for the fleet file")
