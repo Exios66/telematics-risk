@@ -528,10 +528,11 @@ footer { margin-top: 64px; padding-top: 20px; border-top: 1px solid var(--border
   function chart4(host) {
     const sel = document.createElement("div"); sel.className = "controls"; host.appendChild(sel);
     const models = [["gbm", "LightGBM"], ["glm_telematics", "Telematics GLM"], ["glm_traditional", "Traditional GLM"]];
-    sel.innerHTML = models.map(([k, s], i) => `<button type="button" data-k="${k}" aria-pressed="${i === 0}">${s}</button>`).join("");
+    const k0 = host.dataset.k || "gbm";
+    sel.innerHTML = models.map(([k, s]) => `<button type="button" data-k="${k}" aria-pressed="${k === k0}">${s}</button>`).join("");
     const body = document.createElement("div"); host.appendChild(body);
     function draw(k) {
-      body.innerHTML = "";
+      body.innerHTML = ""; host.dataset.k = k;
       const rows = D.chart4.deciles[k];
       const se = rows.map((r) => Math.sqrt(Math.max(r.claims, 1)) / r.exposure);
       const lo = Math.max(1e-4, Math.min(...rows.map((r) => r.expected_freq), ...rows.map((r, i) => Math.max(r.actual_freq - 1.96 * se[i], 1e-4))) * 0.7);
@@ -560,7 +561,7 @@ footer { margin-top: 64px; padding-top: 20px; border-top: 1px solid var(--border
     }
     sel.addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return;
       sel.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === b)); draw(b.dataset.k); });
-    draw("gbm");
+    draw(k0);
   }
 
   /* ================= Chart 5: SHAP beeswarm + driver waterfall ================= */
@@ -628,8 +629,8 @@ footer { margin-top: 64px; padding-top: 20px; border-top: 1px solid var(--border
       legend(body, [["up", "raises predicted frequency", "box"], ["down", "lowers it", "box"]]);
       table(body, ["Feature", "Value", "SHAP (log scale)", "Multiplier"], steps.map((s) => [label(s.feature), s.value, fmt(s.shap, 3), "×" + fmt(Math.exp(s.shap))]));
     }
-    ctl.querySelector("select").addEventListener("change", (e) => draw(e.target.value));
-    const first = drivers.find((d) => d.tier === 5) || drivers[0];
+    ctl.querySelector("select").addEventListener("change", (e) => { host.dataset.driver = e.target.value; draw(e.target.value); });
+    const first = drivers.find((d) => d.driver === host.dataset.driver) || drivers.find((d) => d.tier === 5) || drivers[0];
     ctl.querySelector("select").value = first.driver; draw(first.driver);
   }
 
@@ -648,8 +649,11 @@ footer { margin-top: 64px; padding-top: 20px; border-top: 1px solid var(--border
     wrap.appendChild(left); wrap.appendChild(right);
     const stats = document.createElement("div"); stats.className = "stat-row"; host.appendChild(stats);
     const tabHost = document.createElement("div"); host.appendChild(tabHost);
-    let prog = "surcharge_and_discount", ver = "all_factors";
+    let prog = host.dataset.prog || "surcharge_and_discount", ver = host.dataset.ver || "all_factors";
+    ctl.querySelectorAll("[data-p]").forEach((x) => x.setAttribute("aria-pressed", x.dataset.p === prog));
+    ctl.querySelectorAll("[data-v]").forEach((x) => x.setAttribute("aria-pressed", x.dataset.v === ver));
     function draw() {
+      host.dataset.prog = prog; host.dataset.ver = ver;
       left.innerHTML = ""; right.innerHTML = ""; stats.innerHTML = ""; tabHost.innerHTML = "";
       const P = c.programs[prog];
       const fac = tiers.map((r) => P.factors[String(r.tier)]);
