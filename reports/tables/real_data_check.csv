@@ -1,0 +1,14 @@
+feature,label,mirrors_synthetic,claims_per_driver_top_half,claims_per_driver_bottom_half,rate_ratio_per_sd,rr_lo,rr_hi,auc,auc_lo,auc_hi,median_claimants,median_non_claimants
+km_per_week,Kilometres per week,tm_annual_miles,0.1695,0.1808,1.1632,0.9259,1.5588,0.5378,0.4634,0.6149,593.6526,608.6313
+motorway,Share on motorways,,0.2147,0.1356,1.3257,1.0331,1.6696,0.5697,0.4848,0.6489,0.2334,0.205
+rural,Share on rural roads,,0.1638,0.1864,0.9947,0.8209,1.2408,0.4999,0.4261,0.5772,0.4078,0.4066
+congested,Share in congestion,,0.1864,0.1638,0.9149,0.6799,1.1404,0.4855,0.403,0.5622,0.0162,0.0148
+harsh_braking,Harsh braking,Brake.08miles,0.1638,0.1864,0.941,0.7018,1.1309,0.5123,0.4353,0.5881,0.5885,0.6277
+harsh_acceleration,Harsh acceleration,Accel.08miles,0.1977,0.1525,0.9416,0.6485,1.1392,0.5255,0.4443,0.6118,0.1199,0.0692
+speeding_serious,Serious speeding (20+ km/h over),,0.1582,0.1921,0.9143,0.7188,1.1379,0.4559,0.3789,0.5329,4.1671,5.0219
+forward_collision,Forward-collision warnings,,0.1977,0.1525,0.976,0.7783,1.2009,0.4878,0.4032,0.5657,18.3469,16.1061
+too_close_distance,Tailgating warnings,,0.1695,0.1808,1.0333,0.804,1.3712,0.496,0.4069,0.5869,26.3663,31.1348
+distracted_driver,Distraction warnings,,0.1977,0.1525,1.0791,0.8285,1.3643,0.5303,0.4503,0.6103,4.9379,3.4897
+driver_making_calls,Phone-call warnings,,0.1921,0.1582,1.0917,0.8654,1.3428,0.5529,0.474,0.6332,2.4691,1.7866
+fatigue_driving,Fatigue warnings,,0.1977,0.1525,1.1173,0.8378,1.4141,0.5369,0.4542,0.6228,1.603,1.2661
+lane_departure,Lane departures without indicator,,0.2147,0.1356,1.3466,1.0308,1.7741,0.588,0.5032,0.6707,19.6531,5.3315

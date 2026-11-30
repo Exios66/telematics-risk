@@ -1,0 +1,11 @@
+a,b,strength
+Annual.pct.driven,tm_annual_miles,0.05216823817898542
+policy_term,Accel.06miles,0.04739916695614171
+Car.age,Annual.pct.driven,0.04370696482380336
+Annual.pct.driven,Avgdays.week,0.04137575568480426
+Pct.drive.thr,Pct.drive.rush am,0.03900857499883407
+Annual.pct.driven,Pct.drive.sat,0.03756751219918094
+Annual.pct.driven,Pct.drive.rush pm,0.03491079294601029
+Car.age,Pct.drive.rush am,0.033862363434320815
+Annual.pct.driven,Left.turn.intensity08,0.03378182941380914
+Credit.score,Annual.pct.driven,0.032812974911355305
