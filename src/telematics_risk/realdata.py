@@ -105,8 +105,16 @@ def _rate_ratio(x: np.ndarray, y: np.ndarray) -> float:
     return float(np.exp(r.params[1]))
 
 
+def doubling_step(median: float) -> float:
+    """Change in log1p(x) when x doubles from its median. The Poisson slope is on log1p(x),
+    which tracks log(x) only for large x (mileage); for rates near or below 1 per 1,000 miles
+    one doubling moves log1p(x) by much less than ln 2. exp(slope * step) is therefore the
+    rate ratio for a doubling at the median, defined the same way in every population."""
+    return float(np.log1p(2 * median) - np.log1p(median))
+
+
 def _log_slope(x: np.ndarray, y: np.ndarray, offset=None) -> float:
-    """Poisson slope on log1p(x), unstandardized: 2**slope is the rate ratio per doubling."""
+    """Poisson slope on log1p(x), unstandardized (see ``doubling_step`` for its use)."""
     r = sm.GLM(y, sm.add_constant(np.log1p(x)), family=sm.families.Poisson(),
                offset=offset).fit()
     return float(r.params[1])
@@ -146,9 +154,10 @@ def analyse(drivers: pd.DataFrame, n_boot: int = 2000, seed: int = 0) -> dict:
     for col, k in TO_SYNTHETIC_UNITS.items():
         x = drivers[col].to_numpy(float) * k
         boots = [_log_slope(x[i], y[i]) for i in idx if any_claim[i].min() != any_claim[i].max()]
-        per_doubling[col] = {"rate_ratio": float(2 ** _log_slope(x, y)),
-                             "lo": float(2 ** np.quantile(boots, 0.025)),
-                             "hi": float(2 ** np.quantile(boots, 0.975)),
+        step = doubling_step(float(np.median(x)))  # > 0, so it preserves interval order
+        per_doubling[col] = {"rate_ratio": float(np.exp(_log_slope(x, y) * step)),
+                             "lo": float(np.exp(np.quantile(boots, 0.025) * step)),
+                             "hi": float(np.exp(np.quantile(boots, 0.975) * step)),
                              "median_synthetic_units": float(np.median(x))}
     return {
         "drivers": len(drivers), "claims": int(y.sum()), "claimants": int(any_claim.sum()),
@@ -186,10 +195,11 @@ def synthetic_comparators() -> dict:
         x = tr[syn].to_numpy(float)
         d = sm.GLM(y, sm.add_constant(np.log1p(x)), family=sm.families.Poisson(),
                    offset=off).fit()
-        d_lo, d_hi = 2 ** d.conf_int()[1]
+        step = doubling_step(float(np.median(x)))
+        d_lo, d_hi = np.exp(d.conf_int()[1] * step)
         out[real] = {"synthetic_feature": syn, "rate_ratio_per_sd": float(np.exp(r.params[1])),
                      "lo": float(lo), "hi": float(hi),
-                     "rate_ratio_per_doubling": float(2 ** d.params[1]),
+                     "rate_ratio_per_doubling": float(np.exp(d.params[1] * step)),
                      "per_doubling_lo": float(d_lo), "per_doubling_hi": float(d_hi),
                      "median": float(np.median(x))}
     return out
