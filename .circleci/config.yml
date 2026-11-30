@@ -1,0 +1,42 @@
+# Lint and test on Python 3.11 and 3.13. Tests use a generated fixture with the dataset's
+# schema, so the CSV is never downloaded here.
+version: 2.1
+
+jobs:
+  test:
+    parameters:
+      python:
+        type: string
+    docker:
+      - image: cimg/python:<< parameters.python >>
+    steps:
+      - checkout
+      - restore_cache:
+          keys:
+            - pip-v1-<< parameters.python >>-{{ checksum "pyproject.toml" }}
+            - pip-v1-<< parameters.python >>-
+      - run:
+          name: Install
+          command: python -m pip install -e ".[dev]"
+      - save_cache:
+          key: pip-v1-<< parameters.python >>-{{ checksum "pyproject.toml" }}
+          paths:
+            - ~/.cache/pip
+      - run:
+          name: Lint
+          command: python -m ruff check src tests
+      - run:
+          name: Test
+          command: |
+            mkdir -p test-results
+            python -m pytest --junitxml=test-results/junit.xml
+      - store_test_results:
+          path: test-results
+
+workflows:
+  ci:
+    jobs:
+      - test:
+          matrix:
+            parameters:
+              python: ["3.11", "3.13"]

@@ -8,3 +8,4 @@ __pycache__/
 # The dataset is downloaded, never committed (see data/README.md).
 data/raw/
 data/processed/
+test-results/
