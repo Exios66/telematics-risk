@@ -72,7 +72,7 @@
 </figure>
 
 <figure>
-  <figcaption><b>Calibrated by decile</b><span>Predicted vs. actual claim frequency by decile of predicted frequency, test set. The bottom deciles hold only a handful of claims, hence the wide intervals.</span></figcaption>
+  <figcaption><b>Calibrated where the claims are</b><span>Predicted vs. actual claim frequency by decile of predicted frequency, test set. The two riskiest deciles hold [[dec_top_claims]] of claims and sit at [[dec_top_ae_lo]] to [[dec_top_ae_hi]] actual-to-expected; the other eight range from [[dec_rest_ae_lo]] to [[dec_rest_ae_hi]] on [[dec_rest_claims_lo]] to [[dec_rest_claims_hi]] claims each, hence the wide intervals.</span></figcaption>
   <div data-chart="chart4"></div>
 </figure>
 
@@ -93,7 +93,7 @@
 <h2>5 · From score to price</h2>
 <p>A UBI score shouldn't re-price what the base rate already charges for. So tiers are cut on the <i>telematics relativity</i>: the GBM's predicted frequency divided by the traditional GLM's, normalized to average 1.0. A young driver who drives little and smoothly can then earn a discount instead of being surcharged twice for age. Tiers are the validation-set quintiles of that relativity. Each tier's indicated factor is a loss-ratio-style indication (actual claims over what the traditional plan expects, relative to the book), set on validation and confirmed on test.</p>
 <figure>
-  <figcaption><b>From score to price, and who lands where</b><span>Indicated vs. filed factor by tier, and the tier mix by sex with and without the contested factors. Toggle the program design and the model version.</span></figcaption>
+  <figcaption><b>From score to price, and who lands where</b><span>Indicated vs. filed factor by tier, and the tier mix by sex with and without the contested factors. Toggle the program design, and the model version behind the fairness panel and its statistics; tiers and prices always come from the all-factor model.</span></figcaption>
   <div data-chart="chart6"></div>
 </figure>
 <p>The indications are extreme: from ×[[ind_lo]] in Tier 1 to ×[[ind_hi]] in Tier 5. Tier 1 drivers claim at [[t1_freq]] a year against the [[trad_freq]] the traditional plan charges them for. No regulator or marketing team accepts a [[max_disc]] discount, so filed factors are capped at 0.70–1.25 in five-point steps. That cap is the most important product decision on the page:</p>

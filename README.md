@@ -34,7 +34,7 @@ An insurer running a UBI program needs to know two things about each enrolled dr
 | Real-data check | One-feature rate ratios on the Irish fleet set, compared with the same behaviours in the synthetic set | `realdata.py` |
 | Outputs | Static charts (light and dark), the standalone case-study page and the memo, all generated from the run's results | `plots.py`, `site.py` |
 
-All code is in `src/telematics_risk/`. The pipeline modules replace the exploratory notebooks in the original plan: every number in the README, memo and case study comes from `reports/results.json`, so there is one source of truth.
+All code is in `src/telematics_risk/`. The pipeline modules replace the exploratory notebooks in the original plan: the memo and case study are generated from the run's outputs (`reports/results.json`, `reports/data_facts.json` and the chart and real-data files in `reports/figures/data/`). The README's numbers are copied by hand from the same run, so check them after a rerun.
 
 ## Results (test set, 15,000 drivers)
 

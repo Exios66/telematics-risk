@@ -257,11 +257,14 @@ def main(fast: bool = False) -> dict:
         },
         "gbm_best_iteration": sev_gbm.booster_.best_iteration,
     }, 3)
-    # Pure premium = frequency x severity; Gini on observed claim amounts.
+    # Pure premium = frequency x share of claims paid x severity. Frequency counts claims
+    # closed without payment, but severity is fitted on paid claims only.
+    paid = float(cl["tr"][C.CLAIM_COUNT].sum() / tr[C.CLAIM_COUNT].sum())
+    res["severity"]["paid_claim_share_train"] = round(paid, 4)
     losses_te = te[C.CLAIM_AMOUNT].to_numpy(float)
-    pp = {"traditional": preds["glm_traditional"]["te"] * sev_glm.predict(te),
-          "telematics_glm": preds["glm_telematics"]["te"] * sev_glm_tel.predict(te),
-          "telematics_gbm": preds["gbm"]["te"] * sev_gbm.predict(te)}
+    pp = {"traditional": paid * preds["glm_traditional"]["te"] * sev_glm.predict(te),
+          "telematics_glm": paid * preds["glm_telematics"]["te"] * sev_glm_tel.predict(te),
+          "telematics_gbm": paid * preds["gbm"]["te"] * sev_gbm.predict(te)}
     res["pure_premium"] = _round({
         k: {"gini": E.bootstrap(E.gini, (losses_te, v, w["te"]), n=n_boot),
             "loss_to_premium": float(losses_te.sum() / v.sum())} for k, v in pp.items()})

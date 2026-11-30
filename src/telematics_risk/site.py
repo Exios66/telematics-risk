@@ -53,6 +53,9 @@ def context() -> dict:
     comp = real["synthetic_comparators"]
     shap_top = [feature_label(f["feature"]) for f in _load("chart5_shap")["features"][:6]]
     cal = r["gbm"]["recalibration"]
+    dec = _load("chart4_calibration")["deciles"]["gbm"]  # riskiest decile last
+    top2, rest = dec[-2:], dec[:-2]
+    n_claims = sum(d["claims"] for d in dec)
 
     return {
         "g_trad": f2(fm["glm_traditional"]["gini"]), "g_tel": f2(fm["glm_telematics"]["gini"]),
@@ -71,7 +74,15 @@ def context() -> dict:
         "lift_int": f2(lift["glm_interactions_vs_glm_telematics"]["delta_gini"], 3),
         "glm_share_of_lift": pc(lift["glm_telematics_vs_glm_traditional"]["delta_gini"]
                                 / lift["gbm_vs_glm_traditional"]["delta_gini"]),
-        "ae_gbm": f2(fm["gbm"]["ae"]), "ae_glm": f2(fm["glm_telematics"]["ae"]),
+        "ae_gbm": f2(fm["gbm"]["ae"]),
+        "dec_top_ae_lo": f2(min(d["ae"] for d in top2)),
+        "dec_top_ae_hi": f2(max(d["ae"] for d in top2)),
+        "dec_top_claims": pc(sum(d["claims"] for d in top2) / n_claims),
+        "dec_rest_ae_lo": f2(min(d["ae"] for d in rest)),
+        "dec_rest_ae_hi": f2(max(d["ae"] for d in rest)),
+        "dec_rest_claims_lo": f"{min(d['claims'] for d in rest):.0f}",
+        "dec_rest_claims_hi": f"{max(d['claims'] for d in rest):.0f}",
+        "ae_glm": f2(fm["glm_telematics"]["ae"]),
         "ae_val_raw": f2(r["gbm"]["ae_before_recalibration"]["va"]),
         "cal_factor": f2(math.exp(cal["intercept"])), "cal_slope": f2(cal["slope"]),
         "gbm_rounds": f"{r['gbm']['best_iteration']:,}",

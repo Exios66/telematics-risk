@@ -26,6 +26,10 @@ def download(dest_dir: Path = C.DATA_RAW, force: bool = False) -> Path:
     dest_dir.mkdir(parents=True, exist_ok=True)
     path = dest_dir / C.DATA_FILE
     if path.exists() and not force:
+        digest = sha256(path)
+        if digest != C.DATA_SHA256:
+            raise ValueError(f"Checksum mismatch for cached {path}: got {digest}, "
+                             f"expected {C.DATA_SHA256}; delete it and run `make data` again")
         return path
     tmp = path.with_suffix(".part")
     urllib.request.urlretrieve(C.DATA_URL, tmp)

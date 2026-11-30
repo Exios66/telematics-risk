@@ -32,6 +32,12 @@ def test_band_policy_caps_and_steps():
     assert disc.apply(np.array([1.6]))[0] == 1.0
 
 
+def test_band_policy_never_breaks_an_off_step_bound():
+    # 1.24 rounds to 1.25 and 0.71 to 0.70; both must stay inside [0.72, 1.23] on the step grid
+    pol = tiers.BandPolicy(floor=0.72, cap=1.23, step=0.05)
+    np.testing.assert_allclose(pol.apply(np.array([0.71, 1.0, 1.24])), [0.75, 1.0, 1.20])
+
+
 def test_tier_table_indicated_factor_book_average_is_one():
     rng = np.random.default_rng(1)
     n = 5000

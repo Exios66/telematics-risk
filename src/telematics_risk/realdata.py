@@ -63,6 +63,9 @@ def download(force: bool = False):
     FLEET_DIR.mkdir(parents=True, exist_ok=True)
     path = FLEET_DIR / FLEET_FILE
     if path.exists() and not force:
+        if sha256(path) != FLEET_SHA256:
+            raise ValueError(f"Checksum mismatch for cached {path}; delete it and run "
+                             "`make realdata` again")
         return path
     tmp = path.with_suffix(".part")
     urllib.request.urlretrieve(FLEET_URL, tmp)

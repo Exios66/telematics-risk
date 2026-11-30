@@ -335,7 +335,7 @@
     ctl.innerHTML = `<span class="ctl-label">Program</span>
       <button type="button" data-p="surcharge_and_discount" aria-pressed="true">Discount and surcharge</button>
       <button type="button" data-p="discount_only" aria-pressed="false">Discount only</button>
-      <span class="ctl-label">Model version</span>
+      <span class="ctl-label">Fairness model</span>
       <button type="button" data-v="all_factors" aria-pressed="true">All factors</button>
       <button type="button" data-v="no_sex_no_credit" aria-pressed="false">Without sex and credit</button>`;
     const wrap = document.createElement("div"); wrap.className = "multiples two"; host.appendChild(wrap);
@@ -352,7 +352,7 @@
       const P = c.programs[prog];
       const fac = tiers.map((r) => P.factors[String(r.tier)]);
       const ymax = Math.max(...tiers.map((r) => r.indicated_factor)) * 1.4, ymin = Math.min(...tiers.map((r) => r.indicated_factor), 0.5) * 0.7;
-      legend(left, [["ord3", "Indicated factor (test)", "box"], ["ink", "Filed UBI factor", "diamond"]]);
+      legend(left, [["ord3", "Indicated factor (test, all-factor model)", "box"], ["ink", "Filed UBI factor", "diamond"]]);
       const f = frame(left, { width: 400, height: 320, fixedH: true, x: [0.5, 5.5], y: [ymin, ymax], ylog: true, yfmt: short,
         margin: { l: 54, b: 60, r: 32 }, ylabel: "Factor on the traditional rate (log)", xlabel: "Tier · share of drivers", aria: "Indicated vs filed factors" });
       el("line", { x1: f.px[0], x2: f.px[1], y1: f.y(1), y2: f.y(1), class: "ref" }, f.g);
@@ -386,12 +386,13 @@
         ["Base-rate off-balance needed", "×" + fmt(P.off_balance, 3)],
         ["Drivers discounted", pct(P.share_discounted)],
         ["GBM Gini, this version", fmt(V.gini_gbm[0], 3)],
-        ["A/E female · male", `${fmt(ae.Female)} · ${fmt(ae.Male)}`],
+        ["A/E female · male, this version", `${fmt(ae.Female)} · ${fmt(ae.Male)}`],
         ["Drivers changing tier", mig ? pct(mig.ubi_tier) : "–"],
       ].map(([k, v]) => `<div class="stat"><div class="stat-v">${v}</div><div class="stat-k">${k}</div></div>`).join("");
       table(tabHost, ["Tier", "Drivers", "Actual freq.", "Traditional freq.", "Indicated", "Filed", "Rel. loss ratio before", "after"],
         tiers.map((r, i) => [r.name, pct(r.share_drivers, 1), fmt(r.actual_freq, 3), fmt(r.trad_freq, 3), fmt(r.indicated_factor),
-          fmt(fac[i]), fmt(P.relative_loss_ratio_before[String(r.tier)]), fmt(P.relative_loss_ratio_after[String(r.tier)])]));
+          fmt(fac[i]), fmt(P.relative_loss_ratio_before[String(r.tier)]), fmt(P.relative_loss_ratio_after[String(r.tier)])]),
+        "tiers and pricing from the all-factor model");
       table(tabHost, ["Model version", "Traditional GLM Gini", "GBM Gini", "Telematics lift"],
         Object.entries(F.variants).map(([k, v]) => [k.replaceAll("_", " "), fmt(v.gini_traditional_glm[0], 3), fmt(v.gini_gbm[0], 3), fmt(v.telematics_gini_lift, 3)]), "with and without contested factors");
     }

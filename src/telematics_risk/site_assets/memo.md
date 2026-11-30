@@ -6,7 +6,7 @@
 
 ## What we found
 
-* **Lift.** On held-out drivers, the Gini (how well a model ranks risk; 0 is random) rises from [[g_trad]] on traditional factors to [[g_tel]] for the telematics GLM and [[g_gbm]] for a gradient-boosted model. The gain is +[[lift_gbm]] (95% interval [[lift_gbm_lo]] to [[lift_gbm_hi]]). Predictions are calibrated: [[ae_gbm]] actual-to-expected claims overall, and tight by decile.
+* **Lift.** On held-out drivers, the Gini (how well a model ranks risk; 0 is random) rises from [[g_trad]] on traditional factors to [[g_tel]] for the telematics GLM and [[g_gbm]] for a gradient-boosted model. The gain is +[[lift_gbm]] (95% interval [[lift_gbm_lo]] to [[lift_gbm_hi]]). Predictions are calibrated overall ([[ae_gbm]] actual-to-expected claims) and in the two riskiest deciles, which hold [[dec_top_claims]] of claims ([[dec_top_ae_lo]] to [[dec_top_ae_hi]]). The other eight deciles range from [[dec_rest_ae_lo]] to [[dec_rest_ae_hi]] on [[dec_rest_claims_lo]] to [[dec_rest_claims_hi]] claims each, too few to price on one by one.
 * **What drives it.** Mileage dominates, followed by [[shap_2]] and [[shap_3]]. Most of the GBM's extra lift over the GLM comes from flexibility on the same features, not new ones. The top three interactions add only +[[lift_int]] to the GLM.
 * **One feature to keep out.** Share of driving on Thursday ranks number [[thu_rank]] in importance. It has no behavioural rationale and is almost certainly an artifact of the synthetic data. It should not be filed, whatever it does to a holdout metric.
 

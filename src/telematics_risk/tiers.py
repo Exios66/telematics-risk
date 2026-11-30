@@ -71,8 +71,11 @@ class BandPolicy:
 
     def apply(self, indicated: np.ndarray) -> np.ndarray:
         hi = 1.0 if self.discount_only else self.cap
-        f = np.clip(np.asarray(indicated, float), self.floor, hi)
-        return np.round(f / self.step) * self.step
+        # round first, then clip to the steps inside [floor, hi], so no filed factor breaks a bound
+        lo_k = np.ceil(self.floor / self.step - 1e-9)
+        hi_k = np.floor(hi / self.step + 1e-9)
+        k = np.clip(np.round(np.asarray(indicated, float) / self.step), lo_k, hi_k)
+        return k * self.step
 
 
 def premium_effect(tier, factors: dict[int, float], base_premium, losses) -> dict[str, float]:

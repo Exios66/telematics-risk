@@ -120,7 +120,6 @@ class PoissonGBM:
         self.cats_ = {c: pd.CategoricalDtype(sorted(df[c].astype(str).unique()))
                       for c in C.CATEGORICAL if c in self.features}
         y, exposure = np.asarray(y, float), np.asarray(exposure, float)
-        self._set_base(y, exposure)
         folds = list(StratifiedKFold(n_folds, shuffle=True, random_state=C.SEED)
                      .split(df, y > 0))
         rows = []
@@ -128,11 +127,13 @@ class PoissonGBM:
             extra = dict(zip(GRID.keys(), values, strict=True))
             devs, iters = [], []
             for tr, va in folds:
-                dtr = self._dataset(df.iloc[tr], y[tr], self._init(exposure[tr]))
-                dva = self._dataset(df.iloc[va], y[va], self._init(exposure[va]), reference=dtr)
+                # base rate from the training fold only, so held-out claims never set the offset
+                base = np.log(y[tr].sum() / exposure[tr].sum())
+                dtr = self._dataset(df.iloc[tr], y[tr], np.log(exposure[tr]) + base)
+                dva = self._dataset(df.iloc[va], y[va], np.log(exposure[va]) + base, reference=dtr)
                 b = lgb.train(self._params(extra), dtr, self.num_boost_round, valid_sets=[dva],
                               callbacks=[lgb.early_stopping(200, verbose=False)])
-                mu = exposure[va] * np.exp(self.base_) * b.predict(
+                mu = exposure[va] * np.exp(base) * b.predict(
                     self.frame(df.iloc[va]), num_iteration=b.best_iteration
                 )
                 devs.append(poisson_deviance(y[va], mu))

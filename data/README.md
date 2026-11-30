@@ -9,7 +9,7 @@
 | **File** | `telematics_syn-032021.csv`, 36.7 MB, SHA-256 `558a9f7a5d1833a153dcc5f3c32218a4882ead6f3ecaca3338b3cbf4b13610c4` (downloaded 2026-11-30) |
 | **Rows / columns** | 100,000 policies, 52 columns |
 | **Real or synthetic** | **Synthetic.** The authors emulated it from a real Canadian usage-based insurance program (2013 to 2016) whose raw data cannot be shared. Nothing here is a real driver. |
-| **License** | The paper is CC BY 3.0 (per the MDPI page). The data page states no license, only the citation, so the CSV is **not** re-hosted in this repository: `make data` downloads it from the authors' host and verifies the checksum. |
+| **License** | The paper is CC BY 3.0 (per the MDPI page). The data page states no license, only the citation, so the CSV is **not** re-hosted in this repository: `make data` downloads it from the authors' host and verifies the checksum, including on a copy already downloaded. |
 
 ### Columns
 
