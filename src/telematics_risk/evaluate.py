@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import numpy as np
 import pandas as pd
+from scipy.stats import chi2
 
 
 def poisson_deviance(y: np.ndarray, mu: np.ndarray) -> float:
@@ -30,6 +31,8 @@ def lorenz_curve(y, mu, w) -> tuple[np.ndarray, np.ndarray]:
     policies sorted from lowest to highest predicted frequency. Tied predictions form one
     straight segment, so the result never depends on row order."""
     y, mu, w = (np.asarray(a, float) for a in (y, mu, w))
+    if not y.sum() > 0:
+        raise ValueError("lorenz_curve is undefined with no claims (sum of y <= 0)")
     score = mu / w
     order = np.argsort(score, kind="mergesort")
     s, cw, cy = score[order], np.cumsum(w[order]), np.cumsum(y[order])
@@ -49,7 +52,10 @@ def gini(y, mu, w) -> float:
 def normalized_gini(y, mu, w) -> float:
     """Gini divided by the Gini of an oracle that ranks on observed frequency."""
     y, w = np.asarray(y, float), np.asarray(w, float)
-    return gini(y, mu, w) / gini(y, y + 1e-9 * w, w)
+    oracle = gini(y, y + 1e-9 * w, w)
+    if not oracle > 0:
+        raise ValueError("oracle Gini is not positive (no claims or no segmentation possible)")
+    return gini(y, mu, w) / oracle
 
 
 def bootstrap(
@@ -76,6 +82,16 @@ def _exposure_bins(score: np.ndarray, w: np.ndarray, k: int) -> np.ndarray:
     return bins
 
 
+def garwood_interval(claims, exposure, alpha: float = 0.05):
+    """Exact Poisson (Garwood) interval for claims / exposure: (lower, upper) frequencies.
+    The lower bound is exactly 0 when there are no claims."""
+    k = np.asarray(claims, float)
+    e = np.asarray(exposure, float)
+    lo = np.where(k > 0, chi2.ppf(alpha / 2, 2 * np.maximum(k, 1)) / 2, 0.0) / e
+    hi = chi2.ppf(1 - alpha / 2, 2 * k + 2) / 2 / e
+    return lo, hi
+
+
 def lift_table(y, mu, w, k: int = 10) -> pd.DataFrame:
     """Actual vs. expected frequency by predicted-frequency decile (equal exposure)."""
     y, mu, w = (np.asarray(a, float) for a in (y, mu, w))
@@ -89,6 +105,7 @@ def lift_table(y, mu, w, k: int = 10) -> pd.DataFrame:
     t["actual_freq"] = t.claims / t.exposure
     t["expected_freq"] = t.expected / t.exposure
     t["ae"] = t.claims / t.expected
+    t["actual_freq_lo"], t["actual_freq_hi"] = garwood_interval(t.claims, t.exposure)
     return t.reset_index()
 
 

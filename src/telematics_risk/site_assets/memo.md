@@ -22,7 +22,7 @@ Removing sex and credit score costs the traditional plan [[lost_trad_pct]] of it
 
 ## Caveats and next steps
 
-1. **The data is synthetic** and cleaner than ours will be. A check on real fleet data ([[rd_drivers]] drivers, [[rd_claims]] claims) did *not* reproduce the mileage or harsh-braking effects, though the fleet differs from personal auto in ways that mute them. We should re-fit every factor on our own policy-years before filing.
+1. **The data is synthetic** and cleaner than ours will be. A check on real fleet data ([[rd_drivers]] drivers, [[rd_claims]] claims) did *not* reproduce the mileage or harsh-event effects (compared per doubling, in common units), though the fleet differs from personal auto in ways that mute them. We should re-fit every factor on our own policy-years before filing.
 2. **Claims do not scale with time on risk** in this data (exponent [[elasticity]]). We should check our exposure base before trusting any per-year rate.
 3. **Self-selection.** Safe drivers enroll first. Judge the program against matched non-enrolled drivers, not the whole book.
 4. **To build next:** night driving, phone use and speeding relative to the limit; a prior-period score that predicts next-period claims; and a retention model alongside the loss model.

@@ -24,7 +24,10 @@ MILEAGE_BAND = "trad_mileage_band"
 TERM = "policy_term"
 # Claims in this dataset scale with exposure^1.87, not exposure^1: six-month policies claim
 # at about 40% of the annual rate per year on risk. The Poisson offset alone would
-# mis-price them, so policy term (known at quote time) is also a rating variable.
+# mis-price them, so policy term is also a rating variable. The data has no contract-term
+# field, so it is read from days on risk: most policies sit exactly on a six-month or annual
+# length, but "partial_year" is realized coverage (e.g. a cancellation), not known at quote.
+# A filed plan would use the contracted term.
 TERM_EDGES = (190, 360)  # days: <=190 half-year term, 191-360 partial year, >360 annual
 # Self-reported annual mileage arrives pre-banded (10k / 15k / 20k km and so on), so the GLM
 # rates it as bands, as a filed plan would. Upper edges in miles.

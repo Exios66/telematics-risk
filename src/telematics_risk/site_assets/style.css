@@ -69,6 +69,7 @@ figure { margin: 28px 0; background: var(--surface); border: 1px solid var(--bor
 figcaption { margin: 0 0 10px; }
 figcaption b { display: block; font-size: 17px; }
 figcaption span { color: var(--ink2); font-size: 14px; }
+.panel-title { color: var(--ink2); font-size: 13px; font-weight: 600; margin: 18px 0 4px; }
 svg.chart { width: 100%; height: auto; display: block; overflow: visible; }
 .multiples { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .multiples.two { grid-template-columns: repeat(2, 1fr); gap: 16px; }

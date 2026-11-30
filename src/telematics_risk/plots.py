@@ -21,6 +21,7 @@ import numpy as np  # noqa: E402
 from matplotlib.colors import LinearSegmentedColormap  # noqa: E402
 
 from . import config as C  # noqa: E402
+from .evaluate import garwood_interval  # noqa: E402
 from .labels import feature_label  # noqa: E402
 
 DATA = C.FIGURES / "data"
@@ -181,14 +182,25 @@ def chart4(t):
     act = np.array([r["actual_freq"] for r in rows])
     claims = np.array([r["claims"] for r in rows])
     expo = np.array([r["exposure"] for r in rows])
-    se = np.sqrt(np.maximum(claims, 1)) / expo
+    lo, hi = garwood_interval(claims, expo)
     fig, ax = plt.subplots(figsize=(8, 4.8))
     fig.subplots_adjust(top=0.8, bottom=0.13, left=0.11, right=0.86)
     ax.plot(x, exp_, color=t["series"][0], marker="o", ms=5, mec=t["surface"], mew=1.5,
             label="Predicted")
-    ax.errorbar(x, act, yerr=1.96 * se, fmt="o", color=t["series"][1], ms=6, mec=t["surface"],
-                mew=1.5, elinewidth=1, ecolor=t["series"][1], label="Actual (95% interval)")
-    log_axis(ax, max(min(exp_.min(), act[act > 0].min()) / 2, 1e-4), act.max() * 1.6)
+    # Lower endpoints cannot be 0 on a log axis; they are 0 only with 0 claims, in which case
+    # the bar is clamped to the axis bottom and marked with a downward arrow (truncated).
+    bottom = max(min(exp_.min(), lo[lo > 0].min() if (lo > 0).any() else exp_.min()) / 1.5,
+                 1e-4)
+    top = max(hi.max(), exp_.max()) * 1.3
+    lo_draw = np.maximum(lo, bottom)
+    ax.errorbar(x, act, yerr=[act - lo_draw, hi - act], fmt="o", color=t["series"][1], ms=6,
+                mec=t["surface"], mew=1.5, elinewidth=1, ecolor=t["series"][1],
+                label="Actual (95% interval)")
+    trunc = lo <= 0
+    if trunc.any():
+        ax.plot(x[trunc], np.full(trunc.sum(), bottom), ls="none", marker="v", ms=7,
+                color=t["series"][1], clip_on=False)
+    log_axis(ax, bottom, top)
     ax.set_xticks(x)
     ax.set_xlabel("Decile of predicted frequency (equal exposure)")
     ax.set_ylabel("Claims per policy-year (log scale)")
@@ -343,33 +355,50 @@ def chart7(t):
 def chart8(t):
     d = load("real_data_check")
     rows = sorted(d["features"], key=lambda r: r["rate_ratio_per_sd"])
-    comps = d["synthetic_comparators"]
-    fig, ax = plt.subplots(figsize=(8.5, 5.6))
-    fig.subplots_adjust(top=0.8, bottom=0.11, left=0.36, right=0.97)
+    comps, fd = d["synthetic_comparators"], d["fleet_per_doubling"]
+    names = {r["feature"]: r["label"] for r in d["features"]}
+    fig, (ax, bx) = plt.subplots(2, 1, figsize=(8.5, 8.2),
+                                 gridspec_kw={"height_ratios": [len(rows), 2 * len(fd)]})
+    fig.subplots_adjust(top=0.86, bottom=0.07, left=0.36, right=0.97, hspace=0.42)
+    # Top: every fleet behaviour per SD of its own spread (a screen, not a comparison)
     for i, r in enumerate(rows):
         ax.plot([r["rr_lo"], r["rr_hi"]], [i, i], color=t["series"][0], lw=1.5)
         ax.plot(r["rate_ratio_per_sd"], i, "o", color=t["series"][0], ms=6, mec=t["surface"],
-                mew=1.5, label="Irish fleet (95% bootstrap interval)" if i == 0 else None)
-        c = comps.get(r["feature"])
-        if c:
-            ax.plot(c["rate_ratio_per_sd"], i, "o", mfc="none", mec=t["series"][1], ms=9,
-                    mew=2, label="Same behaviour, synthetic set" if r["feature"] == "km_per_week"
-                    else None)
+                mew=1.5)
     ax.axvline(1, color=t["axis"], lw=1)
-    ax.axvline(d["detectable_rate_ratio_80pct_power"], color=t["ink2"], lw=1)
     detect = d["detectable_rate_ratio_80pct_power"]
+    ax.axvline(detect, color=t["ink2"], lw=1)
     ax.annotate("detectable at 80% power", (detect, len(rows) - 0.5),
                 xytext=(4, 0), textcoords="offset points", fontsize=8.5, color=t["ink2"],
                 va="center")
-    log_axis(ax, 0.5, 3.5, axis="x")
+    log_axis(ax, 0.5, 2.5, axis="x")
     ax.set_yticks(range(len(rows)), [r["label"] for r in rows], fontsize=9)
     ax.grid(axis="y", visible=False)
-    ax.set_xlabel("Claim rate ratio per standard deviation (log scale)")
-    fig.legend(*ax.get_legend_handles_labels(), loc="upper left", ncol=2, fontsize=8.5,
-               bbox_to_anchor=(0.35, 0.89))
-    title(fig, t, "Real fleet data: the synthetic signal does not replicate",
-          f"{d['drivers']} Irish fleet drivers, {d['claims']} at-fault claims. Mileage and harsh "
-          "braking sit near 1.0; the synthetic set says 2.9 and 1.4.")
+    ax.set_xlabel("Fleet: claim rate ratio per standard deviation, 95% bootstrap interval "
+                  "(log scale)", fontsize=9)
+    # Bottom: the behaviours both sets record, per doubling in the synthetic set's units
+    keys = list(fd)[::-1]
+    for i, k in enumerate(keys):
+        a, c = fd[k], comps[k]
+        bx.plot([a["lo"], a["hi"]], [i + 0.18] * 2, color=t["series"][0], lw=1.5)
+        bx.plot(a["rate_ratio"], i + 0.18, "o", color=t["series"][0], ms=6, mec=t["surface"],
+                mew=1.5, label="Irish fleet (95% bootstrap interval)" if i == 0 else None)
+        bx.plot([c["per_doubling_lo"], c["per_doubling_hi"]], [i - 0.18] * 2,
+                color=t["series"][1], lw=1.5)
+        bx.plot(c["rate_ratio_per_doubling"], i - 0.18, "o", mfc="none", mec=t["series"][1],
+                ms=8, mew=2, label="Synthetic set (95% interval)" if i == 0 else None)
+    bx.axvline(1, color=t["axis"], lw=1)
+    log_axis(bx, 0.5, 2.5, axis="x")
+    bx.set_yticks(range(len(keys)), [names[k] for k in keys], fontsize=9)
+    bx.set_ylim(-0.6, len(keys) - 0.4)
+    bx.grid(axis="y", visible=False)
+    bx.set_xlabel("Both sets: claim rate ratio per doubling, fleet in the synthetic set's units "
+                  "(log scale)", fontsize=9)
+    bx.legend(loc="lower right", bbox_to_anchor=(1.0, 1.0), ncol=2, fontsize=8.5, frameon=False)
+    below = sum(fd[k]["hi"] < comps[k]["per_doubling_lo"] for k in fd)
+    title(fig, t, "Real fleet data: the synthetic effects do not carry over",
+          f"{d['drivers']} Irish fleet drivers, {d['claims']} at-fault claims. Per doubling, "
+          f"{below} of {len(fd)} fleet intervals sit wholly below the synthetic one.")
     return fig
 
 

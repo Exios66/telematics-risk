@@ -45,8 +45,9 @@ def feature_label(name: str) -> str:
     if name.startswith("Pct.drive.") and name[10:] in DAYS:
         return f"Share of driving on {DAYS[name[10:]]}"
     for kind in ("Accel", "Brake"):
-        if name.startswith(f"{kind}.") and name.endswith("miles"):
-            lvl = int(name[len(kind) + 1:-5])
+        mid = name[len(kind) + 1:-5]
+        if name.startswith(f"{kind}.") and name.endswith("miles") and mid.isdecimal():
+            lvl = int(mid)
             verb = "accelerations" if kind == "Accel" else "brakes"
             return f"{verb.capitalize()} ≥{lvl} mph/s per 1,000 mi"
     for side in ("Left", "Right"):

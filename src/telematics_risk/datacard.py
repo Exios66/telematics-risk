@@ -34,6 +34,9 @@ def facts(df: pd.DataFrame) -> dict:
     return {
         "exposure_elasticity": float(r.params[1]), "exposure_elasticity_ci": [float(lo), float(hi)],
         "frequency_by_term": json.loads(by_term.reset_index().to_json(orient="records")),
+        # The data has days on risk, not the contracted term: share on a six-month or annual length
+        "share_on_standard_term": float(df[C.DURATION].between(181, 184).mean()
+                                        + df[C.DURATION].between(364, 366).mean()),
         "sparse_territories": json.loads(sparse.reset_index().to_json(orient="records")),
         "mileage_decile_freq": dec.tolist(),
         "mileage_top_bottom_decile_ratio": float(dec[-1] / dec[0]),

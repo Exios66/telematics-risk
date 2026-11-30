@@ -35,7 +35,7 @@ TRADITIONAL = [
     "Annual.miles.drive",  # self-reported mileage, as on a traditional application
     "Years.noclaims",
     "Territory",
-    "policy_term",  # derived from Duration: half-year / partial-year / annual (features.py)
+    "policy_term",  # read from days on risk, not a quote-time field (see features.py)
 ]
 CATEGORICAL = ["Insured.sex", "Marital", "Car.use", "Region", "Territory", "policy_term"]
 

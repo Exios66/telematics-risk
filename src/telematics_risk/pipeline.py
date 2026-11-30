@@ -106,7 +106,7 @@ def _band_label(iv: pd.Interval, key: str) -> str:
     if key == "annual_miles":
         if np.isinf(hi):
             return f"{lo / 1000:.0f}k+"
-        return f"{lo / 1000:.0f}-{hi / 1000:.1f}k".replace(".0k", "k")
+        return f"{lo / 1000:g}-{hi / 1000:g}k"
     if key == "harsh_brake":
         if hi == 0:
             return "0"

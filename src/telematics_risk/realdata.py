@@ -57,6 +57,11 @@ CONTEXT = {
 # The two that mirror the synthetic model's key behaviours (mileage, harsh events).
 MIRRORS = {"km_per_week": "tm_annual_miles", "harsh_braking": "Brake.08miles",
            "harsh_acceleration": "Accel.08miles"}
+# Multipliers that put each fleet measure in the synthetic set's units (km per week to miles
+# per year; events per 1,000 km to events per 1,000 miles), so a rate ratio per doubling is
+# the same quantity in both sets. Per-SD ratios are not: each uses its own population's spread.
+TO_SYNTHETIC_UNITS = {"km_per_week": 0.621371 * 365.25 / 7,
+                      "harsh_braking": 1.609344, "harsh_acceleration": 1.609344}
 
 
 def download(force: bool = False):
@@ -100,6 +105,13 @@ def _rate_ratio(x: np.ndarray, y: np.ndarray) -> float:
     return float(np.exp(r.params[1]))
 
 
+def _log_slope(x: np.ndarray, y: np.ndarray, offset=None) -> float:
+    """Poisson slope on log1p(x), unstandardized: 2**slope is the rate ratio per doubling."""
+    r = sm.GLM(y, sm.add_constant(np.log1p(x)), family=sm.families.Poisson(),
+               offset=offset).fit()
+    return float(r.params[1])
+
+
 def analyse(drivers: pd.DataFrame, n_boot: int = 2000, seed: int = 0) -> dict:
     y = drivers.claims.to_numpy(float)
     any_claim = (y > 0).astype(int)
@@ -130,10 +142,19 @@ def analyse(drivers: pd.DataFrame, n_boot: int = 2000, seed: int = 0) -> dict:
             "median_non_claimants": float(np.median(x[any_claim == 0])),
         })
     res = pd.DataFrame(rows)
+    per_doubling = {}
+    for col, k in TO_SYNTHETIC_UNITS.items():
+        x = drivers[col].to_numpy(float) * k
+        boots = [_log_slope(x[i], y[i]) for i in idx if any_claim[i].min() != any_claim[i].max()]
+        per_doubling[col] = {"rate_ratio": float(2 ** _log_slope(x, y)),
+                             "lo": float(2 ** np.quantile(boots, 0.025)),
+                             "hi": float(2 ** np.quantile(boots, 0.975)),
+                             "median_synthetic_units": float(np.median(x))}
     return {
         "drivers": len(drivers), "claims": int(y.sum()), "claimants": int(any_claim.sum()),
         "weeks": int(drivers.weeks.sum()), "km": float(drivers.km.sum()),
         "features": json.loads(res.to_json(orient="records", double_precision=4)),
+        "fleet_per_doubling": per_doubling,
     }
 
 
@@ -146,8 +167,10 @@ def detectable_rate_ratio(claims: int, power: float = 0.80, alpha: float = 0.05)
 
 
 def synthetic_comparators() -> dict:
-    """Same one-feature rate ratio per SD of log(rate), on the synthetic training data, with
-    the exposure offset (synthetic policies differ in time on risk)."""
+    """The same one-feature models on the synthetic training data, with the exposure offset
+    (synthetic policies differ in time on risk; the fleet drivers share one claim period).
+    ``rate_ratio_per_doubling`` is comparable with the fleet's; ``rate_ratio_per_sd`` uses the
+    synthetic spread and is not."""
     from . import data
     from . import features as F
 
@@ -160,8 +183,15 @@ def synthetic_comparators() -> dict:
         z = (z - z.mean()) / z.std()
         r = sm.GLM(y, sm.add_constant(z), family=sm.families.Poisson(), offset=off).fit()
         lo, hi = np.exp(r.conf_int()[1])
+        x = tr[syn].to_numpy(float)
+        d = sm.GLM(y, sm.add_constant(np.log1p(x)), family=sm.families.Poisson(),
+                   offset=off).fit()
+        d_lo, d_hi = 2 ** d.conf_int()[1]
         out[real] = {"synthetic_feature": syn, "rate_ratio_per_sd": float(np.exp(r.params[1])),
-                     "lo": float(lo), "hi": float(hi)}
+                     "lo": float(lo), "hi": float(hi),
+                     "rate_ratio_per_doubling": float(2 ** d.params[1]),
+                     "per_doubling_lo": float(d_lo), "per_doubling_hi": float(d_hi),
+                     "median": float(np.median(x))}
     return out
 
 
@@ -180,8 +210,11 @@ def main() -> dict:
         json.dump(out, f, indent=1)
     print(f"{out['drivers']} drivers, {out['claims']} claims; detectable RR/SD at 80% power: "
           f"{out['detectable_rate_ratio_80pct_power']:.2f}")
-    for v in out["synthetic_comparators"].values():
-        print(f"  synthetic {v['synthetic_feature']}: RR/SD {v['rate_ratio_per_sd']:.2f}")
+    for k, v in out["synthetic_comparators"].items():
+        f = out["fleet_per_doubling"][k]
+        print(f"  per doubling, {k}: fleet {f['rate_ratio']:.2f} [{f['lo']:.2f}, {f['hi']:.2f}]"
+              f"  synthetic {v['rate_ratio_per_doubling']:.2f} "
+              f"[{v['per_doubling_lo']:.2f}, {v['per_doubling_hi']:.2f}]")
     for r in out["features"]:
         print(f"  {r['label']:<38} RR/SD {r['rate_ratio_per_sd']:.2f} "
               f"[{r['rr_lo']:.2f}, {r['rr_hi']:.2f}]  AUC {r['auc']:.2f} "

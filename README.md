@@ -10,7 +10,7 @@ Scoring drivers in a usage-based insurance (UBI) program into risk tiers, and me
 | **0.99 A/E** | Actual-to-expected claims on the test set after recalibration, and close to 1 decile by decile |
 | **81% discounted** | Share of drivers who earn a UBI discount under a 0.70 to 1.25 capped plan, which needs a ×1.23 base-rate off-balance to stay revenue-neutral |
 
-> **Synthetic data.** The main dataset was generated to emulate a real Canadian UBI program. It is more predictable than real claims, so the absolute Gini values are optimistic. A check on real fleet data (below) does not reproduce the strongest synthetic effects. Read the magnitudes as illustrative; the method and pricing logic are what carry over.
+> **Synthetic data.** The main dataset was generated to emulate a real Canadian UBI program. It is more predictable than real claims, so the absolute Gini values are optimistic. A check on real fleet data (below) does not reproduce the synthetic mileage and harsh-event effects. Read the magnitudes as illustrative; the method and pricing logic are what carry over.
 
 ![Lorenz curves](reports/figures/chart2_lorenz.png)
 
@@ -54,7 +54,7 @@ All code is in `src/telematics_risk/`. The pipeline modules replace the explorat
 * **Pure premium.** The Gini on claim dollars rises from 0.46 to 0.78. Severity is the harder half: Gamma deviance is 1.35 for a flat mean, 1.23 for a GLM and 1.03 for a GBM.
 * **Pricing.** Indicated tier factors run from ×0.05 to ×3.71. Capped at 0.70 to 1.25, the plan discounts 81% of drivers and loses 19% of premium before an off-balance of ×1.23. A discount-only launch needs ×1.31.
 * **Fairness.** Dropping sex and credit costs the traditional GLM 0.049 Gini (17% of its segmentation) but the telematics GBM only 0.010 (1.4%). A/E by sex stays near 1 without either factor. But 23% of drivers change tier, and telematics predicts sex with an AUC of 0.67.
-* **Real data.** On 354 Irish fleet drivers with 62 claims, mileage (rate ratio 1.16 per SD, CI 0.93 to 1.56) and harsh braking (0.94, CI 0.70 to 1.13) do not reproduce the synthetic effects (2.94 and 1.38). Effects of about 1.43 or more are detectable with this sample. See the [data card](data/README.md#secondary-dataset-real-data-check-irish-fleet-telematics) for the caveats.
+* **Real data.** On 354 Irish fleet drivers with 62 claims, compared on one scale (rate ratio per doubling, fleet units converted to the synthetic set's), mileage (1.21, CI 0.91 to 1.74) and harsh braking (0.97, CI 0.79 to 1.13) sit below the synthetic effects (1.88 and 1.31). Effects of about 1.43 per SD or more are detectable with this sample. See the [data card](data/README.md#secondary-dataset-real-data-check-irish-fleet-telematics) for the caveats.
 
 ## Decisions the plan left open
 
@@ -63,7 +63,7 @@ All code is in `src/telematics_risk/`. The pipeline modules replace the explorat
 | Model to file | The telematics GLM. Its relativities can be explained factor by factor. The GBM is the benchmark and the source of feature ideas, and it measures what the GLM leaves on the table. |
 | What tiers are cut on | The telematics *relativity* (GBM ÷ traditional GLM), not total risk, so a driver isn't surcharged twice for something the base rate already prices. Cuts are validation quintiles. |
 | Caps | 0.70 to 1.25 in 0.05 steps, with the off-balance reported, plus a discount-only alternative. |
-| Exposure | Kept as the Poisson offset. Policy term was added as a rating factor after finding claims scale with exposure^1.87. |
+| Exposure | Kept as the Poisson offset. Policy term was added as a rating factor after finding claims scale with exposure^1.87. The data has no contract-term field, so the term is read from days on risk; a filed plan would use the contracted term. |
 | Contested factors | Every model is reported with and without sex and credit score. |
 
 ## How to run

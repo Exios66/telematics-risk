@@ -228,9 +228,8 @@
     function draw(k) {
       body.innerHTML = ""; host.dataset.k = k;
       const rows = D.chart4.deciles[k];
-      const se = rows.map((r) => Math.sqrt(Math.max(r.claims, 1)) / r.exposure);
-      const lo = Math.max(1e-4, Math.min(...rows.map((r) => r.expected_freq), ...rows.map((r, i) => Math.max(r.actual_freq - 1.96 * se[i], 1e-4))) * 0.7);
-      const hi = Math.max(...rows.map((r, i) => r.actual_freq + 1.96 * se[i])) * 1.3;
+      const lo = Math.max(1e-4, Math.min(...rows.map((r) => r.expected_freq), ...rows.map((r) => r.actual_freq_lo).filter((v) => v > 0)) * 0.7);
+      const hi = Math.max(...rows.map((r) => r.actual_freq_hi)) * 1.3;
       legend(body, [["s1", "Predicted"], ["s2", "Actual, with 95% interval", "dot"]]);
       const f = frame(body, { width: 720, height: 360, x: [0.5, 10.5], y: [lo, hi], ylog: true, margin: { r: 76, l: 66 },
         ylabel: "Claims per policy-year (log)", xlabel: "Decile of predicted frequency (equal exposure)",
@@ -238,10 +237,10 @@
       line(f.g, rows.map((r) => [f.x(r.bin), f.y(r.expected_freq)]), "s1");
       rows.forEach((r, i) => {
         dot(f.g, f.x(r.bin), f.y(r.expected_freq), "s1", 4);
-        el("line", { x1: f.x(r.bin), x2: f.x(r.bin), y1: f.y(Math.max(r.actual_freq - 1.96 * se[i], lo)), y2: f.y(r.actual_freq + 1.96 * se[i]), class: "whisker s2" }, f.g);
+        el("line", { x1: f.x(r.bin), x2: f.x(r.bin), y1: f.y(Math.max(r.actual_freq_lo, lo)), y2: f.y(r.actual_freq_hi), class: "whisker s2" }, f.g);
         dot(f.g, f.x(r.bin), f.y(Math.max(r.actual_freq, lo)), "s2", 5);
         hoverTarget(f.g, { x: f.x(r.bin) - 22, y: f.py[1], width: 44, height: f.py[0] - f.py[1] }, () =>
-          `<b>Decile ${r.bin}</b><br>Predicted ${fmt(r.expected_freq, 4)}<br>Actual ${fmt(r.actual_freq, 4)} (${r.claims} claims)<br>A/E ${fmt(r.ae)}`);
+          `<b>Decile ${r.bin}</b><br>Predicted ${fmt(r.expected_freq, 4)}<br>Actual ${fmt(r.actual_freq, 4)} [${fmt(r.actual_freq_lo, 4)}, ${fmt(r.actual_freq_hi, 4)}] (${r.claims} claims)<br>A/E ${fmt(r.ae)}`);
       });
       const last = rows[rows.length - 1];
       const up = last.actual_freq >= last.expected_freq;
@@ -279,7 +278,7 @@
         el("circle", { cx: f.x(v), cy: f.y(i) + sh + off, r: 2.2, class: "swarm", style: `--v:${ft.value_norm[j]}` }, f.g);
       });
       hoverTarget(f.g, { x: f.px[0], y: f.y(i) - rowH / 2, width: f.px[1] - f.px[0], height: rowH }, () =>
-        `<b>${label(ft.feature)}</b><br>Mean |SHAP| ${fmt(ft.mean_abs_shap, 3)}<br>Darker dots = higher feature value`);
+        `<b>${label(ft.feature)}</b><br>Mean |SHAP| ${fmt(ft.mean_abs_shap, 3)}<br>Dot colour shows the feature value; see the low–high scale`);
     });
     const sc = document.createElement("div"); sc.className = "scale-legend";
     sc.innerHTML = `<span>Feature value: low</span><i class="ramp"></i><span>high</span>`;
@@ -423,16 +422,19 @@
       const p = D.pdp[k]; return [0, Math.floor(p.grid.length / 2), p.grid.length - 1].map((i) => [label(k), fmt(p.grid[i], p.grid[i] > 50 ? 0 : 2), fmt(p.glm_relativity[i]), fmt(p.relativity[i])]); }));
   }
 
-  /* ================= Chart 8: real-data check (forest plot) ================= */
+  /* ================= Chart 8: real-data check (forest plots) ================= */
   function chart8(host) {
     const r = D.realdata, rows = r.features.slice().sort((a, b) => b.rate_ratio_per_sd - a.rate_ratio_per_sd);
-    const comps = r.synthetic_comparators;
-    const vals = rows.flatMap((x) => [x.rr_lo, x.rr_hi]).concat(Object.values(comps).map((c) => c.rate_ratio_per_sd));
-    legend(host, [["s1", "Irish fleet, with 95% bootstrap interval", "dot"], ["s2", "Same behaviour in the synthetic set", "ring"]]);
-    const nw = narrowHost(host), rowH = nw ? 44 : 28, sh = nw ? 7 : 0;
-    const f = frame(host, { width: 720, height: rows.length * rowH + 56, fixedH: true, x: [Math.min(...vals) * 0.9, Math.max(...vals) * 1.1], xlog: true,
+    const nw = narrowHost(host);
+    const ticks = (lo, hi) => [0.5, 0.75, 1, 1.25, 1.5, 2, 3].filter((v) => v > lo && v < hi).map((v) => [v, v]);
+    /* Panel A: every fleet behaviour, per SD of its own spread (a screen, not a comparison) */
+    const head = (txt) => { const h = document.createElement("p"); h.className = "panel-title"; h.textContent = txt; host.appendChild(h); };
+    head("All 13 fleet behaviours: rate ratio per standard deviation, with 95% bootstrap interval");
+    const rowH = nw ? 44 : 28, sh = nw ? 7 : 0;
+    const vals = rows.flatMap((x) => [x.rr_lo, x.rr_hi]), lo = Math.min(...vals) * 0.9, hi = Math.max(...vals) * 1.1;
+    const f = frame(host, { width: 720, height: rows.length * rowH + 56, fixedH: true, x: [lo, hi], xlog: true,
       y: [rows.length - 0.5, -0.5], margin: { l: nw ? 10 : 250, r: nw ? 12 : 16, b: 40, t: 8 }, yticks: [], xlabel: "Claim rate ratio per standard deviation (log scale)",
-      xticks: [0.5, 0.75, 1, 1.5, 2, 3].filter((v) => v > Math.min(...vals) * 0.9 && v < Math.max(...vals) * 1.1).map((v) => [v, v]), aria: "Real data check" });
+      xticks: ticks(lo, hi), aria: "Fleet behaviours, rate ratio per standard deviation" });
     el("line", { x1: f.x(1), x2: f.x(1), y1: f.py[0], y2: f.py[1], class: "ref" }, f.g);
     rows.forEach((x, i) => {
       const cy = f.y(i) + sh;
@@ -440,14 +442,36 @@
       else text(f.g, f.px[0] - 10, cy + 4, x.label, "tick", "end");
       el("line", { x1: f.x(x.rr_lo), x2: f.x(x.rr_hi), y1: cy, y2: cy, class: "whisker s1" }, f.g);
       dot(f.g, f.x(x.rate_ratio_per_sd), cy, "s1", 5);
-      const c = comps[x.feature];
-      if (c) el("circle", { cx: f.x(c.rate_ratio_per_sd), cy, r: 6, class: "ring s2" }, f.g);
       hoverTarget(f.g, { x: f.px[0], y: f.y(i) - rowH / 2, width: f.px[1] - f.px[0], height: rowH }, () =>
-        `<b>${x.label}</b><br>Rate ratio per SD ${fmt(x.rate_ratio_per_sd)} [${fmt(x.rr_lo)}, ${fmt(x.rr_hi)}]<br>AUC ${fmt(x.auc)} [${fmt(x.auc_lo)}, ${fmt(x.auc_hi)}]` +
-        (c ? `<br>Synthetic set: ${fmt(c.rate_ratio_per_sd)}` : ""));
+        `<b>${x.label}</b><br>Rate ratio per SD ${fmt(x.rate_ratio_per_sd)} [${fmt(x.rr_lo)}, ${fmt(x.rr_hi)}]<br>AUC ${fmt(x.auc)} [${fmt(x.auc_lo)}, ${fmt(x.auc_hi)}]`);
     });
     table(host, ["Behaviour", "Rate ratio / SD", "95% interval", "AUC", "Median, claimants", "Median, others"], rows.map((x) =>
       [x.label, fmt(x.rate_ratio_per_sd), `${fmt(x.rr_lo)}–${fmt(x.rr_hi)}`, fmt(x.auc), fmt(x.median_claimants), fmt(x.median_non_claimants)]));
+    /* Panel B: the three behaviours both sets record, on one scale */
+    const comps = r.synthetic_comparators, fd = r.fleet_per_doubling, keys = Object.keys(fd);
+    const name = (k) => r.features.find((x) => x.feature === k).label;
+    head("Same behaviour, both sets: rate ratio per doubling, fleet converted to the synthetic set's units");
+    legend(host, [["s1", "Irish fleet, 95% bootstrap interval", "dot"], ["s2", "Synthetic set, 95% interval", "ring"]]);
+    const v2 = keys.flatMap((k) => [fd[k].lo, fd[k].hi, comps[k].per_doubling_lo, comps[k].per_doubling_hi]);
+    const lo2 = Math.min(...v2) * 0.9, hi2 = Math.max(...v2) * 1.1, rowH2 = nw ? 56 : 44;
+    const g = frame(host, { width: 720, height: keys.length * rowH2 + 56, fixedH: true, x: [lo2, hi2], xlog: true,
+      y: [keys.length - 0.5, -0.5], margin: { l: nw ? 10 : 250, r: nw ? 12 : 16, b: 40, t: 8 }, yticks: [], xlabel: "Claim rate ratio per doubling (log scale)",
+      xticks: ticks(lo2, hi2), aria: "Fleet and synthetic rate ratio per doubling" });
+    el("line", { x1: g.x(1), x2: g.x(1), y1: g.py[0], y2: g.py[1], class: "ref" }, g.g);
+    keys.forEach((k, i) => {
+      const cy = g.y(i) + (nw ? 9 : 0), a = fd[k], c = comps[k];
+      if (nw) text(g.g, g.px[0], cy - 17, name(k), "tick halo", "start");
+      else text(g.g, g.px[0] - 10, cy + 4, name(k), "tick", "end");
+      el("line", { x1: g.x(a.lo), x2: g.x(a.hi), y1: cy - 6, y2: cy - 6, class: "whisker s1" }, g.g);
+      dot(g.g, g.x(a.rate_ratio), cy - 6, "s1", 5);
+      el("line", { x1: g.x(c.per_doubling_lo), x2: g.x(c.per_doubling_hi), y1: cy + 6, y2: cy + 6, class: "whisker s2" }, g.g);
+      el("circle", { cx: g.x(c.rate_ratio_per_doubling), cy: cy + 6, r: 5, class: "ring s2" }, g.g);
+      hoverTarget(g.g, { x: g.px[0], y: g.y(i) - rowH2 / 2, width: g.px[1] - g.px[0], height: rowH2 }, () =>
+        `<b>${name(k)}, per doubling</b><br><i class="key dot s1"></i>Fleet ${fmt(a.rate_ratio)} [${fmt(a.lo)}, ${fmt(a.hi)}]<br><i class="key ring s2"></i>Synthetic ${fmt(c.rate_ratio_per_doubling)} [${fmt(c.per_doubling_lo)}, ${fmt(c.per_doubling_hi)}]`);
+    });
+    table(host, ["Behaviour", "Fleet, per doubling", "95% interval", "Synthetic, per doubling", "95% interval"], keys.map((k) =>
+      [name(k), fmt(fd[k].rate_ratio), `${fmt(fd[k].lo)}–${fmt(fd[k].hi)}`, fmt(comps[k].rate_ratio_per_doubling),
+        `${fmt(comps[k].per_doubling_lo)}–${fmt(comps[k].per_doubling_hi)}`]), "common scale");
   }
 
   const charts = { chart1, chart2, chart3, chart4, chart5, chart6, chart7, chart8 };

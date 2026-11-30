@@ -127,6 +127,7 @@ def context() -> dict:
         "elasticity_lo": f2(facts["exposure_elasticity_ci"][0]),
         "elasticity_hi": f2(facts["exposure_elasticity_ci"][1]),
         "f_half": f2(term["half_year"], 3), "f_annual": f2(term["annual"], 3),
+        "term_standard": pc(facts["share_on_standard_term"]),
         "mile_ratio": f"{facts['mileage_top_bottom_decile_ratio']:.0f}",
         "n_pol": f"{r['data']['policies']:,}", "freq": f2(r["data"]["frequency"], 3),
         "zero_share": pc(r["data"]["zero_claim_share"], 1),
@@ -140,8 +141,15 @@ def context() -> dict:
         "rd_hb": f2(feats["harsh_braking"]["rate_ratio_per_sd"]),
         "rd_hb_lo": f2(feats["harsh_braking"]["rr_lo"]),
         "rd_hb_hi": f2(feats["harsh_braking"]["rr_hi"]),
-        "syn_km": f2(comp["km_per_week"]["rate_ratio_per_sd"]),
-        "syn_hb": f2(comp["harsh_braking"]["rate_ratio_per_sd"]),
+        **{f"{key}_dbl{sfx}": f2(real["fleet_per_doubling"][col][fld])
+           for key, col in (("rd_km", "km_per_week"), ("rd_hb", "harsh_braking"),
+                            ("rd_ha", "harsh_acceleration"))
+           for sfx, fld in (("", "rate_ratio"), ("_lo", "lo"), ("_hi", "hi"))},
+        **{f"{key}_dbl": f2(comp[col]["rate_ratio_per_doubling"])
+           for key, col in (("syn_km", "km_per_week"), ("syn_hb", "harsh_braking"),
+                            ("syn_ha", "harsh_acceleration"))},
+        "rd_below": str(sum(real["fleet_per_doubling"][k]["hi"] < v["per_doubling_lo"]
+                            for k, v in comp.items())),
         "rd_lane": f2(feats["lane_departure"]["rate_ratio_per_sd"]),
         "rd_tests": real["tests"],
         "metrics_rows": _metrics_rows(fm),
