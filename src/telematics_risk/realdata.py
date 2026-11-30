@@ -152,11 +152,14 @@ def analyse(drivers: pd.DataFrame, n_boot: int = 2000, seed: int = 0) -> dict:
     per_doubling = {}
     for col, k in TO_SYNTHETIC_UNITS.items():
         x = drivers[col].to_numpy(float) * k
-        boots = [_log_slope(x[i], y[i]) for i in idx if any_claim[i].min() != any_claim[i].max()]
-        step = doubling_step(float(np.median(x)))  # > 0, so it preserves interval order
+        # Log rate ratio per doubling in each resample, re-taking the median there too: the
+        # statistic is defined at the sample median, so its uncertainty belongs in the interval.
+        boots = [_log_slope(x[i], y[i]) * doubling_step(float(np.median(x[i])))
+                 for i in idx if any_claim[i].min() != any_claim[i].max()]
+        step = doubling_step(float(np.median(x)))
         per_doubling[col] = {"rate_ratio": float(np.exp(_log_slope(x, y) * step)),
-                             "lo": float(np.exp(np.quantile(boots, 0.025) * step)),
-                             "hi": float(np.exp(np.quantile(boots, 0.975) * step)),
+                             "lo": float(np.exp(np.quantile(boots, 0.025))),
+                             "hi": float(np.exp(np.quantile(boots, 0.975))),
                              "median_synthetic_units": float(np.median(x))}
     return {
         "drivers": len(drivers), "claims": int(y.sum()), "claimants": int(any_claim.sum()),
