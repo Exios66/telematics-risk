@@ -1,16 +1,43 @@
-# Lint and test on Python 3.11 and 3.13. Tests use a generated fixture with the dataset's
-# schema, so the CSV is never downloaded here.
+# CircleCI for telematics-risk.
+#
+# Every push: lint and unit tests on Python 3.11 and 3.13. The tests use a generated fixture
+# with the dataset's schema, so they never download the CSV.
+#
+# On demand: the full pipeline (both datasets, CV tuning, 1,000 bootstraps, charts, page and
+# memo), which is too slow to run on every push. Trigger it with the pipeline parameter
+# run_pipeline=true (fast=true for the three-minute variant); the regenerated reports/ and
+# site/ are stored as job artifacts.
+#
+# Jobs halt successfully on a branch without pyproject.toml, so this file can land on main
+# before the package does.
 version: 2.1
 
-jobs:
-  test:
+parameters:
+  run_pipeline:
+    type: boolean
+    default: false
+  fast:
+    type: boolean
+    default: false
+  resource_class:
+    type: enum
+    enum: [medium, large]
+    default: medium
+
+commands:
+  setup:
     parameters:
       python:
         type: string
-    docker:
-      - image: cimg/python:<< parameters.python >>
     steps:
       - checkout
+      - run:
+          name: Halt if the package is not on this branch yet
+          command: |
+            if [ ! -f pyproject.toml ]; then
+              echo "No pyproject.toml on this branch; nothing to build."
+              circleci-agent step halt
+            fi
       - restore_cache:
           keys:
             - pip-v1-<< parameters.python >>-{{ checksum "pyproject.toml" }}
@@ -22,6 +49,17 @@ jobs:
           key: pip-v1-<< parameters.python >>-{{ checksum "pyproject.toml" }}
           paths:
             - ~/.cache/pip
+
+jobs:
+  test:
+    parameters:
+      python:
+        type: string
+    docker:
+      - image: cimg/python:<< parameters.python >>
+    steps:
+      - setup:
+          python: << parameters.python >>
       - run:
           name: Lint
           command: python -m ruff check src tests
@@ -33,10 +71,49 @@ jobs:
       - store_test_results:
           path: test-results
 
+  pipeline:
+    docker:
+      - image: cimg/python:3.13
+    resource_class: << pipeline.parameters.resource_class >>
+    steps:
+      - setup:
+          python: "3.13"
+      # Both downloads are checksum-verified; the checksums live in these two files.
+      - restore_cache:
+          keys:
+            - data-v1-{{ checksum "src/telematics_risk/config.py" }}-{{ checksum "src/telematics_risk/realdata.py" }}
+      - run:
+          name: Run the pipeline
+          # GBM tuning prints nothing for several minutes at a time
+          no_output_timeout: 60m
+          command: |
+            if [ "<< pipeline.parameters.fast >>" = "true" ]; then
+              make data facts report-fast realdata figures site
+            else
+              make all
+            fi
+      - save_cache:
+          key: data-v1-{{ checksum "src/telematics_risk/config.py" }}-{{ checksum "src/telematics_risk/realdata.py" }}
+          paths:
+            - data/raw
+      - run:
+          name: Outputs that differ from the committed ones
+          command: git status --short reports site
+      - store_artifacts:
+          path: reports
+      - store_artifacts:
+          path: site
+
 workflows:
   ci:
+    when:
+      not: << pipeline.parameters.run_pipeline >>
     jobs:
       - test:
           matrix:
             parameters:
               python: ["3.11", "3.13"]
+  pipeline:
+    when: << pipeline.parameters.run_pipeline >>
+    jobs:
+      - pipeline
