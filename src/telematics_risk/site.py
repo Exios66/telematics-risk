@@ -1,0 +1,227 @@
+"""Build the standalone case-study page: ``site/index.html``.
+
+One self-contained file (CSS, JS and chart data inlined; no external requests), so it can be
+opened locally, hosted anywhere, or ported into the portfolio site. Every number in the text
+is formatted from ``reports/results.json``, ``reports/data_facts.json`` and the chart data,
+so re-running the pipeline updates the page.
+
+Also writes ``reports/memo.md`` from ``site_assets/memo.md`` with the same numbers.
+
+Usage: ``python -m telematics_risk.site``
+"""
+
+from __future__ import annotations
+
+import html
+import json
+import math
+from pathlib import Path
+
+from . import config as C
+from .labels import LABELS, feature_label
+
+ASSETS = Path(__file__).parent / "site_assets"
+OUT = C.ROOT / "site" / "index.html"
+REPO_URL = "https://github.com/Exios66/telematics-risk"
+
+
+def _load(name: str) -> dict:
+    with open(C.FIGURES / "data" / f"{name}.json") as f:
+        return json.load(f)
+
+
+def f2(v, d=2) -> str:
+    return f"{v:.{d}f}"
+
+
+def pc(v, d=0) -> str:
+    return f"{100 * v:.{d}f}%"
+
+
+def context() -> dict:
+    r = json.load(open(C.REPORTS / "results.json"))
+    facts = json.load(open(C.REPORTS / "data_facts.json"))
+    real = _load("real_data_check")
+    fm, lift, tiers, fair = r["frequency_metrics"], r["gini_lift"], r["tiers"], r["fairness"]
+    prog = tiers["programs"]["surcharge_and_discount"]
+    disc = tiers["programs"]["discount_only"]
+    eff = prog.get("effective_factors") or {
+        k: v * prog["off_balance"] for k, v in prog["factors"].items()}
+    ind = [t["indicated_factor"] for t in tiers["test"]]
+    term = {t["policy_term"]: t["freq"] for t in facts["frequency_by_term"]}
+    feats = {x["feature"]: x for x in real["features"]}
+    comp = real["synthetic_comparators"]
+    shap_top = [feature_label(f["feature"]) for f in _load("chart5_shap")["features"][:6]]
+    cal = r["gbm"]["recalibration"]
+
+    return {
+        "g_trad": f2(fm["glm_traditional"]["gini"]), "g_tel": f2(fm["glm_telematics"]["gini"]),
+        "g_int": f2(fm["glm_interactions"]["gini"]), "g_cur": f2(fm["gbm_curated"]["gini"]),
+        "g_gbm": f2(fm["gbm"]["gini"]),
+        "g_gbm_lo": f2(fm["gbm"]["gini_lo"]), "g_gbm_hi": f2(fm["gbm"]["gini_hi"]),
+        "lift_tel": f2(lift["glm_telematics_vs_glm_traditional"]["delta_gini"]),
+        "lift_tel_lo": f2(lift["glm_telematics_vs_glm_traditional"]["lo"]),
+        "lift_tel_hi": f2(lift["glm_telematics_vs_glm_traditional"]["hi"]),
+        "lift_gbm": f2(lift["gbm_vs_glm_traditional"]["delta_gini"]),
+        "lift_gbm_lo": f2(lift["gbm_vs_glm_traditional"]["lo"]),
+        "lift_gbm_hi": f2(lift["gbm_vs_glm_traditional"]["hi"]),
+        "lift_gbm_glm": f2(lift["gbm_vs_glm_telematics"]["delta_gini"]),
+        "lift_cur_glm": f2(lift["gbm_curated_vs_glm_telematics"]["delta_gini"]),
+        "lift_gbm_cur": f2(lift["gbm_vs_gbm_curated"]["delta_gini"]),
+        "lift_int": f2(lift["glm_interactions_vs_glm_telematics"]["delta_gini"], 3),
+        "glm_share_of_lift": pc(lift["glm_telematics_vs_glm_traditional"]["delta_gini"]
+                                / lift["gbm_vs_glm_traditional"]["delta_gini"]),
+        "ae_gbm": f2(fm["gbm"]["ae"]), "ae_glm": f2(fm["glm_telematics"]["ae"]),
+        "ae_val_raw": f2(r["gbm"]["ae_before_recalibration"]["va"]),
+        "cal_factor": f2(math.exp(cal["intercept"])), "cal_slope": f2(cal["slope"]),
+        "gbm_rounds": f"{r['gbm']['best_iteration']:,}",
+        "gbm_leaves": r["gbm"]["params"]["num_leaves"],
+        "gbm_minleaf": r["gbm"]["params"]["min_data_in_leaf"],
+        "int_terms": ", ".join(f"<code>{html.escape(t)}</code>"
+                               for t in r["glm_interactions"]["terms"]),
+        "dev_trad": f2(fm["glm_traditional"]["poisson_deviance"], 3),
+        "dev_gbm": f2(fm["gbm"]["poisson_deviance"], 3),
+        "share_disc": pc(prog["share_discounted"]),
+        "off_balance": f2(prog["off_balance"]), "off_pct": pc(prog["off_balance"] - 1),
+        "prem_change": pc(abs(prog["premium_change"])),
+        "off_disc": f2(disc["off_balance"]), "off_disc_pct": pc(disc["off_balance"] - 1),
+        "eff_text": _effective_text(eff),
+        "ind_lo": f2(min(ind)), "ind_hi": f2(max(ind)),
+        "max_disc": pc(1 - min(ind)),
+        "t1_freq": f2(tiers["test"][0]["actual_freq"], 4),
+        "t5_freq": f2(tiers["test"][-1]["actual_freq"], 3),
+        "trad_freq": f2(tiers["test"][0]["trad_freq"], 3),
+        "lr_before": f2(prog["loss_ratio_spread_before"]),
+        "lr_after": f2(prog["loss_ratio_spread_after"]),
+        "lost_trad": f2(fair["gini_lost_dropping_both"]["traditional_glm"], 3),
+        "lost_gbm": f2(fair["gini_lost_dropping_both"]["gbm"], 3),
+        "lost_trad_pct": pc(fair["gini_lost_dropping_both"]["traditional_glm"]
+                            / fm["glm_traditional"]["gini"]),
+        "lost_gbm_pct": pc(fair["gini_lost_dropping_both"]["gbm"] / fm["gbm"]["gini"], 1),
+        "migration": pc(fair["migration_vs_all_factors"]["no_sex_no_credit"]["ubi_tier"]),
+        "sex_auc_tm": f2(fair["proxy"]["sex_auc_from_telematics"]),
+        "sex_auc_all": f2(fair["proxy"]["sex_auc_from_all_other"]),
+        "credit_r2_tm": f2(fair["proxy"]["credit_r2_from_telematics"]),
+        "ae_male_trad_nosex": f2(fair["ae_by_sex"]["no_sex_no_credit"]["traditional_glm"]["Male"]),
+        "ae_fem_trad_nosex": f2(fair["ae_by_sex"]["no_sex_no_credit"]["traditional_glm"]["Female"]),
+        "ae_male_gbm_nosex": f2(fair["ae_by_sex"]["no_sex_no_credit"]["gbm"]["Male"]),
+        "ae_fem_gbm_nosex": f2(fair["ae_by_sex"]["no_sex_no_credit"]["gbm"]["Female"]),
+        "pp_trad": f2(r["pure_premium"]["traditional"]["gini"][0]),
+        "pp_gbm": f2(r["pure_premium"]["telematics_gbm"]["gini"][0]),
+        "sev_glm": f2(r["severity"]["gamma_deviance_test"]["gamma_glm"]),
+        "sev_gbm": f2(r["severity"]["gamma_deviance_test"]["gamma_gbm"]),
+        "sev_const": f2(r["severity"]["gamma_deviance_test"]["constant"]),
+        "claimants": f"{r['severity']['claimants_train']:,}",
+        "elasticity": f2(facts["exposure_elasticity"]),
+        "elasticity_lo": f2(facts["exposure_elasticity_ci"][0]),
+        "elasticity_hi": f2(facts["exposure_elasticity_ci"][1]),
+        "f_half": f2(term["half_year"], 3), "f_annual": f2(term["annual"], 3),
+        "mile_ratio": f"{facts['mileage_top_bottom_decile_ratio']:.0f}",
+        "n_pol": f"{r['data']['policies']:,}", "freq": f2(r["data"]["frequency"], 3),
+        "zero_share": pc(r["data"]["zero_claim_share"], 1),
+        "shap_2": shap_top[1].lower(), "shap_3": shap_top[2].lower(),
+        "thu_rank": _rank("Pct.drive.thr"),
+        "rd_drivers": real["drivers"], "rd_claims": real["claims"],
+        "rd_detect": f2(real["detectable_rate_ratio_80pct_power"]),
+        "rd_km": f2(feats["km_per_week"]["rate_ratio_per_sd"]),
+        "rd_km_lo": f2(feats["km_per_week"]["rr_lo"]),
+        "rd_km_hi": f2(feats["km_per_week"]["rr_hi"]),
+        "rd_hb": f2(feats["harsh_braking"]["rate_ratio_per_sd"]),
+        "rd_hb_lo": f2(feats["harsh_braking"]["rr_lo"]),
+        "rd_hb_hi": f2(feats["harsh_braking"]["rr_hi"]),
+        "syn_km": f2(comp["km_per_week"]["rate_ratio_per_sd"]),
+        "syn_hb": f2(comp["harsh_braking"]["rate_ratio_per_sd"]),
+        "rd_lane": f2(feats["lane_departure"]["rate_ratio_per_sd"]),
+        "rd_tests": real["tests"],
+        "metrics_rows": _metrics_rows(fm),
+        "repo": REPO_URL,
+    }
+
+
+def _effective_text(eff: dict) -> str:
+    """'Tier 1-4 drivers pay x0.86 of today's rate and Tier 5 x1.53', grouping equal factors."""
+    tiers = sorted(eff, key=int)
+    groups: list[list[str]] = []
+    for t in tiers:
+        if groups and round(eff[groups[-1][-1]], 2) == round(eff[t], 2):
+            groups[-1].append(t)
+        else:
+            groups.append([t])
+    parts = [(f"Tier {g[0]}" if len(g) == 1 else f"Tier {g[0]}–{g[-1]}") + f" ×{eff[g[0]]:.2f}"
+             for g in groups]
+    parts[0] = parts[0].replace(" ×", " drivers pay ×", 1) + " of today's rate"
+    return ", ".join(parts[:-1]) + " and " + parts[-1] if len(parts) > 1 else parts[0]
+
+
+def _metrics_rows(fm: dict) -> str:
+    order = ["glm_traditional", "glm_telematics", "glm_interactions", "gbm_curated", "gbm"]
+    rows = []
+    for k in order:
+        m = fm[k]
+        rows.append(
+            f"<tr><td>{html.escape(m['label'])}</td><td>{m['poisson_deviance']:.3f}</td>"
+            f"<td>{m['gini']:.3f}</td><td>{m['gini_lo']:.2f}–{m['gini_hi']:.2f}</td>"
+            f"<td>{m['ae']:.3f}</td><td>{m['auc_any_claim']:.3f}</td></tr>")
+    return "\n".join(rows)
+
+
+TEMPLATE = (ASSETS / "page.html")
+
+
+def fill(template: str, ctx: dict) -> str:
+    for k, v in ctx.items():
+        template = template.replace("[[" + k + "]]", str(v))
+    if "[[" in template:
+        start = template.index("[[")
+        raise KeyError(f"unfilled placeholder near: {template[start:start + 40]}")
+    return template
+
+
+def build_memo(ctx: dict | None = None) -> Path:
+    """Write ``reports/memo.md`` from its template, so the memo's numbers match the run."""
+    ctx = ctx or context()
+    out = C.REPORTS / "memo.md"
+    out.write_text(fill((ASSETS / "memo.md").read_text(), ctx))
+    return out
+
+
+def build() -> Path:
+    ctx = context()
+    page = fill(TEMPLATE.read_text(), ctx)
+    build_memo(ctx)
+    payload = {
+        "labels": {**LABELS, **{f: feature_label(f) for f in _all_features()}},
+        "chart1": _load("chart1_frequency_by_band"), "chart2": _load("chart2_lorenz"),
+        "chart3": _load("chart3_double_lift"), "chart4": _load("chart4_calibration"),
+        "chart5": {**_load("chart5_shap"), "importance": _importance()},
+        "chart6": _load("chart6_tiers_fairness"), "pdp": _load("pdp_glm_vs_gbm"),
+        "realdata": _load("real_data_check"),
+    }
+    data_js = "window.CASE_DATA = " + json.dumps(payload, separators=(",", ":")) + ";"
+    page = page.replace("/*__STYLE__*/", (ASSETS / "style.css").read_text())
+    page = page.replace("/*__DATA__*/", data_js.replace("</", "<\\/"))
+    page = page.replace("/*__CHARTS__*/", (ASSETS / "charts.js").read_text())
+    OUT.parent.mkdir(parents=True, exist_ok=True)
+    OUT.write_text(page)
+    return OUT
+
+
+def _rank(feature: str) -> int:
+    """1-based position of a feature in the GBM's global SHAP importance."""
+    return [r["feature"] for r in _importance(None)].index(feature) + 1
+
+
+def _importance(n: int | None = 20) -> list[dict]:
+    import pandas as pd
+
+    t = pd.read_csv(C.REPORTS / "tables" / "shap_importance.csv")
+    return json.loads((t if n is None else t.head(n)).to_json(orient="records"))
+
+
+def _all_features() -> list[str]:
+    return [f["feature"] for f in _load("chart5_shap")["features"]] + [
+        s["feature"] for d in _load("chart5_shap")["drivers"] for s in d["steps"]]
+
+
+if __name__ == "__main__":
+    print(f"wrote {build()} and {C.REPORTS / 'memo.md'}")

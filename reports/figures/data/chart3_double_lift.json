@@ -1,0 +1,76 @@
+{
+ "model_a": "LightGBM, all telematics fields",
+ "model_b": "GLM, traditional + telematics",
+ "bins": [
+  {
+   "bin": 1,
+   "exposure": 1286.587269,
+   "actual_rel": 0.132787,
+   "model_a_rel": 0.078693,
+   "model_b_rel": 0.569882
+  },
+  {
+   "bin": 2,
+   "exposure": 1286.748802,
+   "actual_rel": 0.236035,
+   "model_a_rel": 0.197151,
+   "model_b_rel": 0.806375
+  },
+  {
+   "bin": 3,
+   "exposure": 1287.665982,
+   "actual_rel": 0.294834,
+   "model_a_rel": 0.282727,
+   "model_b_rel": 0.838564
+  },
+  {
+   "bin": 4,
+   "exposure": 1286.49692,
+   "actual_rel": 0.250837,
+   "model_a_rel": 0.407329,
+   "model_b_rel": 0.946103
+  },
+  {
+   "bin": 5,
+   "exposure": 1286.819986,
+   "actual_rel": 0.42779,
+   "model_a_rel": 0.520911,
+   "model_b_rel": 0.975151
+  },
+  {
+   "bin": 6,
+   "exposure": 1287.186858,
+   "actual_rel": 0.604635,
+   "model_a_rel": 0.715821,
+   "model_b_rel": 1.095278
+  },
+  {
+   "bin": 7,
+   "exposure": 1287.411362,
+   "actual_rel": 0.76672,
+   "model_a_rel": 0.890209,
+   "model_b_rel": 1.102836
+  },
+  {
+   "bin": 8,
+   "exposure": 1286.521561,
+   "actual_rel": 1.106611,
+   "model_a_rel": 1.168677,
+   "model_b_rel": 1.131248
+  },
+  {
+   "bin": 9,
+   "exposure": 1287.041752,
+   "actual_rel": 1.386392,
+   "model_a_rel": 1.649811,
+   "model_b_rel": 1.164194
+  },
+  {
+   "bin": 10,
+   "exposure": 1287.581109,
+   "actual_rel": 4.79137,
+   "model_a_rel": 4.183971,
+   "model_b_rel": 1.235796
+  }
+ ]
+}
