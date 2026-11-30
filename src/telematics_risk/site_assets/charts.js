@@ -461,6 +461,7 @@
   /* theme toggle: stamps data-theme on <html>, remembered per viewer */
   const btn = document.getElementById("theme-toggle");
   const root = document.documentElement;
+  if (!btn) return; /* embedded copies let the host set the theme */
   try { const s = localStorage.getItem("theme"); if (s) root.dataset.theme = s; } catch (e) { /* storage blocked */ }
   function current() { return root.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"); }
   function sync() { btn.textContent = current() === "dark" ? "Light mode" : "Dark mode"; }
