@@ -17,7 +17,9 @@
     "expected": 1.023137,
     "actual_freq": 0.003109,
     "expected_freq": 0.000795,
-    "ae": 3.909544
+    "ae": 3.909544,
+    "actual_freq_lo": 0.000847,
+    "actual_freq_hi": 0.007961
    },
    {
     "bin": 2,
@@ -27,7 +29,9 @@
     "expected": 3.099197,
     "actual_freq": 0.003883,
     "expected_freq": 0.002407,
-    "ae": 1.613321
+    "ae": 1.613321,
+    "actual_freq_lo": 0.001261,
+    "actual_freq_hi": 0.009062
    },
    {
     "bin": 3,
@@ -37,7 +41,9 @@
     "expected": 6.203466,
     "actual_freq": 0.002331,
     "expected_freq": 0.00482,
-    "ae": 0.483601
+    "ae": 0.483601,
+    "actual_freq_lo": 0.000481,
+    "actual_freq_hi": 0.006812
    },
    {
     "bin": 4,
@@ -47,7 +53,9 @@
     "expected": 10.554421,
     "actual_freq": 0.005439,
     "expected_freq": 0.008201,
-    "ae": 0.663229
+    "ae": 0.663229,
+    "actual_freq_lo": 0.002187,
+    "actual_freq_hi": 0.011207
    },
    {
     "bin": 5,
@@ -57,7 +65,9 @@
     "expected": 16.918711,
     "actual_freq": 0.010878,
     "expected_freq": 0.013145,
-    "ae": 0.827486
+    "ae": 0.827486,
+    "actual_freq_lo": 0.005947,
+    "actual_freq_hi": 0.018251
    },
    {
     "bin": 6,
@@ -67,7 +77,9 @@
     "expected": 26.581852,
     "actual_freq": 0.017875,
     "expected_freq": 0.020659,
-    "ae": 0.865252
+    "ae": 0.865252,
+    "actual_freq_lo": 0.011331,
+    "actual_freq_hi": 0.026821
    },
    {
     "bin": 7,
@@ -77,7 +89,9 @@
     "expected": 41.076489,
     "actual_freq": 0.032645,
     "expected_freq": 0.031928,
-    "ae": 1.022483
+    "ae": 1.022483,
+    "actual_freq_lo": 0.023528,
+    "actual_freq_hi": 0.044127
    },
    {
     "bin": 8,
@@ -87,7 +101,9 @@
     "expected": 63.996993,
     "actual_freq": 0.034967,
     "expected_freq": 0.049729,
-    "ae": 0.703158
+    "ae": 0.703158,
+    "actual_freq_lo": 0.025505,
+    "actual_freq_hi": 0.046789
    },
    {
     "bin": 9,
@@ -97,7 +113,9 @@
     "expected": 110.138276,
     "actual_freq": 0.090882,
     "expected_freq": 0.085552,
-    "ae": 1.062301
+    "ae": 1.062301,
+    "actual_freq_lo": 0.075162,
+    "actual_freq_hi": 0.10892
    },
    {
     "bin": 10,
@@ -107,7 +125,9 @@
     "expected": 404.983921,
     "actual_freq": 0.324634,
     "expected_freq": 0.314525,
-    "ae": 1.03214
+    "ae": 1.03214,
+    "actual_freq_lo": 0.294255,
+    "actual_freq_hi": 0.357298
    }
   ],
   "glm_telematics": [
@@ -119,7 +139,9 @@
     "expected": 2.727338,
     "actual_freq": 0.001554,
     "expected_freq": 0.002119,
-    "ae": 0.733316
+    "ae": 0.733316,
+    "actual_freq_lo": 0.000188,
+    "actual_freq_hi": 0.005615
    },
    {
     "bin": 2,
@@ -129,7 +151,9 @@
     "expected": 7.556049,
     "actual_freq": 0.006993,
     "expected_freq": 0.005871,
-    "ae": 1.191099
+    "ae": 1.191099,
+    "actual_freq_lo": 0.003198,
+    "actual_freq_hi": 0.013275
    },
    {
     "bin": 3,
@@ -139,7 +163,9 @@
     "expected": 13.704985,
     "actual_freq": 0.01088,
     "expected_freq": 0.010651,
-    "ae": 1.021526
+    "ae": 1.021526,
+    "actual_freq_lo": 0.005948,
+    "actual_freq_hi": 0.018255
    },
    {
     "bin": 4,
@@ -149,7 +175,9 @@
     "expected": 21.655333,
     "actual_freq": 0.02331,
     "expected_freq": 0.016826,
-    "ae": 1.38534
+    "ae": 1.38534,
+    "actual_freq_lo": 0.015727,
+    "actual_freq_hi": 0.033277
    },
    {
     "bin": 5,
@@ -159,7 +187,9 @@
     "expected": 32.013511,
     "actual_freq": 0.018649,
     "expected_freq": 0.024876,
-    "ae": 0.749683
+    "ae": 0.749683,
+    "actual_freq_lo": 0.011949,
+    "actual_freq_hi": 0.027749
    },
    {
     "bin": 6,
@@ -169,7 +199,9 @@
     "expected": 45.369822,
     "actual_freq": 0.03962,
     "expected_freq": 0.035246,
-    "ae": 1.124095
+    "ae": 1.124095,
+    "actual_freq_lo": 0.0295,
+    "actual_freq_hi": 0.052093
    },
    {
     "bin": 7,
@@ -179,7 +211,9 @@
     "expected": 63.586194,
     "actual_freq": 0.055174,
     "expected_freq": 0.049413,
-    "ae": 1.116595
+    "ae": 1.116595,
+    "actual_freq_lo": 0.043091,
+    "actual_freq_hi": 0.069594
    },
    {
     "bin": 8,
@@ -189,7 +223,9 @@
     "expected": 89.912371,
     "actual_freq": 0.060623,
     "expected_freq": 0.069881,
-    "ae": 0.867511
+    "ae": 0.867511,
+    "actual_freq_lo": 0.04792,
+    "actual_freq_hi": 0.07566
    },
    {
     "bin": 9,
@@ -199,7 +235,9 @@
     "expected": 128.814852,
     "actual_freq": 0.103321,
     "expected_freq": 0.10007,
-    "ae": 1.03249
+    "ae": 1.03249,
+    "actual_freq_lo": 0.086509,
+    "actual_freq_hi": 0.122447
    },
    {
     "bin": 10,
@@ -209,7 +247,9 @@
     "expected": 263.550807,
     "actual_freq": 0.20656,
     "expected_freq": 0.204658,
-    "ae": 1.009293
+    "ae": 1.009293,
+    "actual_freq_lo": 0.182481,
+    "actual_freq_hi": 0.232934
    }
   ],
   "glm_traditional": [
@@ -221,7 +261,9 @@
     "expected": 16.239255,
     "actual_freq": 0.020204,
     "expected_freq": 0.012619,
-    "ae": 1.601059
+    "ae": 1.601059,
+    "actual_freq_lo": 0.013198,
+    "actual_freq_hi": 0.029604
    },
    {
     "bin": 2,
@@ -231,7 +273,9 @@
     "expected": 28.616226,
     "actual_freq": 0.019429,
     "expected_freq": 0.02224,
-    "ae": 0.87363
+    "ae": 0.87363,
+    "actual_freq_lo": 0.012574,
+    "actual_freq_hi": 0.028682
    },
    {
     "bin": 3,
@@ -241,7 +285,9 @@
     "expected": 38.136331,
     "actual_freq": 0.03109,
     "expected_freq": 0.029641,
-    "ae": 1.048869
+    "ae": 1.048869,
+    "actual_freq_lo": 0.022211,
+    "actual_freq_hi": 0.042336
    },
    {
     "bin": 4,
@@ -251,7 +297,9 @@
     "expected": 47.220947,
     "actual_freq": 0.036522,
     "expected_freq": 0.036694,
-    "ae": 0.995321
+    "ae": 0.995321,
+    "actual_freq_lo": 0.026835,
+    "actual_freq_hi": 0.048567
    },
    {
     "bin": 5,
@@ -261,7 +309,9 @@
     "expected": 55.844396,
     "actual_freq": 0.05282,
     "expected_freq": 0.043378,
-    "ae": 1.217669
+    "ae": 1.217669,
+    "actual_freq_lo": 0.041017,
+    "actual_freq_hi": 0.066961
    },
    {
     "bin": 6,
@@ -271,7 +321,9 @@
     "expected": 64.537594,
     "actual_freq": 0.052832,
     "expected_freq": 0.050142,
-    "ae": 1.053649
+    "ae": 1.053649,
+    "actual_freq_lo": 0.041026,
+    "actual_freq_hi": 0.066977
    },
    {
     "bin": 7,
@@ -281,7 +333,9 @@
     "expected": 74.163134,
     "actual_freq": 0.067606,
     "expected_freq": 0.057631,
-    "ae": 1.17309
+    "ae": 1.17309,
+    "actual_freq_lo": 0.05415,
+    "actual_freq_hi": 0.083392
    },
    {
     "bin": 8,
@@ -291,7 +345,9 @@
     "expected": 86.28546,
     "actual_freq": 0.056723,
     "expected_freq": 0.067046,
-    "ae": 0.846029
+    "ae": 0.846029,
+    "actual_freq_lo": 0.044462,
+    "actual_freq_hi": 0.071321
    },
    {
     "bin": 9,
@@ -301,7 +357,9 @@
     "expected": 104.362452,
     "actual_freq": 0.068355,
     "expected_freq": 0.081065,
-    "ae": 0.843215
+    "ae": 0.843215,
+    "actual_freq_lo": 0.054823,
+    "actual_freq_hi": 0.084215
    },
    {
     "bin": 10,
@@ -311,7 +369,9 @@
     "expected": 150.850951,
     "actual_freq": 0.121184,
     "expected_freq": 0.117184,
-    "ae": 1.034133
+    "ae": 1.034133,
+    "actual_freq_lo": 0.102913,
+    "actual_freq_hi": 0.141763
    }
   ]
  },

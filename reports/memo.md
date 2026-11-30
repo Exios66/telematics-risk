@@ -6,7 +6,7 @@
 
 ## What we found
 
-* **Lift.** On held-out drivers, the Gini (how well a model ranks risk; 0 is random) rises from 0.28 on traditional factors to 0.56 for the telematics GLM and 0.74 for a gradient-boosted model. The gain is +0.46 (95% interval 0.42 to 0.50). Predictions are calibrated: 0.99 actual-to-expected claims overall, and tight by decile.
+* **Lift.** On held-out drivers, the Gini (how well a model ranks risk; 0 is random) rises from 0.28 on traditional factors to 0.56 for the telematics GLM and 0.74 for a gradient-boosted model. The gain is +0.46 (95% interval 0.42 to 0.50). Predictions are calibrated overall (0.99 actual-to-expected claims) and in the two riskiest deciles, which hold 79% of claims (1.03 to 1.06). The other eight deciles range from 0.48 to 3.91 on 3 to 45 claims each, too few to price on one by one.
 * **What drives it.** Mileage dominates, followed by share of days driven and credit score. Most of the GBM's extra lift over the GLM comes from flexibility on the same features, not new ones. The top three interactions add only +0.007 to the GLM.
 * **One feature to keep out.** Share of driving on Thursday ranks number 5 in importance. It has no behavioural rationale and is almost certainly an artifact of the synthetic data. It should not be filed, whatever it does to a holdout metric.
 
@@ -22,7 +22,7 @@ Removing sex and credit score costs the traditional plan 17% of its segmentation
 
 ## Caveats and next steps
 
-1. **The data is synthetic** and cleaner than ours will be. A check on real fleet data (354 drivers, 62 claims) did *not* reproduce the mileage or harsh-braking effects, though the fleet differs from personal auto in ways that mute them. We should re-fit every factor on our own policy-years before filing.
+1. **The data is synthetic** and cleaner than ours will be. A check on real fleet data (354 drivers, 62 claims) did *not* reproduce the mileage or harsh-event effects (compared per doubling, in common units), though the fleet differs from personal auto in ways that mute them. We should re-fit every factor on our own policy-years before filing.
 2. **Claims do not scale with time on risk** in this data (exponent 1.87). We should check our exposure base before trusting any per-year rate.
 3. **Self-selection.** Safe drivers enroll first. Judge the program against matched non-enrolled drivers, not the whole book.
 4. **To build next:** night driving, phone use and speeding relative to the limit; a prior-period score that predicts next-period claims; and a retention model alongside the loss model.
