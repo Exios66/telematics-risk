@@ -350,8 +350,9 @@
       left.innerHTML = ""; right.innerHTML = ""; stats.innerHTML = ""; tabHost.innerHTML = "";
       const P = c.programs[prog];
       const fac = tiers.map((r) => P.factors[String(r.tier)]);
-      const ymax = Math.max(...tiers.map((r) => r.indicated_factor)) * 1.4, ymin = Math.min(...tiers.map((r) => r.indicated_factor), 0.5) * 0.7;
-      legend(left, [["ord3", "Indicated factor (test, all-factor model)", "box"], ["ink", "Filed UBI factor", "diamond"]]);
+      const vals = tiers.flatMap((r) => [r.indicated_factor, r.credible_factor]);
+      const ymax = Math.max(...vals) * 1.4, ymin = Math.min(...vals, 0.5) * 0.7;
+      legend(left, [["ord3", "Indicated factor (test, all-factor model)", "box"], ["s2", "Credibility-weighted (validation)", "line"], ["ink", "Filed UBI factor", "diamond"]]);
       const f = frame(left, { width: 400, height: 320, fixedH: true, x: [0.5, 5.5], y: [ymin, ymax], ylog: true, yfmt: short,
         margin: { l: 54, b: 60, r: 32 }, ylabel: "Factor on the traditional rate (log)", xlabel: "Tier · share of drivers", aria: "Indicated vs filed factors" });
       el("line", { x1: f.px[0], x2: f.px[1], y1: f.y(1), y2: f.y(1), class: "ref" }, f.g);
@@ -359,12 +360,13 @@
         const x = f.x(r.tier), w = 44, yv = r.indicated_factor;
         const top = Math.min(f.y(yv), f.y(1)), h = Math.abs(f.y(yv) - f.y(1));
         el("rect", { x: x - w / 2, y: top, width: w, height: Math.max(h, 1.5), rx: 3, class: `bar ord${i + 1}` }, f.g);
+        el("line", { x1: x - w / 2 - 5, x2: x + w / 2 + 5, y1: f.y(r.credible_factor), y2: f.y(r.credible_factor), class: "cred-mark" }, f.g);
         el("path", { d: `M${x},${f.y(fac[i]) - 7}L${x + 7},${f.y(fac[i])}L${x},${f.y(fac[i]) + 7}L${x - 7},${f.y(fac[i])}Z`, class: "diamond" }, f.g);
         text(f.g, x, f.py[0] + 16, r.name, "tick small", "middle");
         text(f.g, x, f.py[0] + 30, pct(r.share_drivers), "tick small", "middle");
         text(f.g, x + w / 2 + 3, f.y(yv) + (yv >= 1 ? -4 : 12), fmt(yv), "tick small", "start");
         hoverTarget(f.g, { x: x - 30, y: f.py[1], width: 60, height: f.py[0] - f.py[1] }, () =>
-          `<b>${r.name}</b><br>${pct(r.share_drivers, 1)} of drivers<br>Actual frequency ${fmt(r.actual_freq, 3)} vs. ${fmt(r.trad_freq, 3)} charged by the traditional plan<br>Indicated ${fmt(r.indicated_factor)} → filed ${fmt(fac[i])}`);
+          `<b>${r.name}</b><br>${pct(r.share_drivers, 1)} of drivers<br>Actual frequency ${fmt(r.actual_freq, 3)} vs. ${fmt(r.trad_freq, 3)} charged by the traditional plan<br>Indicated ${fmt(r.indicated_factor)} (test) · credibility-weighted ${fmt(r.credible_factor)} (validation, Z = ${fmt(r.Z_bs)}) → filed ${fmt(fac[i])}`);
       });
       /* tier mix by sex */
       const mix = c.fairness.tier_mix_by_sex[ver];
@@ -388,9 +390,9 @@
         ["A/E female · male, this version", `${fmt(ae.Female)} · ${fmt(ae.Male)}`],
         ["Drivers changing tier", mig ? pct(mig.ubi_tier) : "–"],
       ].map(([k, v]) => `<div class="stat"><div class="stat-v">${v}</div><div class="stat-k">${k}</div></div>`).join("");
-      table(tabHost, ["Tier", "Drivers", "Actual freq.", "Traditional freq.", "Indicated", "Filed", "Rel. loss ratio before", "after"],
+      table(tabHost, ["Tier", "Drivers", "Actual freq.", "Traditional freq.", "Indicated", "Z (B-S)", "Credibility-weighted", "Limited-fluctuation view", "Filed", "Rel. loss ratio before", "after"],
         tiers.map((r, i) => [r.name, pct(r.share_drivers, 1), fmt(r.actual_freq, 3), fmt(r.trad_freq, 3), fmt(r.indicated_factor),
-          fmt(fac[i]), fmt(P.relative_loss_ratio_before[String(r.tier)]), fmt(P.relative_loss_ratio_after[String(r.tier)])]),
+          fmt(r.Z_bs), fmt(r.credible_factor), fmt(r.lf_factor), fmt(fac[i]), fmt(P.relative_loss_ratio_before[String(r.tier)]), fmt(P.relative_loss_ratio_after[String(r.tier)])]),
         "tiers and pricing from the all-factor model");
       table(tabHost, ["Model version", "Traditional GLM Gini", "GBM Gini", "Telematics lift"],
         Object.entries(F.variants).map(([k, v]) => [k.replaceAll("_", " "), fmt(v.gini_traditional_glm[0], 3), fmt(v.gini_gbm[0], 3), fmt(v.telematics_gini_lift, 3)]), "with and without contested factors");
@@ -474,7 +476,112 @@
         `${fmt(comps[k].per_doubling_lo)}–${fmt(comps[k].per_doubling_hi)}`]), "common scale");
   }
 
-  const charts = { chart1, chart2, chart3, chart4, chart5, chart6, chart7, chart8 };
+  /* ================= Rate a driver: the filed GLM's telematics block ================= */
+  /* Mirrors glm_score.interp_score: clamp each input, interpolate its log relativity linearly
+     in the curve's grid space (log1p(scale·x) or x), sum, exponentiate, normalize. */
+  function rate(host) {
+    const R = D.rate, F = R.features;
+    const space = (f) => (f.space === "log1p" ? (v) => Math.log1p(f.scale * v) : (v) => v);
+    const grids = F.map((f) => { const s = space(f); return f.x.map(s); });
+    function logRel(i, v) {
+      const f = F[i], xs = grids[i], ys = f.log_rel;
+      const t = space(f)(Math.min(Math.max(v, f.min), f.max));
+      if (t <= xs[0]) return ys[0];
+      if (t >= xs[xs.length - 1]) return ys[ys.length - 1];
+      let lo = 0, hi = xs.length - 1;
+      while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (xs[mid] <= t) lo = mid; else hi = mid; }
+      const slope = (ys[lo + 1] - ys[lo]) / (xs[lo + 1] - xs[lo]);
+      return slope * (t - xs[lo]) + ys[lo];
+    }
+    const show = (f, v) => f.format === "pct" ? pct(v, v < 0.05 ? 2 : 0)
+      : f.format === "int" ? Math.round(v).toLocaleString("en-US") : fmt(v, v < 10 ? 2 : 1);
+    const money = (v) => "$" + Math.round(Math.abs(v)).toLocaleString("en-US");
+
+    /* state survives re-render on resize */
+    let st;
+    try { st = JSON.parse(host.dataset.state || "null"); } catch (e) { st = null; }
+    st = st || { preset: R.presets.length - 1, prog: "surcharge_and_discount",
+      vals: { ...R.presets[R.presets.length - 1].values } };
+    const save = () => { host.dataset.state = JSON.stringify(st); };
+
+    const ctl = document.createElement("div"); host.appendChild(ctl);
+    ctl.innerHTML = `<div class="controls"><span class="ctl-label">Start from</span>` +
+      R.presets.map((p, i) => `<button type="button" data-preset="${i}" aria-pressed="false">${p.name}</button>`).join("") +
+      `</div><div class="controls"><span class="ctl-label">Program</span>
+      <button type="button" data-rprog="surcharge_and_discount" aria-pressed="false">Discount and surcharge</button>
+      <button type="button" data-rprog="discount_only" aria-pressed="false">Discount only</button></div>`;
+
+    const body = document.createElement("div"); body.className = "rate"; host.appendChild(body);
+    const inputs = document.createElement("div"); inputs.className = "rate-inputs"; body.appendChild(inputs);
+    const rows = [];
+    [...new Set(F.map((f) => f.group))].forEach((g) => {
+      const fs = document.createElement("fieldset"); fs.innerHTML = `<legend>${g}</legend>`; inputs.appendChild(fs);
+      F.forEach((f, i) => {
+        if (f.group !== g) return;
+        const id = "rate-" + i, row = document.createElement("div"); row.className = "rate-row";
+        row.innerHTML = `<label for="${id}">${f.label}</label>
+          <input type="range" id="${id}" data-key="${f.key}" min="${f.min}" max="${f.max}" step="${f.step}">
+          <output for="${id}" class="rate-out"></output><span class="rate-rel rate-out"></span>`;
+        fs.appendChild(row);
+        const inp = row.querySelector("input");
+        inp.addEventListener("input", () => { st.vals[f.key] = +inp.value; st.preset = null; draw(); });
+        rows.push({ f, i, inp, out: row.querySelector("output"), rel: row.querySelector(".rate-rel") });
+      });
+    });
+    const res = document.createElement("div"); res.className = "rate-result"; body.appendChild(res);
+
+    function draw() {
+      save();
+      ctl.querySelectorAll("[data-preset]").forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.preset === st.preset)));
+      ctl.querySelectorAll("[data-rprog]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.rprog === st.prog)));
+      let total = 0;
+      rows.forEach((r) => {
+        const v = st.vals[r.f.key], lr = logRel(r.i, v);
+        total += lr;
+        r.inp.value = v;
+        r.out.textContent = show(r.f, Math.min(Math.max(v, r.f.min), r.f.max)) + " " + r.f.unit;
+        r.rel.textContent = "×" + fmt(Math.exp(lr));
+        r.rel.className = "rate-rel rate-out " + (lr > 0.005 ? "up" : lr < -0.005 ? "down" : "");
+      });
+      const score = Math.exp(total) / R.normalizer;
+      const tier = 1 + R.edges.filter((e) => e <= score).length;
+      const T = R.tiers[tier - 1], P = R.programs[st.prog];
+      const filed = P.factors[String(tier)], after = filed * P.off_balance;
+      const prem = R.base_premium * after, change = prem - R.base_premium;
+      /* tier strip on a log scale spanning the edges */
+      const lo = Math.log(R.edges[0] / 2.5), hi = Math.log(R.edges[3] * 2.5);
+      const pos = (v) => 100 * (Math.min(Math.max(Math.log(v), lo), hi) - lo) / (hi - lo);
+      const cuts = [lo, ...R.edges.map(Math.log), hi].map((v) => 100 * (v - lo) / (hi - lo));
+      res.innerHTML = `
+        <div class="rate-score">Telematics score <b data-rate-score data-value="${score}">×${fmt(score)}</b>
+          <span aria-hidden="true">→</span> <b class="rate-tier">Tier ${tier}</b></div>
+        <div class="tier-strip" role="img" aria-label="Score ${fmt(score)} falls in Tier ${tier} of 5">
+          ${[0, 1, 2, 3, 4].map((k) => `<span class="seg ord${k + 1}${k + 1 === tier ? " on" : ""}" style="left:${cuts[k]}%;width:${cuts[k + 1] - cuts[k]}%">${k + 1}</span>`).join("")}
+          <span class="marker" style="left:${pos(score)}%"></span></div>
+        <div class="stat-row">
+          <div class="stat"><div class="stat-v">×${fmt(T.indicated)}</div><div class="stat-k">Indicated tier factor</div></div>
+          <div class="stat"><div class="stat-v">×${fmt(T.credible)}</div><div class="stat-k">Credibility-weighted (Z = ${fmt(T.z)})</div></div>
+          <div class="stat"><div class="stat-v">×${fmt(filed)}</div><div class="stat-k">Filed factor, ${st.prog === "discount_only" ? "discount only" : "0.70 to 1.25"}</div></div>
+          <div class="stat"><div class="stat-v">×${fmt(after)}</div><div class="stat-k">After the ×${fmt(P.off_balance)} base-rate off-balance</div></div>
+        </div>
+        <p class="rate-premium">On a ${money(R.base_premium)} traditional premium (illustrative): <b>${money(prem)}</b>
+          <span class="${change > 0 ? "up" : "down"}">(${change >= 0 ? "+" : "−"}${money(change)})</span></p>`;
+    }
+    ctl.addEventListener("click", (e) => {
+      const b = e.target.closest("button"); if (!b) return;
+      if (b.dataset.preset != null) { st.preset = +b.dataset.preset; st.vals = { ...R.presets[st.preset].values }; }
+      if (b.dataset.rprog) st.prog = b.dataset.rprog;
+      draw();
+    });
+    const note = document.createElement("p"); note.className = "chart-note"; host.appendChild(note);
+    note.textContent = "Each slider moves one input with the others held. Real inputs move together " +
+      "(more miles usually means more days driven), so treat single-input changes as the model's " +
+      "partial effects. The tier factors are indicated on validation drivers; the presets are real " +
+      "test drivers near each tier's median score. Synthetic data: no real person is priced here.";
+    draw();
+  }
+
+  const charts = { chart1, chart2, chart3, chart4, chart5, chart6, chart7, chart8, rate };
   const hosts = [...document.querySelectorAll("[data-chart]")];
   const widths = new Map();
   function render(host) { host.innerHTML = ""; widths.set(host, host.clientWidth); charts[host.dataset.chart](host); }

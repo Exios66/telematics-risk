@@ -23,6 +23,7 @@ from .labels import LABELS, feature_label
 ASSETS = Path(__file__).parent / "site_assets"
 OUT = C.ROOT / "site" / "index.html"
 REPO_URL = "https://github.com/Exios66/telematics-risk"
+MODEL_CARD_URL = REPO_URL + "/blob/main/reports/model_card.md"
 
 
 def _load(name: str) -> dict:
@@ -56,6 +57,14 @@ def context() -> dict:
         raise ValueError(f"top SHAP feature is {shap_feats[0]!r}, not mileage: "
                          "update the narrative in site_assets before building")
     shap_top = [feature_label(f) for f in shap_feats]
+    cred, glm = tiers["credibility"], r["glm_tiers"]
+    glm_prog = glm["programs"]["surcharge_and_discount"]
+    agree = glm["agreement"]
+    z = list(cred["z"].values())
+    if max(z) > 0.5:  # the page says experience barely moves the GBM tiers off the model
+        raise ValueError(f"GBM tier credibility reaches Z={max(z):.2f}: "
+                         "update the credibility narrative in site_assets before building")
+    glm_nosex = fair["ae_by_sex"]["no_sex_no_credit"]["telematics_glm"]
     cal = r["gbm"]["recalibration"]
     dec = _load("chart4_calibration")["deciles"]["gbm"]  # riskiest decile last
     top2, rest = dec[-2:], dec[:-2]
@@ -156,6 +165,27 @@ def context() -> dict:
                             for k, v in comp.items())),
         "rd_lane": f2(feats["lane_departure"]["rate_ratio_per_sd"]),
         "rd_tests": real["tests"],
+        "cred_k": "∞" if cred["k"] is None else f"{cred['k']:,.0f}",
+        "cred_z_lo": f2(min(z)), "cred_z_hi": f2(max(z)),
+        "cred_moved": _moved_text(prog["factors"], prog["uncredible_factors"]),
+        "glm_k": "∞" if glm["credibility"]["k"] is None else f"{glm['credibility']['k']:,.0f}",
+        "glm_z_lo": f2(min(glm["credibility"]["z"].values())),
+        "glm_z_hi": f2(max(glm["credibility"]["z"].values())),
+        "glm_same_tier": pc(agree["same_tier"]), "glm_within_one": pc(agree["within_one"]),
+        "gini_tiered_gbm": f2(agree["gini_tiered_gbm"]),
+        "gini_tiered_glm": f2(agree["gini_tiered_glm"]),
+        "glm_off_balance": f2(glm_prog["off_balance"]),
+        "glm_share_disc": pc(glm_prog["share_discounted"]),
+        "glm_filed": ", ".join(f"×{v:.2f}" for _, v in sorted(glm_prog["factors"].items(),
+                                                             key=lambda kv: int(kv[0]))),
+        "gbm_filed": ", ".join(f"×{v:.2f}" for _, v in sorted(prog["factors"].items(),
+                                                             key=lambda kv: int(kv[0]))),
+        "lost_glm": f2(fair["gini_lost_dropping_both"]["telematics_glm"], 3),
+        "lost_glm_pct": pc(fair["gini_lost_dropping_both"]["telematics_glm"]
+                           / fm["glm_telematics"]["gini"], 1),
+        "ae_fem_glm_nosex": f2(glm_nosex["Female"]), "ae_male_glm_nosex": f2(glm_nosex["Male"]),
+        "glm_migration": pc(fair["migration_vs_all_factors"]["no_sex_no_credit"]["glm_tier"]),
+        "model_card_url": MODEL_CARD_URL,
         "metrics_rows": _metrics_rows(fm),
         "repo": REPO_URL,
     }
@@ -174,6 +204,13 @@ def _effective_text(eff: dict) -> str:
              for g in groups]
     parts[0] = parts[0].replace(" ×", " drivers pay ×", 1) + " of today's rate"
     return ", ".join(parts[:-1]) + " and " + parts[-1] if len(parts) > 1 else parts[0]
+
+
+def _moved_text(new: dict, old: dict) -> str:
+    """Tiers whose filed factor credibility changed, e.g. 'Tier 4 (×0.80 → ×0.90)'."""
+    moved = [f"Tier {t} (×{old[t]:.2f} → ×{new[t]:.2f})" for t in sorted(new, key=int)
+             if round(new[t], 2) != round(old[t], 2)]
+    return ", ".join(moved) if moved else "no tier"
 
 
 def _metrics_rows(fm: dict) -> str:
@@ -218,7 +255,7 @@ def build() -> Path:
         "chart3": _load("chart3_double_lift"), "chart4": _load("chart4_calibration"),
         "chart5": {**_load("chart5_shap"), "importance": _importance()},
         "chart6": _load("chart6_tiers_fairness"), "pdp": _load("pdp_glm_vs_gbm"),
-        "realdata": _load("real_data_check"),
+        "realdata": _load("real_data_check"), "rate": _load("rate_a_driver"),
     }
     data_js = "window.CASE_DATA = " + json.dumps(payload, separators=(",", ":")) + ";"
     page = page.replace("/*__STYLE__*/", (ASSETS / "style.css").read_text())

@@ -14,3 +14,21 @@ def test_effective_text_groups_equal_factors():
     assert site._effective_text(eff) == (
         "Tier 1–4 drivers pay ×0.86 of today's rate and Tier 5 ×1.53")
     assert site._effective_text({"1": 1.0}) == "Tier 1 drivers pay ×1.00 of today's rate"
+
+
+NEW_KEYS = ["cred_k", "cred_z_lo", "cred_z_hi", "cred_moved", "glm_same_tier", "glm_within_one",
+            "gini_tiered_gbm", "gini_tiered_glm", "glm_off_balance", "glm_share_disc",
+            "lost_glm", "lost_glm_pct", "ae_fem_glm_nosex", "ae_male_glm_nosex",
+            "glm_migration", "model_card_url"]
+
+
+def test_context_has_new_keys():
+    ctx = site.context()
+    for k in NEW_KEYS:
+        assert k in ctx, k
+        assert "nan" not in str(ctx[k]).lower(), k
+
+
+def test_moved_text_names_changed_tiers():
+    assert site._moved_text({"1": 0.7, "4": 0.9}, {"1": 0.7, "4": 0.8}) == "Tier 4 (×0.80 → ×0.90)"
+    assert site._moved_text({"1": 0.7}, {"1": 0.7}) == "no tier"
