@@ -2,7 +2,7 @@
 
 Scoring drivers in a usage-based insurance (UBI) program into risk tiers, and measuring how much their driving data improves on a traditional rating plan.
 
-**[Case study page](site/index.html)** (self-contained HTML; download and open it locally) · **[One-page memo](reports/memo.md)** · **[Data card](data/README.md)**
+**[Case study](https://exios66.github.io/telematics-risk/)** (interactive page; [source](site/index.html)) · **[One-page memo](reports/memo.md)** · **[Data card](data/README.md)**
 
 | | |
 |---|---|
