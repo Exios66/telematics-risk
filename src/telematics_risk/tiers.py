@@ -111,3 +111,53 @@ def _lr_spread(tier, premium, losses) -> float:
     """Max minus min relative loss ratio across tiers (0 = every tier priced equally well)."""
     r = loss_ratio_by_tier(tier, premium, losses)
     return float(r.max() - r.min())
+
+
+@dataclass(frozen=True)
+class Sample:
+    """One split's inputs to tier pricing: tier, claims, the traditional plan's and the scoring
+    model's expected claims, exposure and claim amounts."""
+
+    tier: np.ndarray
+    y: np.ndarray
+    trad: np.ndarray
+    model: np.ndarray
+    w: np.ndarray
+    losses: np.ndarray
+
+
+def price_tiers(va: Sample, te: Sample, base_premium_te, policies: dict[str, BandPolicy]) -> dict:
+    """Indicate tier factors on validation, credibility-weight them, file them under each
+    program, and confirm the effect on test.
+
+    Filed factors are ``policy.apply(credible_factor)``; ``uncredible_factors`` records what
+    the indicated factors alone would have filed. The test table carries the validation
+    credibility columns, because those are what was filed.
+    """
+    from . import credibility as cred
+
+    tab_va = tier_table(va.tier, va.y, va.trad, va.model, va.w, va.losses)
+    tab_te = tier_table(te.tier, te.y, te.trad, te.model, te.w, te.losses)
+    bs = cred.buhlmann_straub(va.tier, va.y, va.model)
+    tab_va = cred.add_credibility(tab_va, bs)
+    for c in ("Z_bs", "credible_factor", "Z_lf", "lf_factor"):
+        tab_te[c] = tab_va[c].to_numpy()
+    losses_te = np.asarray(te.losses, float)
+    lr_before = loss_ratio_by_tier(te.tier, base_premium_te, losses_te)
+    programs = {}
+    for name, pol in policies.items():
+        factors = dict(zip(tab_va.tier.astype(int), pol.apply(tab_va.credible_factor), strict=True))
+        plain = dict(zip(tab_va.tier.astype(int), pol.apply(tab_va.indicated_factor), strict=True))
+        eff = premium_effect(te.tier, factors, base_premium_te, losses_te)
+        f_vec = np.vectorize(factors.get)(te.tier)
+        programs[name] = {
+            "policy": pol.__dict__, "factors": factors, "uncredible_factors": plain, **eff,
+            "relative_loss_ratio_before": lr_before.to_dict(),
+            "relative_loss_ratio_after": loss_ratio_by_tier(
+                te.tier, np.asarray(base_premium_te) * f_vec, losses_te).to_dict()}
+    credibility = {"estimator": "buhlmann_straub_nonparametric",
+                   "complement": "model_predicted_factor", "epv": bs.epv, "vhm": bs.vhm,
+                   "k": bs.k if np.isfinite(bs.k) else None, "z": bs.z,
+                   "lf_standard_claims": cred.FULL_CREDIBILITY_CLAIMS}
+    return {"credibility": credibility, "validation": tab_va, "test": tab_te,
+            "programs": programs}

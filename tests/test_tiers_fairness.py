@@ -63,3 +63,36 @@ def test_migration_and_ae_by_group():
     ae = fairness.ae_by_group(np.array([1, 0, 1, 1]), np.array([0.5, 0.5, 1, 1]),
                               pd.Series(["F", "F", "M", "M"]))
     assert ae["F"] == 1.0 and ae["M"] == 1.0
+
+
+def _sample(seed, n=5000):
+    rng = np.random.default_rng(seed)
+    trad = rng.gamma(2, 0.03, n)
+    model = trad * rng.lognormal(0, 0.5, n)
+    y = rng.poisson(model).astype(float)
+    return trad, model, y
+
+
+def test_price_tiers_files_credibility_weighted_factors():
+    s = {}
+    for k, seed in (("va", 1), ("te", 2)):
+        trad, model, y = _sample(seed)
+        rel = tiers.telematics_relativity(model, trad)
+        s[k] = tiers.Sample(tier=None, y=y, trad=trad, model=model, w=np.ones(len(y)),
+                            losses=y * 1000.0), rel
+    edges = tiers.fit_edges(s["va"][1])
+    va = tiers.Sample(**{**s["va"][0].__dict__, "tier": tiers.assign(s["va"][1], edges)})
+    te = tiers.Sample(**{**s["te"][0].__dict__, "tier": tiers.assign(s["te"][1], edges)})
+    pols = {"surcharge_and_discount": tiers.BandPolicy(),
+            "discount_only": tiers.BandPolicy(discount_only=True)}
+    out = tiers.price_tiers(va, te, te.trad * 1000.0, pols)
+    v = out["validation"]
+    assert all(0 <= z <= 1 for z in out["credibility"]["z"].values())
+    for name, pol in pols.items():
+        prog = out["programs"][name]
+        assert list(prog["factors"].values()) == pytest.approx(
+            pol.apply(v.credible_factor.to_numpy()).tolist())
+        assert list(prog["uncredible_factors"].values()) == pytest.approx(
+            pol.apply(v.indicated_factor.to_numpy()).tolist())
+        assert prog["off_balance"] > 0
+    np.testing.assert_allclose(out["test"].credible_factor, v.credible_factor)

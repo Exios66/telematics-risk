@@ -14,3 +14,126 @@ def test_effective_text_groups_equal_factors():
     assert site._effective_text(eff) == (
         "Tier 1–4 drivers pay ×0.86 of today's rate and Tier 5 ×1.53")
     assert site._effective_text({"1": 1.0}) == "Tier 1 drivers pay ×1.00 of today's rate"
+
+
+NEW_KEYS = ["cred_k", "cred_z_lo", "cred_z_hi", "cred_moved", "glm_same_tier", "glm_within_one",
+            "gini_tiered_gbm", "gini_tiered_glm", "glm_off_balance", "glm_share_disc",
+            "lost_glm", "lost_glm_pct", "ae_fem_glm_nosex", "ae_male_glm_nosex",
+            "glm_migration", "model_card_url"]
+
+
+def test_context_has_new_keys():
+    ctx = site.context()
+    for k in NEW_KEYS:
+        assert k in ctx, k
+        assert "nan" not in str(ctx[k]).lower(), k
+
+
+def test_moved_text_names_changed_tiers():
+    assert site._moved_text({"1": 0.7, "4": 0.9}, {"1": 0.7, "4": 0.8}) == "Tier 4 (×0.80 → ×0.90)"
+    assert site._moved_text({"1": 0.7}, {"1": 0.7}) == "no tier"
+
+
+@pytest.fixture(scope="module")
+def model_card(tmp_path_factory):
+    out = tmp_path_factory.mktemp("reports")
+    return site.build_model_card(site.context(), out_dir=out).read_text(encoding="utf-8")
+
+
+def test_model_card_builds_without_placeholders(model_card):
+    assert "[[" not in model_card
+
+
+def test_model_card_makes_no_compliance_claim(model_card):
+    text = model_card.lower()
+    assert "is compliant" not in text and "complies with" not in text
+
+
+def test_model_card_labels_both_models(model_card):
+    assert "filed model" in model_card and "benchmark" in model_card
+    assert "proposed" in model_card.lower()  # monitoring thresholds are proposals
+
+
+def test_run_meta_records_date_and_versions():
+    from telematics_risk import pipeline
+    m = pipeline.run_meta(n_boot=7)
+    assert m["n_boot"] == 7 and len(m["run_date"]) == 10
+    assert set(m["versions"]) == {"python", "numpy", "pandas", "statsmodels", "lightgbm"}
+
+
+def test_model_card_states_run_date_and_versions(model_card):
+    ctx = site.context()
+    assert ctx["run_date"] in model_card and "lightgbm " in model_card
+
+
+def test_tier_gini_is_also_reported_at_filed_factors():
+    ctx = site.context()
+    assert {"gini_filed_gbm", "gini_filed_glm"} <= set(ctx)
+    page = site.fill((site.ASSETS / "page.html").read_text(), ctx)
+    assert ctx["gini_filed_glm"] in page and "at the capped filed factors" in page
+
+
+def test_page_makes_no_unsupported_complement_claim():
+    page = (site.ASSETS / "page.html").read_text()
+    assert "matters more than the formula" not in page
+
+
+def test_glm_migration_is_called_structural(model_card):
+    assert "structural" in model_card
+    assert "structural" in (site.ASSETS / "page.html").read_text()
+
+
+def test_page_is_published_from_docs_without_github_actions():
+    """Pages serves main:/docs as-is (no Jekyll), so no GitHub Actions workflow is needed."""
+    from telematics_risk import config as C
+    assert site.OUT == C.ROOT / "docs" / "index.html"
+    assert (site.OUT.parent / ".nojekyll").exists()
+    assert not (C.ROOT / ".github" / "workflows").exists()
+
+
+def _contrast(a: str, b: str) -> float:
+    def lum(h):
+        c = [int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+        c = [x / 12.92 if x <= 0.03928 else ((x + 0.055) / 1.055) ** 2.4 for x in c]
+        return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
+    hi, lo = sorted((lum(a), lum(b)), reverse=True)
+    return (hi + 0.05) / (lo + 0.05)
+
+
+def test_up_down_text_meets_aa_contrast_in_both_themes():
+    import re
+    css = (site.ASSETS / "style.css").read_text(encoding="utf-8")
+    blocks = re.findall(r"--page: (#\w{6}); --surface: (#\w{6}).*?--up-text: (#\w{6}); "
+                        r"--down-text: (#\w{6});", css, re.S)
+    assert len(blocks) == 3  # light, dark (media query), dark (data-theme)
+    for page, surface, up, down in blocks:
+        for fg in (up, down):
+            assert min(_contrast(fg, page), _contrast(fg, surface)) >= 4.5, fg
+    assert ".rate-rel.up, .rate-premium .up { color: var(--up-text); }" in css
+
+
+def test_tier_gini_is_labelled_as_claim_frequency():
+    for name in ("page.html", "memo.md", "model_card.md"):
+        text = (site.ASSETS / name).read_text(encoding="utf-8")
+        assert "claim-frequency Gini" in text, name
+
+
+def test_normalization_names_its_weights():
+    page = (site.ASSETS / "page.html").read_text(encoding="utf-8")
+    js = (site.ASSETS / "charts.js").read_text(encoding="utf-8")
+    for text in (page, js):
+        assert "weighted by traditional expected claims" in text
+
+
+def test_model_card_templates_split_and_caps(model_card):
+    tpl = (site.ASSETS / "model_card.md").read_text(encoding="utf-8")
+    assert "70/15/15" not in tpl and "0.70 to 1.25" not in tpl
+    assert "70/15/15 split" in model_card and "0.70 to 1.25" in model_card
+
+
+def test_build_can_write_outside_the_checkout(tmp_path):
+    before = site.OUT.read_bytes()
+    out = site.build(out=tmp_path / "index.html", reports=tmp_path)
+    assert out == tmp_path / "index.html" and (tmp_path / ".nojekyll").exists()
+    assert (tmp_path / "memo.md").exists() and (tmp_path / "model_card.md").exists()
+    assert site.OUT.read_bytes() == before

@@ -1,11 +1,15 @@
-"""Build the standalone case-study page: ``site/index.html``.
+"""Build the standalone case-study page: ``docs/index.html``.
+
+GitHub Pages serves ``main:/docs`` as-is (``docs/.nojekyll`` turns off Jekyll), so publishing
+needs no GitHub Actions workflow.
 
 One self-contained file (CSS, JS and chart data inlined; no external requests), so it can be
 opened locally, hosted anywhere, or ported into the portfolio site. Every number in the text
 is formatted from ``reports/results.json``, ``reports/data_facts.json`` and the chart data,
 so re-running the pipeline updates the page.
 
-Also writes ``reports/memo.md`` from ``site_assets/memo.md`` with the same numbers.
+Also writes ``reports/memo.md`` and ``reports/model_card.md`` from their templates in
+``site_assets`` with the same numbers.
 
 Usage: ``python -m telematics_risk.site``
 """
@@ -21,8 +25,9 @@ from . import config as C
 from .labels import LABELS, feature_label
 
 ASSETS = Path(__file__).parent / "site_assets"
-OUT = C.ROOT / "site" / "index.html"
+OUT = C.ROOT / "docs" / "index.html"
 REPO_URL = "https://github.com/Exios66/telematics-risk"
+MODEL_CARD_URL = REPO_URL + "/blob/main/reports/model_card.md"
 
 
 def _load(name: str) -> dict:
@@ -56,6 +61,11 @@ def context() -> dict:
         raise ValueError(f"top SHAP feature is {shap_feats[0]!r}, not mileage: "
                          "update the narrative in site_assets before building")
     shap_top = [feature_label(f) for f in shap_feats]
+    cred, glm = tiers["credibility"], r["glm_tiers"]
+    glm_prog = glm["programs"]["surcharge_and_discount"]
+    agree = glm["agreement"]
+    z = list(cred["z"].values())
+    glm_nosex = fair["ae_by_sex"]["no_sex_no_credit"]["telematics_glm"]
     cal = r["gbm"]["recalibration"]
     dec = _load("chart4_calibration")["deciles"]["gbm"]  # riskiest decile last
     top2, rest = dec[-2:], dec[:-2]
@@ -156,6 +166,45 @@ def context() -> dict:
                             for k, v in comp.items())),
         "rd_lane": f2(feats["lane_departure"]["rate_ratio_per_sd"]),
         "rd_tests": real["tests"],
+        "cred_k": "∞" if cred["k"] is None else f"{cred['k']:,.0f}",
+        "cred_z_lo": f2(min(z)), "cred_z_hi": f2(max(z)),
+        "cred_moved": _moved_text(prog["factors"], prog["uncredible_factors"]),
+        "glm_k": "∞" if glm["credibility"]["k"] is None else f"{glm['credibility']['k']:,.0f}",
+        "glm_z_lo": f2(min(glm["credibility"]["z"].values())),
+        "glm_z_hi": f2(max(glm["credibility"]["z"].values())),
+        "glm_same_tier": pc(agree["same_tier"]), "glm_within_one": pc(agree["within_one"]),
+        "gini_tiered_gbm": f2(agree["gini_tiered_gbm"]),
+        "gini_tiered_glm": f2(agree["gini_tiered_glm"]),
+        "gini_filed_gbm": f2(agree["gini_filed_gbm"]),
+        "gini_filed_glm": f2(agree["gini_filed_glm"]),
+        "glm_off_balance": f2(glm_prog["off_balance"]),
+        "glm_share_disc": pc(glm_prog["share_discounted"]),
+        "glm_filed": ", ".join(f"×{v:.2f}" for _, v in sorted(glm_prog["factors"].items(),
+                                                             key=lambda kv: int(kv[0]))),
+        "gbm_filed": ", ".join(f"×{v:.2f}" for _, v in sorted(prog["factors"].items(),
+                                                             key=lambda kv: int(kv[0]))),
+        "lost_glm": f2(fair["gini_lost_dropping_both"]["telematics_glm"], 3),
+        "lost_glm_pct": pc(fair["gini_lost_dropping_both"]["telematics_glm"]
+                           / fm["glm_telematics"]["gini"], 1),
+        "ae_fem_glm_nosex": f2(glm_nosex["Female"]), "ae_male_glm_nosex": f2(glm_nosex["Male"]),
+        "glm_migration": pc(fair["migration_vs_all_factors"]["no_sex_no_credit"]["glm_tier"]),
+        "model_card_url": MODEL_CARD_URL,
+        "dev_tel": f2(fm["glm_telematics"]["poisson_deviance"], 3),
+        "run_seed": r["meta"]["seed"], "n_boot": f"{r['meta']['n_boot']:,}",
+        "data_sha": r["meta"]["data_sha256"][:12],
+        "run_date": r["meta"]["run_date"],
+        "split_text": "/".join(f"{100 * r['data']['split_sizes'][k] / r['data']['policies']:.0f}"
+                               for k in ("train", "val", "test")),
+        "caps_text": f"{prog['policy']['floor']:.2f} to {prog['policy']['cap']:.2f}",
+        "step_text": f"{prog['policy']['step']:.2f}",
+        "versions": ", ".join(f"{k} {v}" for k, v in r["meta"]["versions"].items()),
+        **{f"n_{k}": f"{v:,}" for k, v in (("train", r["data"]["split_sizes"]["train"]),
+                                           ("val", r["data"]["split_sizes"]["val"]),
+                                           ("test", r["data"]["split_sizes"]["test"]))},
+        "mon_ae_lo": f2(C.MONITORING["ae_band"][0]), "mon_ae_hi": f2(C.MONITORING["ae_band"][1]),
+        "mon_gini_drop": f2(C.MONITORING["gini_drop_alert"]),
+        "mon_migration": pc(C.MONITORING["tier_migration_alert"]),
+        "mon_psi": f2(C.MONITORING["psi_alert"]), "mon_cadence": C.MONITORING["cadence"],
         "metrics_rows": _metrics_rows(fm),
         "repo": REPO_URL,
     }
@@ -174,6 +223,13 @@ def _effective_text(eff: dict) -> str:
              for g in groups]
     parts[0] = parts[0].replace(" ×", " drivers pay ×", 1) + " of today's rate"
     return ", ".join(parts[:-1]) + " and " + parts[-1] if len(parts) > 1 else parts[0]
+
+
+def _moved_text(new: dict, old: dict) -> str:
+    """Tiers whose filed factor credibility changed, e.g. 'Tier 4 (×0.80 → ×0.90)'."""
+    moved = [f"Tier {t} (×{old[t]:.2f} → ×{new[t]:.2f})" for t in sorted(new, key=int)
+             if round(new[t], 2) != round(old[t], 2)]
+    return ", ".join(moved) if moved else "no tier"
 
 
 def _metrics_rows(fm: dict) -> str:
@@ -200,33 +256,46 @@ def fill(template: str, ctx: dict) -> str:
     return template
 
 
-def build_memo(ctx: dict | None = None) -> Path:
-    """Write ``reports/memo.md`` from its template, so the memo's numbers match the run."""
-    ctx = ctx or context()
-    out = C.REPORTS / "memo.md"
-    out.write_text(fill((ASSETS / "memo.md").read_text(), ctx))
+def _render(name: str, ctx: dict | None, out_dir: Path) -> Path:
+    out = Path(out_dir) / name
+    out.write_text(fill((ASSETS / name).read_text(encoding="utf-8"), ctx or context()),
+                   encoding="utf-8")
     return out
 
 
-def build() -> Path:
-    ctx = context()
-    page = fill(TEMPLATE.read_text(), ctx)
-    build_memo(ctx)
+def build_memo(ctx: dict | None = None, out_dir: Path = C.REPORTS) -> Path:
+    """Write ``reports/memo.md`` from its template, so the memo's numbers match the run."""
+    return _render("memo.md", ctx, out_dir)
+
+
+def build_model_card(ctx: dict | None = None, out_dir: Path = C.REPORTS) -> Path:
+    """Write ``reports/model_card.md`` from its template, with the run's numbers."""
+    return _render("model_card.md", ctx, out_dir)
+
+
+def build(out: Path = OUT, reports: Path = C.REPORTS) -> Path:
+    """Write the page to ``out`` (with a ``.nojekyll`` beside it) and the memo and model card
+    to ``reports``. Tests pass temporary paths so a run never rewrites the committed files."""
+    out, ctx = Path(out), context()
+    page = fill(TEMPLATE.read_text(encoding="utf-8"), ctx)
+    build_memo(ctx, reports)
+    build_model_card(ctx, reports)
     payload = {
         "labels": {**LABELS, **{f: feature_label(f) for f in _all_features()}},
         "chart1": _load("chart1_frequency_by_band"), "chart2": _load("chart2_lorenz"),
         "chart3": _load("chart3_double_lift"), "chart4": _load("chart4_calibration"),
         "chart5": {**_load("chart5_shap"), "importance": _importance()},
         "chart6": _load("chart6_tiers_fairness"), "pdp": _load("pdp_glm_vs_gbm"),
-        "realdata": _load("real_data_check"),
+        "realdata": _load("real_data_check"), "rate": _load("rate_a_driver"),
     }
     data_js = "window.CASE_DATA = " + json.dumps(payload, separators=(",", ":")) + ";"
-    page = page.replace("/*__STYLE__*/", (ASSETS / "style.css").read_text())
+    page = page.replace("/*__STYLE__*/", (ASSETS / "style.css").read_text(encoding="utf-8"))
     page = page.replace("/*__DATA__*/", data_js.replace("</", "<\\/"))
-    page = page.replace("/*__CHARTS__*/", (ASSETS / "charts.js").read_text())
-    OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(page)
-    return OUT
+    page = page.replace("/*__CHARTS__*/", (ASSETS / "charts.js").read_text(encoding="utf-8"))
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(page, encoding="utf-8")
+    (out.parent / ".nojekyll").touch()
+    return out
 
 
 def _rank(feature: str) -> int:
@@ -247,4 +316,4 @@ def _all_features() -> list[str]:
 
 
 if __name__ == "__main__":
-    print(f"wrote {build()} and {C.REPORTS / 'memo.md'}")
+    print(f"wrote {build()}, {C.REPORTS / 'memo.md'} and {C.REPORTS / 'model_card.md'}")

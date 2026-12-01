@@ -377,7 +377,7 @@
  },
  "overall_ae": {
   "gbm": 0.9903933850252257,
-  "glm_telematics": 1.0136176640175567,
+  "glm_telematics": 1.013617664017553,
   "glm_traditional": 1.0176257208482844
  }
 }
