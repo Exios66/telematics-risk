@@ -1,6 +1,6 @@
 PY ?= python
 
-.PHONY: install data facts report report-fast realdata figures site test lint all clean
+.PHONY: install data facts report report-fast realdata figures site screenshots test lint all clean
 # each step reads the previous one's outputs, so `make -j all` must still run them in order
 .NOTPARALLEL:
 
@@ -27,6 +27,9 @@ figures:            ## render PNG charts (light and dark) from reports/figures/d
 
 site:               ## build the case-study page, memo and model card from the run's outputs
 	$(PY) -m telematics_risk.site
+
+screenshots:        ## README hero, panel and social-preview images (needs Playwright)
+	$(PY) scripts/screenshots.py
 
 test:
 	$(PY) -m pytest
