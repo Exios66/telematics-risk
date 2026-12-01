@@ -61,10 +61,11 @@ raw HTML and says "download it"), and the project does not appear on the portfol
 * Full `make all` takes about 20 minutes on 4 cores (this container has 4). Both data hosts were
   reachable on 2026-12-01. Results must be regenerated after the pipeline changes, and the
   headline numbers that do not involve tiers must reproduce exactly (LightGBM is deterministic).
-* CI is CircleCI (moved off GitHub Actions on purpose). The only GitHub Actions workflow added is
-  the Pages deploy, which is not CI.
+* CI is CircleCI (moved off GitHub Actions on purpose). Amended 2026-12-01: no GitHub Actions
+  workflow at all; Pages deploys from the branch (`main:/docs`, with `docs/.nojekyll`).
 * This session cannot reach the GitHub Pages settings API. The user flips one setting
-  (Settings → Pages → Source: GitHub Actions) and uploads the social-preview image by hand.
+  (Settings → Pages → Deploy from a branch → `main` / `/docs`) and uploads the social-preview
+  image by hand.
 * `Exios66/resume` has its own agent contract (`AGENTS.md`): run `scripts/setup-agent.sh`, render
   with the pinned Quarto, run the real-browser suite, share screenshots, and **no
   `Co-Authored-By`, `Claude-Session` or "Generated with" lines** in commits or PRs there. That
@@ -96,6 +97,8 @@ was rejected: it would rest on assumed elasticities that a pricing reader would 
 **Pages deployment (my call).** A GitHub Actions workflow that uploads `site/` on pushes to
 `main`, instead of "deploy from branch", which only serves `/` or `/docs` and would force moving
 `site/` (and publish `docs/superpowers/` too).
+*Amended 2026-12-01 at the owner's request to remove GitHub Actions: the page moved to
+`docs/index.html` and Pages deploys from `main:/docs`; `docs/superpowers/` is published too.*
 
 ## Design
 
@@ -216,8 +219,8 @@ Linked from the README, the page footer and the memo.
 
 ### 4. Presentation layer (telematics repo)
 
-* **Pages**: `.github/workflows/pages.yml` deploys `site/` on push to `main` when `site/**`
-  changes (and on manual dispatch). User sets Pages source to GitHub Actions once. Expected URL:
+* **Pages** (as amended): Pages deploys `docs/` from `main` (`docs/.nojekyll` serves it as-is);
+  no workflow. User sets Pages to deploy from `main` / `/docs` once. Expected URL:
   `https://exios66.github.io/telematics-risk/`.
 * **README top**: title; one-line pitch; badges (CircleCI status, Python ≥ 3.10, MIT, "Live case
   study"); a hero image (screenshot of the page's top section, light theme, 2× scale, committed
