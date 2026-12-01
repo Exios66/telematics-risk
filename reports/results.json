@@ -306,13 +306,13 @@
    "n_params": 108
   },
   "gbm_curated": {
-   "poisson_deviance": 0.1906,
-   "gini": 0.6949,
-   "gini_lo": 0.6689,
-   "gini_hi": 0.7216,
-   "normalized_gini": 0.7257,
-   "ae": 0.9708,
-   "auc_any_claim": 0.8673,
+   "poisson_deviance": 0.1896,
+   "gini": 0.6983,
+   "gini_lo": 0.6729,
+   "gini_hi": 0.7238,
+   "normalized_gini": 0.7292,
+   "ae": 0.9734,
+   "auc_any_claim": 0.869,
    "label": "LightGBM, GLM's curated features",
    "n_params": null
   },
@@ -350,14 +350,14 @@
    "hi": 0.0122
   },
   "gbm_curated_vs_glm_telematics": {
-   "delta_gini": 0.1345,
-   "lo": 0.1072,
-   "hi": 0.1591
+   "delta_gini": 0.1378,
+   "lo": 0.1106,
+   "hi": 0.1623
   },
   "gbm_vs_gbm_curated": {
-   "delta_gini": 0.0473,
-   "lo": 0.0343,
-   "hi": 0.0624
+   "delta_gini": 0.044,
+   "lo": 0.0311,
+   "hi": 0.0594
   }
  },
  "severity": {
@@ -392,9 +392,9 @@
   },
   "telematics_gbm": {
    "gini": [
-    0.7759977387931465,
-    0.7279642145768425,
-    0.8157610220506314
+    0.7759979899478529,
+    0.7279643685134407,
+    0.8157615284674797
    ],
    "loss_to_premium": 0.8473
   }

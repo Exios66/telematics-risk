@@ -43,12 +43,12 @@ All code is in `src/telematics_risk/`. The pipeline modules replace the explorat
 | GLM, traditional factors | 0.268 | 0.284 [0.24, 0.32] | 1.02 | 0.676 |
 | GLM, traditional + telematics | 0.227 | 0.560 [0.53, 0.59] | 1.01 | 0.801 |
 | GLM + top 3 GBM interactions | 0.226 | 0.567 [0.54, 0.60] | 1.01 | 0.805 |
-| LightGBM, GLM's 11 telematics features | 0.191 | 0.695 [0.67, 0.72] | 0.97 | 0.867 |
+| LightGBM, GLM's 11 telematics features | 0.190 | 0.698 [0.67, 0.72] | 0.97 | 0.869 |
 | LightGBM, all telematics fields | **0.173** | **0.742 [0.72, 0.77]** | 0.99 | **0.892** |
 
 **Findings**
 
-* **Telematics roughly doubles risk segmentation.** The filable GLM captures 60% of the total lift (+0.28 of +0.46). Of the GBM's further +0.18, +0.13 is model flexibility on the GLM's own features and +0.05 comes from the raw device fields the GLM leaves out. The top three GBM interactions add only +0.007 to the GLM.
+* **Telematics roughly doubles risk segmentation.** The filable GLM captures 60% of the total lift (+0.28 of +0.46). Of the GBM's further +0.18, +0.14 is model flexibility on the GLM's own features and +0.04 comes from the raw device fields the GLM leaves out. The top three GBM interactions add only +0.007 to the GLM.
 * **Mileage dominates**, followed by share of days driven and credit score. Share of driving on Thursday ranks fifth. There is no behavioural reason for that, and it is the kind of feature to keep out of a filed plan.
 * **Boosting breaks the balance property out of sample.** The GBM matches the training claim total but under-predicts validation claims by ×1.46, because it fits claim-free training drivers closely. A two-parameter Poisson recalibration on validation (intercept ×1.51, slope 1.01) fixes the level without changing the ranking.
 * **Pure premium.** The Gini on claim dollars rises from 0.46 (traditional frequency and severity GLMs) to 0.78 (telematics GBMs for both frequency and severity, so the gain mixes the two). Severity is the harder half: Gamma deviance is 1.35 for a flat mean, 1.23 for a GLM and 1.03 for a GBM.
