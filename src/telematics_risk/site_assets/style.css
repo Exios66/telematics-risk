@@ -5,6 +5,7 @@
   --grid: #e7e7e7; --axis: #c2c2c2; --border: rgba(11, 11, 11, 0.10);
   --s1: #257de0; --s2: #f47230; --s3: #00b894;
   --up: #dc3c3d; --down: #257de0;
+  --up-text: #c42f30; --down-text: #1b68c0;
   --ord1: #84b9f3; --ord2: #519ced; --ord3: #2370cd; --ord4: #1757ac; --ord5: #0e3d7e;
   --seq-lo: #cce3fd; --seq-hi: #0e3d7e;
   --accent-wash: rgba(37, 125, 224, 0.08);
@@ -16,6 +17,7 @@
     --grid: #303030; --axis: #474747; --border: rgba(255, 255, 255, 0.10);
     --s1: #338ced; --s2: #e76624; --s3: #00a888;
     --up: #eb6263; --down: #338ced;
+    --up-text: #eb6263; --down-text: #338ced;
     --ord1: #1757ac; --ord2: #2370cd; --ord3: #338ced; --ord4: #6aabf1; --ord5: #b6d5f8;
     --seq-lo: #1757ac; --seq-hi: #b6d5f8;
     --accent-wash: rgba(51, 140, 237, 0.12);
@@ -27,6 +29,7 @@
   --grid: #303030; --axis: #474747; --border: rgba(255, 255, 255, 0.10);
   --s1: #338ced; --s2: #e76624; --s3: #00a888;
   --up: #eb6263; --down: #338ced;
+  --up-text: #eb6263; --down-text: #338ced;
   --ord1: #1757ac; --ord2: #2370cd; --ord3: #338ced; --ord4: #6aabf1; --ord5: #b6d5f8;
   --seq-lo: #1757ac; --seq-hi: #b6d5f8;
   --accent-wash: rgba(51, 140, 237, 0.12);
@@ -171,8 +174,8 @@ footer { margin-top: 64px; padding-top: 20px; border-top: 1px solid var(--border
 .rate-row output { grid-area: out; font-size: 13px; color: var(--ink2); font-variant-numeric: tabular-nums;
   white-space: nowrap; text-align: right; }
 .rate-rel { grid-area: rel; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
-.rate-rel.up, .rate-premium .up { color: var(--up); }
-.rate-rel.down, .rate-premium .down { color: var(--down); }
+.rate-rel.up, .rate-premium .up { color: var(--up-text); }
+.rate-rel.down, .rate-premium .down { color: var(--down-text); }
 .rate-result { position: sticky; top: 12px; }
 .rate-score { font-size: 17px; }
 .rate-score b { font-size: 24px; font-variant-numeric: tabular-nums; }
@@ -191,3 +194,5 @@ footer { margin-top: 64px; padding-top: 20px; border-top: 1px solid var(--border
   .rate { grid-template-columns: minmax(0, 1fr); }
   .rate-result { position: static; }
 }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap; border: 0; }

@@ -193,6 +193,10 @@ def context() -> dict:
         "run_seed": r["meta"]["seed"], "n_boot": f"{r['meta']['n_boot']:,}",
         "data_sha": r["meta"]["data_sha256"][:12],
         "run_date": r["meta"]["run_date"],
+        "split_text": "/".join(f"{100 * r['data']['split_sizes'][k] / r['data']['policies']:.0f}"
+                               for k in ("train", "val", "test")),
+        "caps_text": f"{prog['policy']['floor']:.2f} to {prog['policy']['cap']:.2f}",
+        "step_text": f"{prog['policy']['step']:.2f}",
         "versions": ", ".join(f"{k} {v}" for k, v in r["meta"]["versions"].items()),
         **{f"n_{k}": f"{v:,}" for k, v in (("train", r["data"]["split_sizes"]["train"]),
                                            ("val", r["data"]["split_sizes"]["val"]),
@@ -252,27 +256,30 @@ def fill(template: str, ctx: dict) -> str:
     return template
 
 
-def build_memo(ctx: dict | None = None) -> Path:
+def _render(name: str, ctx: dict | None, out_dir: Path) -> Path:
+    out = Path(out_dir) / name
+    out.write_text(fill((ASSETS / name).read_text(encoding="utf-8"), ctx or context()),
+                   encoding="utf-8")
+    return out
+
+
+def build_memo(ctx: dict | None = None, out_dir: Path = C.REPORTS) -> Path:
     """Write ``reports/memo.md`` from its template, so the memo's numbers match the run."""
-    ctx = ctx or context()
-    out = C.REPORTS / "memo.md"
-    out.write_text(fill((ASSETS / "memo.md").read_text(), ctx))
-    return out
+    return _render("memo.md", ctx, out_dir)
 
 
-def build_model_card(ctx: dict | None = None) -> Path:
+def build_model_card(ctx: dict | None = None, out_dir: Path = C.REPORTS) -> Path:
     """Write ``reports/model_card.md`` from its template, with the run's numbers."""
-    ctx = ctx or context()
-    out = C.REPORTS / "model_card.md"
-    out.write_text(fill((ASSETS / "model_card.md").read_text(), ctx))
-    return out
+    return _render("model_card.md", ctx, out_dir)
 
 
-def build() -> Path:
-    ctx = context()
-    page = fill(TEMPLATE.read_text(), ctx)
-    build_memo(ctx)
-    build_model_card(ctx)
+def build(out: Path = OUT, reports: Path = C.REPORTS) -> Path:
+    """Write the page to ``out`` (with a ``.nojekyll`` beside it) and the memo and model card
+    to ``reports``. Tests pass temporary paths so a run never rewrites the committed files."""
+    out, ctx = Path(out), context()
+    page = fill(TEMPLATE.read_text(encoding="utf-8"), ctx)
+    build_memo(ctx, reports)
+    build_model_card(ctx, reports)
     payload = {
         "labels": {**LABELS, **{f: feature_label(f) for f in _all_features()}},
         "chart1": _load("chart1_frequency_by_band"), "chart2": _load("chart2_lorenz"),
@@ -282,13 +289,13 @@ def build() -> Path:
         "realdata": _load("real_data_check"), "rate": _load("rate_a_driver"),
     }
     data_js = "window.CASE_DATA = " + json.dumps(payload, separators=(",", ":")) + ";"
-    page = page.replace("/*__STYLE__*/", (ASSETS / "style.css").read_text())
+    page = page.replace("/*__STYLE__*/", (ASSETS / "style.css").read_text(encoding="utf-8"))
     page = page.replace("/*__DATA__*/", data_js.replace("</", "<\\/"))
-    page = page.replace("/*__CHARTS__*/", (ASSETS / "charts.js").read_text())
-    OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(page)
-    (OUT.parent / ".nojekyll").touch()
-    return OUT
+    page = page.replace("/*__CHARTS__*/", (ASSETS / "charts.js").read_text(encoding="utf-8"))
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(page, encoding="utf-8")
+    (out.parent / ".nojekyll").touch()
+    return out
 
 
 def _rank(feature: str) -> int:

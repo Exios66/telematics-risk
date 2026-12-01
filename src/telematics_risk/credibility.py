@@ -47,8 +47,8 @@ def buhlmann_straub(tier: np.ndarray, y: np.ndarray, mu_model: np.ndarray) -> Bu
     m, xbar, r = m_i.sum(), d.y.sum() / m_i.sum(), len(m_i)
     dev = d.m * (d.x - d.tier.map(xbar_i)) ** 2
     epv = float(dev.sum() / (n_i - 1).sum())
-    vhm = float((np.sum(m_i * (xbar_i - xbar) ** 2) - (r - 1) * epv)
-                / (m - np.sum(m_i**2) / m))
+    denom = m - np.sum(m_i**2) / m  # 0 when only one tier is occupied
+    vhm = float((np.sum(m_i * (xbar_i - xbar) ** 2) - (r - 1) * epv) / denom) if denom > 0 else 0.0
     vhm = max(vhm, 0.0)
     k = epv / vhm if vhm > 0 else math.inf
     z = {int(t): (float(mt / (mt + k)) if vhm > 0 else 0.0) for t, mt in m_i.items()}

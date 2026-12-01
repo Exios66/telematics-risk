@@ -1,6 +1,6 @@
 # Model card: telematics UBI frequency model
 
-This card covers two models from one pipeline run. The **filed model** is the one a rating plan would use. The **benchmark** measures how much the filed model leaves on the table. Each number below says which model it describes. Every number is generated from the run (`make all`); the [case study]([[repo]]) and the [memo]([[repo]]/blob/main/reports/memo.md) use the same figures.
+This card covers two models from one pipeline run. The **filed model** is the one a rating plan would use. The **benchmark** measures how much the filed model leaves on the table. Each number below says which model it describes. Every result is generated from the run (`make all`); the [case study]([[repo]]) and the [memo]([[repo]]/blob/main/reports/memo.md) use the same figures.
 
 ## Model details
 
@@ -8,10 +8,10 @@ This card covers two models from one pipeline run. The **filed model** is the on
 |---|---|---|
 | **Type** | Poisson GLM, log link, log-exposure offset (statsmodels) | LightGBM, Poisson objective, same offset, monotone constraints |
 | **Inputs** | 10 traditional rating factors plus policy term, and an 11-term telematics block (splines on mileage, usage pattern and harsh events) | The same traditional factors plus 38 raw device fields |
-| **UBI score** | The telematics block's product of relativities, normalized to average 1.0 | GBM ÷ traditional GLM prediction, normalized to average 1.0 |
+| **UBI score** | The telematics block's product of relativities, normalized to average 1.0 over validation drivers weighted by traditional expected claims | GBM ÷ traditional GLM prediction, normalized to average 1.0 over validation drivers weighted by traditional expected claims |
 | **Calibration** | Maximum likelihood (balance holds on train) | Two-parameter Poisson recalibration on validation (intercept ×[[cal_factor]], slope [[cal_slope]]) |
 
-Run settings: run on [[run_date]] with [[versions]]; seed [[run_seed]], [[n_boot]] bootstrap draws, a 70/15/15 split stratified on having a claim ([[n_train]] / [[n_val]] / [[n_test]] policies). The data file's SHA-256 starts `[[data_sha]]`.
+Run settings: run on [[run_date]] with [[versions]]; seed [[run_seed]], [[n_boot]] bootstrap draws, a [[split_text]] split stratified on having a claim ([[n_train]] / [[n_val]] / [[n_test]] policies). The data file's SHA-256 starts `[[data_sha]]`.
 
 ## Intended use
 
@@ -43,10 +43,10 @@ The filed model captures [[glm_share_of_lift]] of the benchmark's lift over the 
 
 ## Pricing
 
-* **Tiers** are validation quintiles of each model's UBI score. Indicated factors are credibility-weighted (Bühlmann-Straub, complement = the model's predicted tier factor), then rounded to 0.05 and capped at 0.70 to 1.25.
+* **Tiers** are validation quintiles of each model's UBI score. Indicated factors are credibility-weighted (Bühlmann-Straub, complement = the model's predicted tier factor), then rounded to [[step_text]] and capped at [[caps_text]].
 * **Filed model's plan:** factors [[glm_filed]] for Tiers 1 to 5 (credibility weights [[glm_z_lo]] to [[glm_z_hi]]). It discounts [[glm_share_disc]] of drivers and needs a ×[[glm_off_balance]] base-rate off-balance to stay revenue-neutral.
 * **Benchmark's plan:** factors [[gbm_filed]] (weights [[cred_z_lo]] to [[cred_z_hi]]), discounting [[share_disc]] with a ×[[off_balance]] off-balance.
-* The two tierings agree for [[glm_same_tier]] of drivers ([[glm_within_one]] within one tier). Priced at their credibility-weighted factors, the benchmark's tiers reach a Gini of [[gini_tiered_gbm]] and the filed model's [[gini_tiered_glm]]; at the capped filed factors, [[gini_filed_gbm]] and [[gini_filed_glm]].
+* The two tierings agree for [[glm_same_tier]] of drivers ([[glm_within_one]] within one tier). Priced at their credibility-weighted factors on the traditional frequency (not the full premium), the benchmark's tiers reach a claim-frequency Gini of [[gini_tiered_gbm]] and the filed model's [[gini_tiered_glm]]; at the capped filed factors, [[gini_filed_gbm]] and [[gini_filed_glm]].
 
 ## Fairness
 

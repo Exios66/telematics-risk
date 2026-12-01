@@ -25,13 +25,14 @@ def browser():
 
 
 @pytest.fixture(scope="module")
-def url():
-    return site.build().resolve().as_uri()
+def url(tmp_path_factory):
+    out = tmp_path_factory.mktemp("site")
+    return site.build(out=out / "index.html", reports=out).resolve().as_uri()
 
 
 @pytest.fixture(scope="module")
 def rate():
-    with open(C.FIGURES / "data" / "rate_a_driver.json") as f:
+    with open(C.FIGURES / "data" / "rate_a_driver.json", encoding="utf-8") as f:
         return json.load(f)
 
 
@@ -115,6 +116,18 @@ def test_resize_keeps_panel_state(browser, url, rate):
     page.wait_for_timeout(500)
     assert page.get_attribute('[data-rprog="discount_only"]', "aria-pressed") == "true"
     assert (_score(page), page.inner_text('[data-chart="rate"]')) == before
+    page.close()
+
+
+def test_result_is_announced_in_a_polite_status_region(browser, url):
+    page, _ = _open(browser, url)
+    live = '[data-chart="rate"] [role="status"]'
+    assert page.get_attribute(live, "aria-live") == "polite"
+    page.click('[data-preset="3"]')
+    first = page.inner_text(live)
+    assert "Tier 4" in first and "$" in first
+    page.click('[data-rprog="discount_only"]')
+    assert page.inner_text(live) != first and "discount only" in page.inner_text(live)
     page.close()
 
 

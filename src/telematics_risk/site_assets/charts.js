@@ -533,10 +533,23 @@
         fs.appendChild(row);
         const inp = row.querySelector("input");
         inp.addEventListener("input", () => { st.vals[f.key] = fromPos(f, +inp.value); st.preset = null; draw(); });
+        inp.addEventListener("change", announce);
         rows.push({ f, i, inp, out: row.querySelector("output"), rel: row.querySelector(".rate-rel") });
       });
     });
     const res = document.createElement("div"); res.className = "rate-result"; body.appendChild(res);
+    /* one persistent polite region: announced on preset, program and slider release, not on
+       every slider step */
+    const live = document.createElement("p"); live.className = "sr-only";
+    live.setAttribute("role", "status"); live.setAttribute("aria-live", "polite"); host.appendChild(live);
+    live.textContent = st.said || ""; /* restored after a resize re-render, not re-announced */
+    let last = null;
+    function announce() {
+      if (!last) return;
+      st.said = live.textContent = `Tier ${last.tier}, ${last.prog === "discount_only" ? "discount only" : "discount and surcharge"}: ` +
+        `${money(last.prem)} on a ${money(R.base_premium)} traditional premium.`;
+      save();
+    }
 
     function draw() {
       save();
@@ -557,6 +570,7 @@
       const T = R.tiers[tier - 1], P = R.programs[st.prog];
       const filed = P.factors[String(tier)], after = filed * P.off_balance;
       const prem = R.base_premium * after, change = prem - R.base_premium;
+      last = { tier, prog: st.prog, prem };
       /* tier strip on a log scale spanning the edges */
       const lo = Math.log(R.edges[0] / 2.5), hi = Math.log(R.edges[3] * 2.5);
       const pos = (v) => 100 * (Math.min(Math.max(Math.log(v), lo), hi) - lo) / (hi - lo);
@@ -581,6 +595,7 @@
       if (b.dataset.preset != null) { st.preset = +b.dataset.preset; st.vals = { ...R.presets[st.preset].values }; }
       if (b.dataset.rprog) st.prog = b.dataset.rprog;
       draw();
+      announce();
     });
     const note = document.createElement("p"); note.className = "chart-note"; host.appendChild(note);
     note.textContent = "Each slider moves one input with the others held. Real inputs move together " +
@@ -588,7 +603,7 @@
       "partial effects. Each slider spans the middle 98% of validation drivers; beyond that the " +
       "spline tails rest on too few drivers, and a real filing would cap or smooth them. Book " +
       "median sets every input to its median, so each shows ×1.00, yet its score is not 1.00: " +
-      "scores are normalized to average 1.0 across drivers, and the average of a product of " +
+      "scores are normalized to average 1.0 over validation drivers weighted by traditional expected claims, and the average of a product of " +
       "relativities is not the product at the medians. The tier factors are indicated on " +
       "validation drivers; the presets are real test drivers near each tier's median score. " +
       "Synthetic data: no real person is priced here.";

@@ -12,6 +12,7 @@
   --grid: #e7e7e7; --axis: #c2c2c2; --border: rgba(11, 11, 11, 0.10);
   --s1: #257de0; --s2: #f47230; --s3: #00b894;
   --up: #dc3c3d; --down: #257de0;
+  --up-text: #c42f30; --down-text: #1b68c0;
   --ord1: #84b9f3; --ord2: #519ced; --ord3: #2370cd; --ord4: #1757ac; --ord5: #0e3d7e;
   --seq-lo: #cce3fd; --seq-hi: #0e3d7e;
   --accent-wash: rgba(37, 125, 224, 0.08);
@@ -23,6 +24,7 @@
     --grid: #303030; --axis: #474747; --border: rgba(255, 255, 255, 0.10);
     --s1: #338ced; --s2: #e76624; --s3: #00a888;
     --up: #eb6263; --down: #338ced;
+    --up-text: #eb6263; --down-text: #338ced;
     --ord1: #1757ac; --ord2: #2370cd; --ord3: #338ced; --ord4: #6aabf1; --ord5: #b6d5f8;
     --seq-lo: #1757ac; --seq-hi: #b6d5f8;
     --accent-wash: rgba(51, 140, 237, 0.12);
@@ -34,6 +36,7 @@
   --grid: #303030; --axis: #474747; --border: rgba(255, 255, 255, 0.10);
   --s1: #338ced; --s2: #e76624; --s3: #00a888;
   --up: #eb6263; --down: #338ced;
+  --up-text: #eb6263; --down-text: #338ced;
   --ord1: #1757ac; --ord2: #2370cd; --ord3: #338ced; --ord4: #6aabf1; --ord5: #b6d5f8;
   --seq-lo: #1757ac; --seq-hi: #b6d5f8;
   --accent-wash: rgba(51, 140, 237, 0.12);
@@ -178,8 +181,8 @@ footer { margin-top: 64px; padding-top: 20px; border-top: 1px solid var(--border
 .rate-row output { grid-area: out; font-size: 13px; color: var(--ink2); font-variant-numeric: tabular-nums;
   white-space: nowrap; text-align: right; }
 .rate-rel { grid-area: rel; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
-.rate-rel.up, .rate-premium .up { color: var(--up); }
-.rate-rel.down, .rate-premium .down { color: var(--down); }
+.rate-rel.up, .rate-premium .up { color: var(--up-text); }
+.rate-rel.down, .rate-premium .down { color: var(--down-text); }
 .rate-result { position: sticky; top: 12px; }
 .rate-score { font-size: 17px; }
 .rate-score b { font-size: 24px; font-variant-numeric: tabular-nums; }
@@ -198,6 +201,8 @@ footer { margin-top: 64px; padding-top: 20px; border-top: 1px solid var(--border
   .rate { grid-template-columns: minmax(0, 1fr); }
   .rate-result { position: static; }
 }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 </style>
 </head>
 <body>
@@ -300,9 +305,9 @@ footer { margin-top: 64px; padding-top: 20px; border-top: 1px solid var(--border
   <li><b>Loss ratios even out.</b> The spread of relative loss ratios across tiers falls from 3.62 to 2.36: the capped program is better priced, not perfectly priced.</li>
 </ul>
 <p><b>How far to trust each tier's experience.</b> Tier 1's indication rests on a handful of claims, so the filed factor blends each tier's experience with the model's own predicted factor, using Bühlmann-Straub credibility estimated from driver-level validation data. Each tier gets a weight Z = m / (m + k), where m is its model-expected claims and k = 44. Z rises with a tier's expected claims, and here runs from 0.12 to 0.92: a tier with few claims stays close to the model's prediction, and one with many moves toward its own experience. After rounding and capping, credibility changes the filed factor for Tier 4 (×0.70 → ×0.75), and the filed factors are ×0.70, ×0.70, ×0.70, ×0.75, ×1.25 for Tiers 1 to 5. The tier table also shows a conservative limited-fluctuation view (full credibility at 1,082 claims, no tier effect as the complement), which pulls every factor much closer to 1.0.</p>
-<p><b>The plan an insurer would file.</b> A regulator reviews a rating plan factor by factor, so a filed UBI factor would be tiered on the telematics GLM's own telematics block, the product of its eleven telematics relativities, not on the GBM. The two tierings put 49% of test drivers in the same tier and 90% within one tier. Priced at their credibility-weighted factors on top of the traditional rate, the GBM tiers reach a Gini of 0.70 and the GLM tiers 0.54; at the capped filed factors, 0.52 and 0.43. The GLM tiers get credibility weights of 0.12 to 0.78 (k = 101); under the same caps they file at ×0.70, ×0.70, ×0.70, ×1.15, ×1.25, discount 60% of drivers and need a ×1.09 off-balance.</p>
+<p><b>The plan an insurer would file.</b> A regulator reviews a rating plan factor by factor, so a filed UBI factor would be tiered on the telematics GLM's own telematics block, the product of its eleven telematics relativities, not on the GBM. The two tierings put 49% of test drivers in the same tier and 90% within one tier. Applied to the traditional frequency (not the full premium, which also carries severity), the GBM tiers' credibility-weighted factors reach a claim-frequency Gini of 0.70 and the GLM tiers 0.54; at the capped filed factors, 0.52 and 0.43. The GLM tiers get credibility weights of 0.12 to 0.78 (k = 101); under the same caps they file at ×0.70, ×0.70, ×0.70, ×1.15, ×1.25, discount 60% of drivers and need a ×1.09 off-balance.</p>
 <figure>
-  <figcaption><b>Rate a driver with the filed model</b><span>The telematics GLM's eleven telematics inputs, each shown with its relativity against the book median. Their product, normalized so the book averages ×1.00, sets the tier; the tier sets the filed factor.</span></figcaption>
+  <figcaption><b>Rate a driver with the filed model</b><span>The telematics GLM's eleven telematics inputs, each shown with its relativity against the book median. Their product, normalized to average ×1.00 over validation drivers weighted by traditional expected claims, sets the tier; the tier sets the filed factor.</span></figcaption>
   <div data-chart="rate"></div>
 </figure>
 <p>How a program would use it: as a single filed rating factor (the tier) inside the GLM rating plan; as a renewal discount once a driver has enough monitored miles; as driver feedback (the waterfall above, translated into "your mileage and braking moved your score"); and through metrics a product analyst would own: enrolment and opt-out rates, loss ratio by tier, tier migration at renewal, and <b>self-selection</b>. Safe drivers opt in first, which flatters early results, so early loss ratios should be compared against matched non-enrolled drivers, not the whole book.</p>
@@ -880,10 +885,23 @@ footer { margin-top: 64px; padding-top: 20px; border-top: 1px solid var(--border
         fs.appendChild(row);
         const inp = row.querySelector("input");
         inp.addEventListener("input", () => { st.vals[f.key] = fromPos(f, +inp.value); st.preset = null; draw(); });
+        inp.addEventListener("change", announce);
         rows.push({ f, i, inp, out: row.querySelector("output"), rel: row.querySelector(".rate-rel") });
       });
     });
     const res = document.createElement("div"); res.className = "rate-result"; body.appendChild(res);
+    /* one persistent polite region: announced on preset, program and slider release, not on
+       every slider step */
+    const live = document.createElement("p"); live.className = "sr-only";
+    live.setAttribute("role", "status"); live.setAttribute("aria-live", "polite"); host.appendChild(live);
+    live.textContent = st.said || ""; /* restored after a resize re-render, not re-announced */
+    let last = null;
+    function announce() {
+      if (!last) return;
+      st.said = live.textContent = `Tier ${last.tier}, ${last.prog === "discount_only" ? "discount only" : "discount and surcharge"}: ` +
+        `${money(last.prem)} on a ${money(R.base_premium)} traditional premium.`;
+      save();
+    }
 
     function draw() {
       save();
@@ -904,6 +922,7 @@ footer { margin-top: 64px; padding-top: 20px; border-top: 1px solid var(--border
       const T = R.tiers[tier - 1], P = R.programs[st.prog];
       const filed = P.factors[String(tier)], after = filed * P.off_balance;
       const prem = R.base_premium * after, change = prem - R.base_premium;
+      last = { tier, prog: st.prog, prem };
       /* tier strip on a log scale spanning the edges */
       const lo = Math.log(R.edges[0] / 2.5), hi = Math.log(R.edges[3] * 2.5);
       const pos = (v) => 100 * (Math.min(Math.max(Math.log(v), lo), hi) - lo) / (hi - lo);
@@ -928,6 +947,7 @@ footer { margin-top: 64px; padding-top: 20px; border-top: 1px solid var(--border
       if (b.dataset.preset != null) { st.preset = +b.dataset.preset; st.vals = { ...R.presets[st.preset].values }; }
       if (b.dataset.rprog) st.prog = b.dataset.rprog;
       draw();
+      announce();
     });
     const note = document.createElement("p"); note.className = "chart-note"; host.appendChild(note);
     note.textContent = "Each slider moves one input with the others held. Real inputs move together " +
@@ -935,7 +955,7 @@ footer { margin-top: 64px; padding-top: 20px; border-top: 1px solid var(--border
       "partial effects. Each slider spans the middle 98% of validation drivers; beyond that the " +
       "spline tails rest on too few drivers, and a real filing would cap or smooth them. Book " +
       "median sets every input to its median, so each shows ×1.00, yet its score is not 1.00: " +
-      "scores are normalized to average 1.0 across drivers, and the average of a product of " +
+      "scores are normalized to average 1.0 over validation drivers weighted by traditional expected claims, and the average of a product of " +
       "relativities is not the product at the medians. The tier factors are indicated on " +
       "validation drivers; the presets are real test drivers near each tier's median score. " +
       "Synthetic data: no real person is priced here.";

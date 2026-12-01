@@ -46,3 +46,8 @@ def test_add_credibility_endpoints():
     assert out.credible_factor.tolist() == [0.5, 1.5]
     assert out.lf_factor.tolist() == [0.5, 1.0]
     assert "credible_factor" not in t  # returns a copy
+
+
+def test_single_occupied_tier_gives_zero_vhm_not_nan():
+    bs = credibility.buhlmann_straub(np.array([5, 5, 5, 5]), np.array([0, 1, 0, 1.0]), np.ones(4))
+    assert bs.vhm == 0.0 and bs.k == math.inf and bs.z == {5: 0.0}

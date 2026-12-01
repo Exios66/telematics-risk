@@ -35,8 +35,9 @@ def test_moved_text_names_changed_tiers():
 
 
 @pytest.fixture(scope="module")
-def model_card():
-    return site.build_model_card(site.context()).read_text()
+def model_card(tmp_path_factory):
+    out = tmp_path_factory.mktemp("reports")
+    return site.build_model_card(site.context(), out_dir=out).read_text(encoding="utf-8")
 
 
 def test_model_card_builds_without_placeholders(model_card):
@@ -86,6 +87,53 @@ def test_page_is_published_from_docs_without_github_actions():
     """Pages serves main:/docs as-is (no Jekyll), so no GitHub Actions workflow is needed."""
     from telematics_risk import config as C
     assert site.OUT == C.ROOT / "docs" / "index.html"
-    out = site.build()
-    assert out == site.OUT and (out.parent / ".nojekyll").exists()
+    assert (site.OUT.parent / ".nojekyll").exists()
     assert not (C.ROOT / ".github" / "workflows").exists()
+
+
+def _contrast(a: str, b: str) -> float:
+    def lum(h):
+        c = [int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+        c = [x / 12.92 if x <= 0.03928 else ((x + 0.055) / 1.055) ** 2.4 for x in c]
+        return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
+    hi, lo = sorted((lum(a), lum(b)), reverse=True)
+    return (hi + 0.05) / (lo + 0.05)
+
+
+def test_up_down_text_meets_aa_contrast_in_both_themes():
+    import re
+    css = (site.ASSETS / "style.css").read_text(encoding="utf-8")
+    blocks = re.findall(r"--page: (#\w{6}); --surface: (#\w{6}).*?--up-text: (#\w{6}); "
+                        r"--down-text: (#\w{6});", css, re.S)
+    assert len(blocks) == 3  # light, dark (media query), dark (data-theme)
+    for page, surface, up, down in blocks:
+        for fg in (up, down):
+            assert min(_contrast(fg, page), _contrast(fg, surface)) >= 4.5, fg
+    assert ".rate-rel.up, .rate-premium .up { color: var(--up-text); }" in css
+
+
+def test_tier_gini_is_labelled_as_claim_frequency():
+    for name in ("page.html", "memo.md", "model_card.md"):
+        text = (site.ASSETS / name).read_text(encoding="utf-8")
+        assert "claim-frequency Gini" in text, name
+
+
+def test_normalization_names_its_weights():
+    page = (site.ASSETS / "page.html").read_text(encoding="utf-8")
+    js = (site.ASSETS / "charts.js").read_text(encoding="utf-8")
+    for text in (page, js):
+        assert "weighted by traditional expected claims" in text
+
+
+def test_model_card_templates_split_and_caps(model_card):
+    tpl = (site.ASSETS / "model_card.md").read_text(encoding="utf-8")
+    assert "70/15/15" not in tpl and "0.70 to 1.25" not in tpl
+    assert "70/15/15 split" in model_card and "0.70 to 1.25" in model_card
+
+
+def test_build_can_write_outside_the_checkout(tmp_path):
+    before = site.OUT.read_bytes()
+    out = site.build(out=tmp_path / "index.html", reports=tmp_path)
+    assert out == tmp_path / "index.html" and (tmp_path / ".nojekyll").exists()
+    assert (tmp_path / "memo.md").exists() and (tmp_path / "model_card.md").exists()
+    assert site.OUT.read_bytes() == before

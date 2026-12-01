@@ -7,8 +7,8 @@ import pytest
 
 from telematics_risk import config as C
 
-README = (C.ROOT / "README.md").read_text()
-RESULTS = json.loads((C.REPORTS / "results.json").read_text())
+README = (C.ROOT / "README.md").read_text(encoding="utf-8")
+RESULTS = json.loads((C.REPORTS / "results.json").read_text(encoding="utf-8"))
 H = RESULTS["headline"]
 PROG = RESULTS["tiers"]["programs"]["surcharge_and_discount"]
 
