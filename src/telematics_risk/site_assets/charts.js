@@ -482,6 +482,14 @@
   function rate(host) {
     const R = D.rate, F = R.features;
     const space = (f) => (f.space === "log1p" ? (v) => Math.log1p(f.scale * v) : (v) => v);
+    const unspace = (f) => (f.space === "log1p" ? (t) => Math.expm1(t) / f.scale : (t) => t);
+    /* sliders move in each curve's own grid space, so skewed inputs get fine steps where
+       drivers are; the state keeps exact values and the thumb only shows where they sit */
+    const N = 1000;
+    const toPos = (f, v) => { const g = space(f), g0 = g(f.min), g1 = g(f.max);
+      return Math.round(N * (g(Math.min(Math.max(v, f.min), f.max)) - g0) / (g1 - g0)); };
+    const fromPos = (f, p) => { if (p <= 0) return f.min; if (p >= N) return f.max;
+      const g = space(f), g0 = g(f.min), g1 = g(f.max); return unspace(f)(g0 + (p / N) * (g1 - g0)); };
     const grids = F.map((f) => { const s = space(f); return f.x.map(s); });
     function logRel(i, v) {
       const f = F[i], xs = grids[i], ys = f.log_rel;
@@ -520,11 +528,11 @@
         if (f.group !== g) return;
         const id = "rate-" + i, row = document.createElement("div"); row.className = "rate-row";
         row.innerHTML = `<label for="${id}">${f.label}</label>
-          <input type="range" id="${id}" data-key="${f.key}" min="${f.min}" max="${f.max}" step="${f.step}">
+          <input type="range" id="${id}" data-key="${f.key}" min="0" max="${N}" step="1">
           <output for="${id}" class="rate-out"></output><span class="rate-rel rate-out"></span>`;
         fs.appendChild(row);
         const inp = row.querySelector("input");
-        inp.addEventListener("input", () => { st.vals[f.key] = +inp.value; st.preset = null; draw(); });
+        inp.addEventListener("input", () => { st.vals[f.key] = fromPos(f, +inp.value); st.preset = null; draw(); });
         rows.push({ f, i, inp, out: row.querySelector("output"), rel: row.querySelector(".rate-rel") });
       });
     });
@@ -538,8 +546,9 @@
       rows.forEach((r) => {
         const v = st.vals[r.f.key], lr = logRel(r.i, v);
         total += lr;
-        r.inp.value = v;
+        r.inp.value = toPos(r.f, v);
         r.out.textContent = show(r.f, Math.min(Math.max(v, r.f.min), r.f.max)) + " " + r.f.unit;
+        r.inp.setAttribute("aria-valuetext", r.out.textContent);
         r.rel.textContent = "×" + fmt(Math.exp(lr));
         r.rel.className = "rate-rel rate-out " + (lr > 0.005 ? "up" : lr < -0.005 ? "down" : "");
       });
@@ -576,8 +585,13 @@
     const note = document.createElement("p"); note.className = "chart-note"; host.appendChild(note);
     note.textContent = "Each slider moves one input with the others held. Real inputs move together " +
       "(more miles usually means more days driven), so treat single-input changes as the model's " +
-      "partial effects. The tier factors are indicated on validation drivers; the presets are real " +
-      "test drivers near each tier's median score. Synthetic data: no real person is priced here.";
+      "partial effects. Each slider spans the middle 98% of validation drivers; beyond that the " +
+      "spline tails rest on too few drivers, and a real filing would cap or smooth them. Book " +
+      "median sets every input to its median, so each shows ×1.00, yet its score is not 1.00: " +
+      "scores are normalized to average 1.0 across drivers, and the average of a product of " +
+      "relativities is not the product at the medians. The tier factors are indicated on " +
+      "validation drivers; the presets are real test drivers near each tier's median score. " +
+      "Synthetic data: no real person is priced here.";
     draw();
   }
 

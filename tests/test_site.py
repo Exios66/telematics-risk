@@ -51,3 +51,32 @@ def test_model_card_makes_no_compliance_claim(model_card):
 def test_model_card_labels_both_models(model_card):
     assert "filed model" in model_card and "benchmark" in model_card
     assert "proposed" in model_card.lower()  # monitoring thresholds are proposals
+
+
+def test_run_meta_records_date_and_versions():
+    from telematics_risk import pipeline
+    m = pipeline.run_meta(n_boot=7)
+    assert m["n_boot"] == 7 and len(m["run_date"]) == 10
+    assert set(m["versions"]) == {"python", "numpy", "pandas", "statsmodels", "lightgbm"}
+
+
+def test_model_card_states_run_date_and_versions(model_card):
+    ctx = site.context()
+    assert ctx["run_date"] in model_card and "lightgbm " in model_card
+
+
+def test_tier_gini_is_also_reported_at_filed_factors():
+    ctx = site.context()
+    assert {"gini_filed_gbm", "gini_filed_glm"} <= set(ctx)
+    page = site.fill((site.ASSETS / "page.html").read_text(), ctx)
+    assert ctx["gini_filed_glm"] in page and "at the capped filed factors" in page
+
+
+def test_page_makes_no_unsupported_complement_claim():
+    page = (site.ASSETS / "page.html").read_text()
+    assert "matters more than the formula" not in page
+
+
+def test_glm_migration_is_called_structural(model_card):
+    assert "structural" in model_card
+    assert "structural" in (site.ASSETS / "page.html").read_text()

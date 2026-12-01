@@ -103,18 +103,19 @@ def score(log_rel: pd.DataFrame, c: float) -> np.ndarray:
     return np.exp(log_rel.sum(axis=1).to_numpy()) / c
 
 
-def _nice_step(span: float, positions: int = 100) -> float:
-    raw = span / positions
-    mag = 10 ** np.floor(np.log10(raw))
-    return float(next(m * mag for m in (1, 2, 5, 10) if m * mag >= raw))
+SLIDER_QUANTILES = (0.01, 0.99)
 
 
 def curves(glm: GLM, df: pd.DataFrame, ref: dict[str, float], n: int = 201) -> list[dict]:
-    """Each input's relativity curve over the range the GLM clips it to."""
+    """Each input's relativity curve over the middle 98% of ``df``'s drivers (call with
+    validation), inside the range the GLM clips it to. The spline tails beyond that rest on
+    too few drivers to show as a filed relativity."""
     row = _ref_row(df, ref)
     out = []
     for i in INPUTS:
-        lo, hi = (float(i.from_glm(b)) for b in glm.ranges_[i.column])
+        g_lo, g_hi = (float(i.from_glm(b)) for b in glm.ranges_[i.column])
+        q_lo, q_hi = (float(q) for q in df[i.display].quantile(SLIDER_QUANTILES))
+        lo, hi = max(q_lo, g_lo), min(q_hi, g_hi)
         if i.log_grid:
             a = i.grid_scale
             x = np.expm1(np.linspace(np.log1p(a * lo), np.log1p(a * hi), n)) / a
@@ -123,7 +124,7 @@ def curves(glm: GLM, df: pd.DataFrame, ref: dict[str, float], n: int = 201) -> l
         x[0], x[-1] = lo, hi
         out.append({"key": i.display, "label": feature_label(i.display), "unit": i.unit,
                     "group": i.group, "format": i.format, "min": lo, "max": hi,
-                    "step": _nice_step(hi - lo), "median": ref[i.display],
+                    "median": ref[i.display],
                     "space": "log1p" if i.log_grid else "linear", "scale": i.grid_scale,
                     "x": x.tolist(), "log_rel": _term(glm, row, i, x).tolist()})
     return out
@@ -144,22 +145,26 @@ def interp_score(curves: list[dict], values: dict[str, float], c: float) -> floa
     return float(np.exp(total) / c)
 
 
-def presets(df_te: pd.DataFrame, score_te: np.ndarray, tier_te: np.ndarray,
-            ref: dict[str, float], curves: list[dict]) -> list[dict]:
-    """One real test driver per tier (nearest the tier's median score), then the book median.
-    Values are clamped to the slider ranges; no identifiers are kept."""
+def presets(glm: GLM, df_te: pd.DataFrame, score_te: np.ndarray, tier_te: np.ndarray,
+            ref: dict[str, float], curves: list[dict], c: float) -> list[dict]:
+    """One real test driver per tier (nearest the tier's median score among drivers whose
+    inputs all sit inside the slider ranges, so none is clamped), then the book median.
+    Each carries its exact score; no identifiers are kept."""
     rng = {cv["key"]: (cv["min"], cv["max"]) for cv in curves}
-
-    def clamp(values: dict) -> dict:
-        return {k: float(min(max(v, rng[k][0]), rng[k][1])) for k, v in values.items()}
-
+    inside = np.ones(len(df_te), bool)
+    for k, (lo, hi) in rng.items():
+        inside &= df_te[k].between(lo, hi).to_numpy()
     log_s, tier_te = np.log(np.asarray(score_te, float)), np.asarray(tier_te)
     out = []
     for t in range(1, 6):
-        idx = np.flatnonzero(tier_te == t)
-        j = idx[np.argmin(np.abs(log_s[idx] - np.median(log_s[idx])))]
-        out.append({"name": f"Tier {t} driver", "tier": t,
-                    "values": clamp({i.display: float(df_te[i.display].iloc[j])
-                                     for i in INPUTS})})
-    out.append({"name": "Book median", "tier": None, "values": clamp(dict(ref))})
+        idx = np.flatnonzero((tier_te == t) & inside)
+        if idx.size == 0:
+            raise ValueError(f"no tier {t} driver inside the slider ranges")
+        j = idx[np.argmin(np.abs(log_s[idx] - np.median(log_s[tier_te == t])))]
+        out.append({"name": f"Tier {t} driver", "tier": t, "score": float(score_te[j]),
+                    "values": {i.display: float(df_te[i.display].iloc[j]) for i in INPUTS}})
+    med = _ref_row(df_te, ref)
+    out.append({"name": "Book median", "tier": None,
+                "score": float(score(block_log_relativities(glm, med, ref), c)[0]),
+                "values": {k: float(v) for k, v in ref.items()}})
     return out

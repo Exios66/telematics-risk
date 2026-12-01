@@ -11,7 +11,7 @@ This card covers two models from one pipeline run. The **filed model** is the on
 | **UBI score** | The telematics block's product of relativities, normalized to average 1.0 | GBM ÷ traditional GLM prediction, normalized to average 1.0 |
 | **Calibration** | Maximum likelihood (balance holds on train) | Two-parameter Poisson recalibration on validation (intercept ×[[cal_factor]], slope [[cal_slope]]) |
 
-Run settings: seed [[run_seed]], [[n_boot]] bootstrap draws, a 70/15/15 split stratified on having a claim ([[n_train]] / [[n_val]] / [[n_test]] policies). The data file's SHA-256 starts `[[data_sha]]`.
+Run settings: run on [[run_date]] with [[versions]]; seed [[run_seed]], [[n_boot]] bootstrap draws, a 70/15/15 split stratified on having a claim ([[n_train]] / [[n_val]] / [[n_test]] policies). The data file's SHA-256 starts `[[data_sha]]`.
 
 ## Intended use
 
@@ -46,7 +46,7 @@ The filed model captures [[glm_share_of_lift]] of the benchmark's lift over the 
 * **Tiers** are validation quintiles of each model's UBI score. Indicated factors are credibility-weighted (Bühlmann-Straub, complement = the model's predicted tier factor), then rounded to 0.05 and capped at 0.70 to 1.25.
 * **Filed model's plan:** factors [[glm_filed]] for Tiers 1 to 5 (credibility weights [[glm_z_lo]] to [[glm_z_hi]]). It discounts [[glm_share_disc]] of drivers and needs a ×[[glm_off_balance]] base-rate off-balance to stay revenue-neutral.
 * **Benchmark's plan:** factors [[gbm_filed]] (weights [[cred_z_lo]] to [[cred_z_hi]]), discounting [[share_disc]] with a ×[[off_balance]] off-balance.
-* The two tierings agree for [[glm_same_tier]] of drivers ([[glm_within_one]] within one tier). Priced at their credibility-weighted factors, the benchmark's tiers reach a Gini of [[gini_tiered_gbm]] and the filed model's [[gini_tiered_glm]].
+* The two tierings agree for [[glm_same_tier]] of drivers ([[glm_within_one]] within one tier). Priced at their credibility-weighted factors, the benchmark's tiers reach a Gini of [[gini_tiered_gbm]] and the filed model's [[gini_tiered_glm]]; at the capped filed factors, [[gini_filed_gbm]] and [[gini_filed_glm]].
 
 ## Fairness
 
@@ -58,7 +58,7 @@ Every model was refit without sex, without credit score, and without both.
 | A/E, women · men | [[ae_fem_glm_nosex]] · [[ae_male_glm_nosex]] | [[ae_fem_gbm_nosex]] · [[ae_male_gbm_nosex]] | [[ae_fem_trad_nosex]] · [[ae_male_trad_nosex]] |
 | Drivers changing UBI tier | [[glm_migration]] | [[migration]] | – |
 
-The telematics fields predict sex with an AUC of [[sex_auc_tm]] and explain [[credit_r2_tm]] of the variance in credit score. Removing a column does not remove its proxies, so outcomes need monitoring by group.
+The telematics fields predict sex with an AUC of [[sex_auc_tm]] and explain [[credit_r2_tm]] of the variance in credit score. Removing a column does not remove its proxies, so outcomes need monitoring by group. The filed model's low tier migration is structural, not evidence that it is fairer: its tier depends only on its telematics terms, while the benchmark's tier is a ratio to a traditional plan that itself changes when the factors are removed.
 
 ## Limitations
 

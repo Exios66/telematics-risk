@@ -14,7 +14,9 @@ Usage: ``python -m telematics_risk.pipeline [--fast]``
 from __future__ import annotations
 
 import argparse
+import datetime as dt
 import json
+import platform
 import time
 import warnings
 
@@ -116,10 +118,21 @@ def _band_label(iv: pd.Interval, key: str) -> str:
     return f"{max(lo, 0) * 100:.0f}-{min(hi, 1) * 100:.0f}%"
 
 
+def run_meta(n_boot: int) -> dict:
+    """Settings a reader needs to reproduce the run, including the library versions."""
+    import lightgbm
+    import statsmodels
+    return {"seed": C.SEED, "data_sha256": C.DATA_SHA256, "n_boot": n_boot,
+            "run_date": dt.datetime.now(dt.timezone.utc).date().isoformat(),
+            "versions": {"python": platform.python_version(), "numpy": np.__version__,
+                         "pandas": pd.__version__, "statsmodels": statsmodels.__version__,
+                         "lightgbm": lightgbm.__version__}}
+
+
 def main(fast: bool = False) -> dict:
     TABLES.mkdir(parents=True, exist_ok=True)
     n_boot = 100 if fast else 1000
-    res: dict = {"meta": {"seed": C.SEED, "data_sha256": C.DATA_SHA256, "n_boot": n_boot}}
+    res: dict = {"meta": run_meta(n_boot)}
 
     # ---------------------------------------------------------------- data
     df = data.load()
@@ -367,16 +380,21 @@ def main(fast: bool = False) -> dict:
     glm_priced["validation"].to_csv(TABLES / "glm_tiers_validation.csv", index=False)
     glm_priced["test"].to_csv(TABLES / "glm_tiers_test.csv", index=False)
 
-    def tiered_gini(tier: np.ndarray, priced: dict) -> float:
-        f = dict(zip(priced["validation"].tier, priced["validation"].credible_factor,
-                     strict=True))
+    def tiered_gini(tier: np.ndarray, priced: dict, filed: bool = False) -> float:
+        """Test Gini of the traditional rate times the tier factor: the credibility-weighted
+        factor, or (filed=True) the capped factor of the surcharge-and-discount plan."""
+        f = (priced["programs"]["surcharge_and_discount"]["factors"] if filed else
+             dict(zip(priced["validation"].tier, priced["validation"].credible_factor,
+                      strict=True)))
         return E.gini(y["te"], preds["glm_traditional"]["te"] * np.vectorize(f.get)(tier),
                       w["te"])
 
     agreement = {"same_tier": float(np.mean(glm_tier["te"] == tier_te)),
                  "within_one": float(np.mean(np.abs(glm_tier["te"] - tier_te) <= 1)),
                  "gini_tiered_gbm": tiered_gini(tier_te, gbm_priced),
-                 "gini_tiered_glm": tiered_gini(glm_tier["te"], glm_priced)}
+                 "gini_tiered_glm": tiered_gini(glm_tier["te"], glm_priced),
+                 "gini_filed_gbm": tiered_gini(tier_te, gbm_priced, filed=True),
+                 "gini_filed_glm": tiered_gini(glm_tier["te"], glm_priced, filed=True)}
     res["glm_tiers"] = _round({**tier_result(glm_edges, glm_priced), "normalizer": glm_c,
                                "agreement": agreement})
     curves = glm_score.curves(glm_tel, va, ref)
@@ -388,7 +406,8 @@ def main(fast: bool = False) -> dict:
                     for r in v_tab.itertuples()],
           "programs": {k: {"factors": p["factors"], "off_balance": p["off_balance"]}
                        for k, p in glm_priced["programs"].items()},
-          "presets": glm_score.presets(te, glm_s["te"], glm_tier["te"], ref, curves),
+          "presets": glm_score.presets(glm_tel, te, glm_s["te"], glm_tier["te"], ref, curves,
+                                       glm_c),
           "agreement": res["glm_tiers"]["agreement"], "base_premium": 1000},
          "rate_a_driver")
     log("tiers done")

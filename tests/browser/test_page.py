@@ -49,9 +49,15 @@ def _score(page) -> float:
     return float(page.get_attribute("[data-rate-score]", "data-value"))
 
 
-def _set(page, key, value):
-    page.eval_on_selector(f'input[data-key="{key}"]', """(el, v) => { el.value = v;
-        el.dispatchEvent(new Event("input", { bubbles: true })); }""", str(value))
+def _slide(page, key, end):
+    """Drag a slider to its "min" or "max" end, or (end=None) touch it where it sits."""
+    page.eval_on_selector(f'input[data-key="{key}"]', """(el, end) => {
+        if (end) el.value = el[end];
+        el.dispatchEvent(new Event("input", { bubbles: true })); }""", end)
+
+
+def _state(page) -> dict:
+    return json.loads(page.get_attribute('[data-chart="rate"]', "data-state"))
 
 
 def test_panel_matches_pipeline_for_presets(browser, url, rate):
@@ -60,6 +66,22 @@ def test_panel_matches_pipeline_for_presets(browser, url, rate):
         page.click(f'[data-preset="{i}"]')
         want = glm_score.interp_score(rate["features"], p["values"], rate["normalizer"])
         assert _score(page) == pytest.approx(want, rel=1e-9), p["name"]
+        assert _score(page) == pytest.approx(p["score"], rel=0.005), p["name"]
+        if p["tier"] is not None:
+            assert page.inner_text(".rate-tier") == f"Tier {p['tier']}"
+    page.close()
+
+
+def test_slider_thumbs_sit_at_the_values_shown(browser, url, rate):
+    """Touching a slider without moving it must keep (almost exactly) the preset's value."""
+    page, _ = _open(browser, url)
+    book = len(rate["presets"]) - 1
+    for f in rate["features"]:
+        page.click(f'[data-preset="{book}"]')
+        _slide(page, f["key"], None)
+        want = rate["presets"][book]["values"][f["key"]]
+        got = _state(page)["vals"][f["key"]]
+        assert got == pytest.approx(want, rel=0.01, abs=1e-4 * (f["max"] - f["min"])), f["key"]
     page.close()
 
 
@@ -67,7 +89,8 @@ def test_panel_extremes_are_finite(browser, url, rate):
     page, errors = _open(browser, url)
     for end in ("min", "max"):
         for f in rate["features"]:
-            _set(page, f["key"], f[end])
+            _slide(page, f["key"], end)
+            assert _state(page)["vals"][f["key"]] == pytest.approx(f[end], rel=1e-12), f["key"]
         text = page.inner_text('[data-chart="rate"]')
         assert "NaN" not in text and "Infinity" not in text and "undefined" not in text
         assert _score(page) > 0
@@ -86,12 +109,18 @@ def test_resize_keeps_panel_state(browser, url, rate):
     page.click('[data-preset="3"]')
     page.click('[data-rprog="discount_only"]')
     key = rate["features"][0]["key"]
-    _set(page, key, rate["features"][0]["max"])
+    _slide(page, key, "max")
     before = (_score(page), page.inner_text('[data-chart="rate"]'))
     page.set_viewport_size({"width": 700, "height": 900})
     page.wait_for_timeout(500)
     assert page.get_attribute('[data-rprog="discount_only"]', "aria-pressed") == "true"
     assert (_score(page), page.inner_text('[data-chart="rate"]')) == before
+    page.close()
+
+
+def test_note_explains_the_book_median_score(browser, url):
+    page, _ = _open(browser, url)
+    assert "Book median" in page.inner_text('[data-chart="rate"] .chart-note')
     page.close()
 
 
