@@ -61,3 +61,12 @@ TELEMATICS = (
 
 RAW_TRADITIONAL = [c for c in TRADITIONAL if c != "policy_term"]
 EXPECTED_COLUMNS = [DURATION, *RAW_TRADITIONAL, *TELEMATICS, CLAIM_COUNT, CLAIM_AMOUNT]
+
+# Proposed monitoring thresholds for the model card (not tuned; a starting point for review).
+MONITORING = {
+    "ae_band": (0.90, 1.10),  # actual-to-expected by tier and by group, per review
+    "gini_drop_alert": 0.05,  # absolute Gini drop vs. the filed run
+    "tier_migration_alert": 0.10,  # share of renewing drivers changing tier
+    "psi_alert": 0.25,  # population stability index on any telematics input
+    "cadence": "quarterly",
+}

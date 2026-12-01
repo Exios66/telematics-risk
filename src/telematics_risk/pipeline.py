@@ -22,7 +22,7 @@ import numpy as np
 import pandas as pd
 
 from . import config as C
-from . import data, explain, fairness, tiers
+from . import data, explain, fairness, glm_score, tiers
 from . import evaluate as E
 from . import features as F
 from .models import gbm as G
@@ -330,35 +330,71 @@ def main(fast: bool = False) -> dict:
 
     # ---------------------------------------------------------------- tiers
     # Base premium = traditional frequency x traditional severity (a stand-in for the filed
-    # rate); losses = observed claim amounts.
+    # rate); losses = observed claim amounts. Two tierings share one pricing path: the GBM
+    # relativity (the page's main result) and the telematics GLM's own telematics block (what
+    # a filed plan would tier on).
     sev_pred = {k: sev_glm.predict(d) for k, d in (("va", va), ("te", te))}
-    tab_va = tiers.tier_table(tier_va, y["va"], preds["glm_traditional"]["va"],
-                              preds["gbm"]["va"], w["va"], va[C.CLAIM_AMOUNT].to_numpy())
-    tab_te = tiers.tier_table(tier_te, y["te"], preds["glm_traditional"]["te"],
-                              preds["gbm"]["te"], w["te"], te[C.CLAIM_AMOUNT].to_numpy())
     policies = {"surcharge_and_discount": tiers.BandPolicy(),
                 "discount_only": tiers.BandPolicy(discount_only=True)}
-    tier_res = {"edges": list(edges), "quantiles": list(tiers.TIER_QUANTILES), "programs": {}}
     base_prem_te = preds["glm_traditional"]["te"] * sev_pred["te"]
-    for pname, pol in policies.items():
-        factors = dict(zip(tab_va.tier, pol.apply(tab_va.indicated_factor.to_numpy()),
-                           strict=True))
-        eff = tiers.premium_effect(tier_te, factors, base_prem_te, te[C.CLAIM_AMOUNT])
-        lr_before = tiers.loss_ratio_by_tier(tier_te, base_prem_te, te[C.CLAIM_AMOUNT])
-        f_vec = np.vectorize(factors.get)(tier_te)
-        lr_after = tiers.loss_ratio_by_tier(tier_te, base_prem_te * f_vec, te[C.CLAIM_AMOUNT])
-        tier_res["programs"][pname] = {"policy": pol.__dict__, "factors": factors, **eff,
-                                       "relative_loss_ratio_before": lr_before.to_dict(),
-                                       "relative_loss_ratio_after": lr_after.to_dict()}
-    tab_va.to_csv(TABLES / "tiers_validation.csv", index=False)
-    tab_te.to_csv(TABLES / "tiers_test.csv", index=False)
-    tier_res["validation"] = records(tab_va)
-    tier_res["test"] = records(tab_te)
-    res["tiers"] = _round(tier_res)
+    losses = {"va": va[C.CLAIM_AMOUNT].to_numpy(), "te": te[C.CLAIM_AMOUNT].to_numpy()}
+
+    def sample(split: str, tier: np.ndarray, model: str) -> tiers.Sample:
+        return tiers.Sample(tier=tier, y=y[split], trad=preds["glm_traditional"][split],
+                            model=preds[model][split], w=w[split], losses=losses[split])
+
+    def tier_result(edges_: tuple, priced: dict) -> dict:
+        return {"edges": list(edges_), "quantiles": list(tiers.TIER_QUANTILES),
+                "credibility": priced["credibility"], "programs": priced["programs"],
+                "validation": records(priced["validation"]), "test": records(priced["test"])}
+
+    gbm_priced = tiers.price_tiers(sample("va", tier_va, "gbm"), sample("te", tier_te, "gbm"),
+                                   base_prem_te, policies)
+    gbm_priced["validation"].to_csv(TABLES / "tiers_validation.csv", index=False)
+    gbm_priced["test"].to_csv(TABLES / "tiers_test.csv", index=False)
+    res["tiers"] = _round(tier_result(edges, gbm_priced))
+
+    ref = glm_score.reference(va)
+    glm_c = glm_score.normalizer(glm_score.block_log_relativities(glm_tel, va, ref),
+                                 preds["glm_traditional"]["va"])
+    glm_s = {k: glm_score.score(glm_score.block_log_relativities(glm_tel, d, ref), glm_c)
+             for k, d in (("va", va), ("te", te))}
+    glm_edges = tiers.fit_edges(glm_s["va"])
+    glm_tier = {k: tiers.assign(v, glm_edges) for k, v in glm_s.items()}
+    glm_priced = tiers.price_tiers(sample("va", glm_tier["va"], "glm_telematics"),
+                                   sample("te", glm_tier["te"], "glm_telematics"),
+                                   base_prem_te, policies)
+    glm_priced["validation"].to_csv(TABLES / "glm_tiers_validation.csv", index=False)
+    glm_priced["test"].to_csv(TABLES / "glm_tiers_test.csv", index=False)
+
+    def tiered_gini(tier: np.ndarray, priced: dict) -> float:
+        f = dict(zip(priced["validation"].tier, priced["validation"].credible_factor,
+                     strict=True))
+        return E.gini(y["te"], preds["glm_traditional"]["te"] * np.vectorize(f.get)(tier),
+                      w["te"])
+
+    agreement = {"same_tier": float(np.mean(glm_tier["te"] == tier_te)),
+                 "within_one": float(np.mean(np.abs(glm_tier["te"] - tier_te) <= 1)),
+                 "gini_tiered_gbm": tiered_gini(tier_te, gbm_priced),
+                 "gini_tiered_glm": tiered_gini(glm_tier["te"], glm_priced)}
+    res["glm_tiers"] = _round({**tier_result(glm_edges, glm_priced), "normalizer": glm_c,
+                               "agreement": agreement})
+    curves = glm_score.curves(glm_tel, va, ref)
+    v_tab = glm_priced["validation"]
+    dump({"model": labels["glm_telematics"], "normalizer": glm_c, "features": curves,
+          "edges": list(glm_edges),
+          "tiers": [{"tier": int(r.tier), "indicated": r.indicated_factor,
+                     "predicted": r.predicted_factor, "z": r.Z_bs, "credible": r.credible_factor}
+                    for r in v_tab.itertuples()],
+          "programs": {k: {"factors": p["factors"], "off_balance": p["off_balance"]}
+                       for k, p in glm_priced["programs"].items()},
+          "presets": glm_score.presets(te, glm_s["te"], glm_tier["te"], ref, curves),
+          "agreement": res["glm_tiers"]["agreement"], "base_premium": 1000},
+         "rate_a_driver")
     log("tiers done")
 
     # ---------------------------------------------------------------- fairness
-    fair = {"variants": {}, "tier_mix_by_sex": {}, "ae_by_sex": {}}
+    fair = {"variants": {}, "tier_mix_by_sex": {}, "tier_mix_by_sex_glm": {}, "ae_by_sex": {}}
     tier_by_variant = {}
     for vname, excluded in fairness.VARIANTS.items():
         trad = F.traditional_without(excluded)
@@ -370,6 +406,15 @@ def main(fast: bool = False) -> dict:
             m_gbm = G.PoissonGBM(F.gbm_features(trad, telematics=True), params=dict(gbm.params))
             m_gbm.fit(tr, y["tr"], w["tr"], va, y["va"], w["va"])
             m_gbm.calibrate(va, y["va"], w["va"])
+        # the filed model, refit the same way, tiered on its own telematics block
+        m_tel = (glm_tel if not excluded else
+                 L.frequency_glm(trad, telematics=True).fit(tr, y["tr"], w["tr"]))
+        c_v = glm_score.normalizer(glm_score.block_log_relativities(m_tel, va, ref),
+                                   m_trad.predict(va, w["va"]))
+        s_v = {k: glm_score.score(glm_score.block_log_relativities(m_tel, d, ref), c_v)
+               for k, d in (("va", va), ("te", te))}
+        glm_tier_v = tiers.assign(s_v["te"], tiers.fit_edges(s_v["va"]))
+        mu_tel = m_tel.predict(te, w["te"])
         mu_trad, mu_gbm = m_trad.predict(te, w["te"]), m_gbm.predict(te, w["te"])
         edges_v = tiers.fit_edges(tiers.telematics_relativity(m_gbm.predict(va, w["va"]),
                                                               m_trad.predict(va, w["va"])))
@@ -378,28 +423,36 @@ def main(fast: bool = False) -> dict:
         tier_v = tiers.assign(tiers.telematics_relativity(mu_gbm, mu_trad), edges_v)
         # Quintile of total predicted frequency too, so migration reflects the whole price.
         total_rel = mu_gbm / w["te"]
-        tier_by_variant[vname] = {"ubi": tier_v, "total": tiers.assign(
+        tier_by_variant[vname] = {"ubi": tier_v, "glm": glm_tier_v, "total": tiers.assign(
             total_rel, tiers.fit_edges(total_rel))}
         fair["variants"][vname] = {
             "excluded": list(excluded),
             "gini_traditional_glm": g_trad, "gini_gbm": g_gbm,
+            "gini_telematics_glm": E.bootstrap(E.gini, (y["te"], mu_tel, w["te"]), n=n_boot),
             "telematics_gini_lift": g_gbm[0] - g_trad[0],
             "ae_gbm": E.actual_to_expected(y["te"], mu_gbm),
         }
         fair["tier_mix_by_sex"][vname] = {
             sex: tiers_dist.to_dict() for sex, tiers_dist in
             fairness.tier_mix_by_group(tier_v, te["Insured.sex"]).iterrows()}
+        fair["tier_mix_by_sex_glm"][vname] = {
+            sex: dist.to_dict() for sex, dist in
+            fairness.tier_mix_by_group(glm_tier_v, te["Insured.sex"]).iterrows()}
         fair["ae_by_sex"][vname] = {
             "traditional_glm": fairness.ae_by_group(y["te"], mu_trad, te["Insured.sex"]).to_dict(),
-            "gbm": fairness.ae_by_group(y["te"], mu_gbm, te["Insured.sex"]).to_dict()}
+            "gbm": fairness.ae_by_group(y["te"], mu_gbm, te["Insured.sex"]).to_dict(),
+            "telematics_glm": fairness.ae_by_group(y["te"], mu_tel, te["Insured.sex"]).to_dict()}
         log(f"fairness variant {vname} done")
     base_v = fair["variants"]["all_factors"]
     none_v = fair["variants"]["no_sex_no_credit"]
     fair["gini_lost_dropping_both"] = {
         "traditional_glm": base_v["gini_traditional_glm"][0] - none_v["gini_traditional_glm"][0],
-        "gbm": base_v["gini_gbm"][0] - none_v["gini_gbm"][0]}
+        "gbm": base_v["gini_gbm"][0] - none_v["gini_gbm"][0],
+        "telematics_glm": (base_v["gini_telematics_glm"][0]
+                           - none_v["gini_telematics_glm"][0])}
     fair["migration_vs_all_factors"] = {
         v: {"ubi_tier": fairness.migration(tier_by_variant["all_factors"]["ubi"], t["ubi"]),
+            "glm_tier": fairness.migration(tier_by_variant["all_factors"]["glm"], t["glm"]),
             "total_risk_tier": fairness.migration(tier_by_variant["all_factors"]["total"],
                                                   t["total"])}
         for v, t in tier_by_variant.items() if v != "all_factors"}
@@ -413,7 +466,8 @@ def main(fast: bool = False) -> dict:
         "credit_r2_from_all_other": fairness.proxy_r2(tr, no_contested, tr["Credit.score"]),
     }
     res["fairness"] = _round(fair)
-    dump({"tier_edges": list(edges), "tiers_test": records(tab_te),
+    dump({"tier_edges": list(edges), "tiers_test": res["tiers"]["test"],
+          "credibility": res["tiers"]["credibility"],
           "programs": res["tiers"]["programs"], "fairness": res["fairness"]},
          "chart6_tiers_fairness")
     log("fairness done")
