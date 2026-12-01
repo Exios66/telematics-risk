@@ -23,6 +23,7 @@ def main() -> None:
         page = browser.new_page(viewport={"width": 1100, "height": 900}, device_scale_factor=2,
                                 color_scheme="light")
         page.goto(url)
+        page.add_style_tag(content="#theme-toggle { visibility: hidden; }")
         page.wait_for_selector("[data-rate-score]")
         top = page.locator(".wrap").bounding_box()
         end = page.locator(".callout").first.bounding_box()
@@ -35,6 +36,7 @@ def main() -> None:
         # Social preview: 1280x640 at scale 1, as GitHub asks.
         page = browser.new_page(viewport={"width": 1280, "height": 640}, color_scheme="light")
         page.goto(url)
+        page.add_style_tag(content="#theme-toggle { visibility: hidden; }")
         page.screenshot(path=OUT / "social-preview.png")
         browser.close()
     for name in ("hero.png", "rate_a_driver.png", "social-preview.png"):
