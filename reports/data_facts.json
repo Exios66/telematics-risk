@@ -1,0 +1,56 @@
+{
+ "exposure_elasticity": 1.868152458026825,
+ "exposure_elasticity_ci": [
+  1.722684306076776,
+  2.013620609976874
+ ],
+ "frequency_by_term": [
+  {
+   "policy_term": "annual",
+   "policies": 67115,
+   "claims": 3768,
+   "exposure": 67145.0978781656,
+   "freq": 0.0561172762
+  },
+  {
+   "policy_term": "half_year",
+   "policies": 23696,
+   "claims": 264,
+   "exposure": 11864.7227926078,
+   "freq": 0.0222508359
+  },
+  {
+   "policy_term": "partial_year",
+   "policies": 9189,
+   "claims": 462,
+   "exposure": 7014.5626283368,
+   "freq": 0.0658629803
+  }
+ ],
+ "share_on_standard_term": 0.89161,
+ "sparse_territories": [
+  {
+   "Territory": 11,
+   "n": 52,
+   "claims": 0
+  }
+ ],
+ "mileage_decile_freq": [
+  0.004527171645716566,
+  0.008112074831715627,
+  0.014165017401725911,
+  0.029758770379467777,
+  0.038736788976611876,
+  0.04771651232683543,
+  0.06394480990497298,
+  0.09021004859698435,
+  0.11089733940616864,
+  0.12127620490069933
+ ],
+ "mileage_top_bottom_decile_ratio": 26.788514859039235,
+ "max_event_rate": 621.0,
+ "frequency_by_sex": {
+  "Female": 0.05306349285409978,
+  "Male": 0.05153837410577092
+ }
+}
