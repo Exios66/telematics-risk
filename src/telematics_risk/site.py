@@ -1,4 +1,7 @@
-"""Build the standalone case-study page: ``site/index.html``.
+"""Build the standalone case-study page: ``docs/index.html``.
+
+GitHub Pages serves ``main:/docs`` as-is (``docs/.nojekyll`` turns off Jekyll), so publishing
+needs no GitHub Actions workflow.
 
 One self-contained file (CSS, JS and chart data inlined; no external requests), so it can be
 opened locally, hosted anywhere, or ported into the portfolio site. Every number in the text
@@ -22,7 +25,7 @@ from . import config as C
 from .labels import LABELS, feature_label
 
 ASSETS = Path(__file__).parent / "site_assets"
-OUT = C.ROOT / "site" / "index.html"
+OUT = C.ROOT / "docs" / "index.html"
 REPO_URL = "https://github.com/Exios66/telematics-risk"
 MODEL_CARD_URL = REPO_URL + "/blob/main/reports/model_card.md"
 
@@ -284,6 +287,7 @@ def build() -> Path:
     page = page.replace("/*__CHARTS__*/", (ASSETS / "charts.js").read_text())
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(page)
+    (OUT.parent / ".nojekyll").touch()
     return OUT
 
 

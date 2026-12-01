@@ -80,3 +80,12 @@ def test_page_makes_no_unsupported_complement_claim():
 def test_glm_migration_is_called_structural(model_card):
     assert "structural" in model_card
     assert "structural" in (site.ASSETS / "page.html").read_text()
+
+
+def test_page_is_published_from_docs_without_github_actions():
+    """Pages serves main:/docs as-is (no Jekyll), so no GitHub Actions workflow is needed."""
+    from telematics_risk import config as C
+    assert site.OUT == C.ROOT / "docs" / "index.html"
+    out = site.build()
+    assert out == site.OUT and (out.parent / ".nojekyll").exists()
+    assert not (C.ROOT / ".github" / "workflows").exists()

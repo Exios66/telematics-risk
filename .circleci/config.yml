@@ -6,7 +6,7 @@
 # On demand: the full pipeline (both datasets, CV tuning, 1,000 bootstraps, charts, page and
 # memo), which is too slow to run on every push. Trigger it with the pipeline parameter
 # run_pipeline=true (fast=true for the three-minute variant); the regenerated reports/ and
-# site/ are stored as job artifacts.
+# docs/index.html are stored as job artifacts.
 #
 # Jobs halt successfully on a branch without pyproject.toml, so this file can land on main
 # before the package does.
@@ -98,11 +98,11 @@ jobs:
             - data/raw
       - run:
           name: Outputs that differ from the committed ones
-          command: git status --short reports site
+          command: git status --short reports docs/index.html
       - store_artifacts:
           path: reports
       - store_artifacts:
-          path: site
+          path: docs/index.html
 
 workflows:
   ci:

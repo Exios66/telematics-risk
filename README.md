@@ -9,7 +9,7 @@ Pricing a usage-based insurance (UBI) program: who is likely to claim, and how f
 
 [![The case-study page](reports/figures/hero.png)](https://exios66.github.io/telematics-risk/)
 
-**[Case study](https://exios66.github.io/telematics-risk/)** (or open `site/index.html` locally) · **[One-page memo](reports/memo.md)** · **[Model card](reports/model_card.md)** · **[Data card](data/README.md)**
+**[Case study](https://exios66.github.io/telematics-risk/)** (or open `docs/index.html` locally) · **[One-page memo](reports/memo.md)** · **[Model card](reports/model_card.md)** · **[Data card](data/README.md)**
 
 ### In 30 seconds
 
@@ -112,7 +112,7 @@ Tests run on a generated fixture with the dataset's schema, so they don't need t
 make test
 ```
 
-Outputs: `reports/results.json`, `reports/tables/*.csv`, `reports/figures/*.png` (light and `-dark` versions) with their chart data in `reports/figures/data/`, `reports/memo.md`, `reports/model_card.md` and `site/index.html` (self-contained; open it directly). Pushing `site/` to `main` publishes the page to [GitHub Pages](https://exios66.github.io/telematics-risk/).
+Outputs: `reports/results.json`, `reports/tables/*.csv`, `reports/figures/*.png` (light and `-dark` versions) with their chart data in `reports/figures/data/`, `reports/memo.md`, `reports/model_card.md` and `docs/index.html` (self-contained; open it directly). GitHub Pages serves `docs/` from `main` as-is, so merging a rebuilt page publishes it to [GitHub Pages](https://exios66.github.io/telematics-risk/) with no GitHub Actions workflow.
 
 The README images come from the built page. With Playwright installed (`pip install playwright`, then `playwright install chromium`), regenerate them with:
 
