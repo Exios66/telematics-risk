@@ -2,7 +2,15 @@
  "meta": {
   "seed": 20261130,
   "data_sha256": "558a9f7a5d1833a153dcc5f3c32218a4882ead6f3ecaca3338b3cbf4b13610c4",
-  "n_boot": 1000
+  "n_boot": 1000,
+  "run_date": "2026-12-01",
+  "versions": {
+   "python": "3.13.18",
+   "numpy": "2.5.3",
+   "pandas": "3.0.5",
+   "statsmodels": "0.15.0",
+   "lightgbm": "4.7.0"
+  }
  },
  "data": {
   "policies": 100000,
@@ -1049,7 +1057,9 @@
    "same_tier": 0.4921,
    "within_one": 0.9014,
    "gini_tiered_gbm": 0.6994,
-   "gini_tiered_glm": 0.5351
+   "gini_tiered_glm": 0.5351,
+   "gini_filed_gbm": 0.516,
+   "gini_filed_glm": 0.4336
   }
  },
  "fairness": {

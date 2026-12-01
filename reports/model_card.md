@@ -11,7 +11,7 @@ This card covers two models from one pipeline run. The **filed model** is the on
 | **UBI score** | The telematics block's product of relativities, normalized to average 1.0 | GBM ÷ traditional GLM prediction, normalized to average 1.0 |
 | **Calibration** | Maximum likelihood (balance holds on train) | Two-parameter Poisson recalibration on validation (intercept ×1.51, slope 1.01) |
 
-Run settings: seed 20261130, 1,000 bootstrap draws, a 70/15/15 split stratified on having a claim (70,000 / 15,000 / 15,000 policies). The data file's SHA-256 starts `558a9f7a5d18`.
+Run settings: run on 2026-12-01 with python 3.13.18, numpy 2.5.3, pandas 3.0.5, statsmodels 0.15.0, lightgbm 4.7.0; seed 20261130, 1,000 bootstrap draws, a 70/15/15 split stratified on having a claim (70,000 / 15,000 / 15,000 policies). The data file's SHA-256 starts `558a9f7a5d18`.
 
 ## Intended use
 
@@ -46,7 +46,7 @@ The filed model captures 60% of the benchmark's lift over the traditional plan.
 * **Tiers** are validation quintiles of each model's UBI score. Indicated factors are credibility-weighted (Bühlmann-Straub, complement = the model's predicted tier factor), then rounded to 0.05 and capped at 0.70 to 1.25.
 * **Filed model's plan:** factors ×0.70, ×0.70, ×0.70, ×1.15, ×1.25 for Tiers 1 to 5 (credibility weights 0.12 to 0.78). It discounts 60% of drivers and needs a ×1.09 base-rate off-balance to stay revenue-neutral.
 * **Benchmark's plan:** factors ×0.70, ×0.70, ×0.70, ×0.75, ×1.25 (weights 0.12 to 0.92), discounting 81% with a ×1.21 off-balance.
-* The two tierings agree for 49% of drivers (90% within one tier). Priced at their credibility-weighted factors, the benchmark's tiers reach a Gini of 0.70 and the filed model's 0.54.
+* The two tierings agree for 49% of drivers (90% within one tier). Priced at their credibility-weighted factors, the benchmark's tiers reach a Gini of 0.70 and the filed model's 0.54; at the capped filed factors, 0.52 and 0.43.
 
 ## Fairness
 
@@ -58,7 +58,7 @@ Every model was refit without sex, without credit score, and without both.
 | A/E, women · men | 0.98 · 1.05 | 0.98 · 0.98 | 1.00 · 1.04 |
 | Drivers changing UBI tier | 5% | 23% | – |
 
-The telematics fields predict sex with an AUC of 0.67 and explain 0.18 of the variance in credit score. Removing a column does not remove its proxies, so outcomes need monitoring by group.
+The telematics fields predict sex with an AUC of 0.67 and explain 0.18 of the variance in credit score. Removing a column does not remove its proxies, so outcomes need monitoring by group. The filed model's low tier migration is structural, not evidence that it is fairer: its tier depends only on its telematics terms, while the benchmark's tier is a ratio to a traditional plan that itself changes when the factors are removed.
 
 ## Limitations
 
