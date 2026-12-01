@@ -203,15 +203,15 @@
  ],
  "fleet_per_doubling": {
   "km_per_week": {
-   "rate_ratio": 1.210192815968143,
-   "lo": 0.9054299010729498,
+   "rate_ratio": 1.2101928159681425,
+   "lo": 0.9054299010729494,
    "hi": 1.743972446977083,
-   "median_synthetic_units": 19584.045426844863
+   "median_synthetic_units": 19584.04542684486
   },
   "harsh_braking": {
-   "rate_ratio": 0.9808574314211964,
+   "rate_ratio": 0.9808574314211965,
    "lo": 0.8677775581819439,
-   "hi": 1.075344279298766,
+   "hi": 1.0753442792987657,
    "median_synthetic_units": 1.0064053582808214
   },
   "harsh_acceleration": {
@@ -230,9 +230,9 @@
    "rate_ratio_per_sd": 2.9428585940673706,
    "lo": 2.781025852956871,
    "hi": 3.1141086644225777,
-   "rate_ratio_per_doubling": 1.8767063994376758,
-   "per_doubling_lo": 1.8158077694328292,
-   "per_doubling_hi": 1.9396474500108767,
+   "rate_ratio_per_doubling": 1.8767063994376763,
+   "per_doubling_lo": 1.8158077694328296,
+   "per_doubling_hi": 1.9396474500108771,
    "median": 4380.476711436699
   },
   "harsh_braking": {

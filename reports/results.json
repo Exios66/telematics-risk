@@ -306,13 +306,13 @@
    "n_params": 108
   },
   "gbm_curated": {
-   "poisson_deviance": 0.1896,
-   "gini": 0.6983,
-   "gini_lo": 0.6729,
-   "gini_hi": 0.7238,
-   "normalized_gini": 0.7292,
-   "ae": 0.9734,
-   "auc_any_claim": 0.869,
+   "poisson_deviance": 0.1906,
+   "gini": 0.6949,
+   "gini_lo": 0.6689,
+   "gini_hi": 0.7216,
+   "normalized_gini": 0.7257,
+   "ae": 0.9708,
+   "auc_any_claim": 0.8673,
    "label": "LightGBM, GLM's curated features",
    "n_params": null
   },
@@ -350,14 +350,14 @@
    "hi": 0.0122
   },
   "gbm_curated_vs_glm_telematics": {
-   "delta_gini": 0.1378,
-   "lo": 0.1106,
-   "hi": 0.1623
+   "delta_gini": 0.1345,
+   "lo": 0.1072,
+   "hi": 0.1591
   },
   "gbm_vs_gbm_curated": {
-   "delta_gini": 0.044,
-   "lo": 0.0311,
-   "hi": 0.0594
+   "delta_gini": 0.0473,
+   "lo": 0.0343,
+   "hi": 0.0624
   }
  },
  "severity": {
@@ -392,9 +392,9 @@
   },
   "telematics_gbm": {
    "gini": [
-    0.7759979899478529,
-    0.7279643685134407,
-    0.8157615284674797
+    0.7759977387931465,
+    0.7279642145768425,
+    0.8157610220506314
    ],
    "loss_to_premium": 0.8473
   }
@@ -412,6 +412,21 @@
    0.6,
    0.8
   ],
+  "credibility": {
+   "estimator": "buhlmann_straub_nonparametric",
+   "complement": "model_predicted_factor",
+   "epv": 1.1522,
+   "vhm": 0.0262,
+   "k": 43.9169,
+   "z": {
+    "1": 0.1226,
+    "2": 0.3419,
+    "3": 0.5575,
+    "4": 0.7301,
+    "5": 0.9174
+   },
+   "lf_standard_claims": 1082
+  },
   "programs": {
    "surcharge_and_discount": {
     "policy": {
@@ -424,22 +439,29 @@
      "1": 0.7,
      "2": 0.7,
      "3": 0.7,
+     "4": 0.75,
+     "5": 1.25
+    },
+    "uncredible_factors": {
+     "1": 0.7,
+     "2": 0.7,
+     "3": 0.7,
      "4": 0.7,
      "5": 1.25
     },
-    "premium_change": -0.1852,
-    "off_balance": 1.2273,
+    "premium_change": -0.1758,
+    "off_balance": 1.2133,
     "effective_factors": {
-     "1": 0.8591,
-     "2": 0.8591,
-     "3": 0.8591,
-     "4": 0.8591,
-     "5": 1.5341
+     "1": 0.8493,
+     "2": 0.8493,
+     "3": 0.8493,
+     "4": 0.91,
+     "5": 1.5166
     },
     "share_discounted": 0.8057,
     "share_surcharged": 0.1943,
     "loss_ratio_spread_before": 3.62,
-    "loss_ratio_spread_after": 2.3317,
+    "loss_ratio_spread_after": 2.3585,
     "relative_loss_ratio_before": {
      "1": 0.0548,
      "2": 0.1736,
@@ -448,11 +470,11 @@
      "5": 3.6748
     },
     "relative_loss_ratio_after": {
-     "1": 0.0638,
-     "2": 0.202,
-     "3": 0.4504,
-     "4": 0.7106,
-     "5": 2.3955
+     "1": 0.0645,
+     "2": 0.2044,
+     "3": 0.4556,
+     "4": 0.6709,
+     "5": 2.423
     }
    },
    "discount_only": {
@@ -466,22 +488,29 @@
      "1": 0.7,
      "2": 0.7,
      "3": 0.7,
+     "4": 0.75,
+     "5": 1.0
+    },
+    "uncredible_factors": {
+     "1": 0.7,
+     "2": 0.7,
+     "3": 0.7,
      "4": 0.7,
      "5": 1.0
     },
-    "premium_change": -0.2374,
-    "off_balance": 1.3113,
+    "premium_change": -0.228,
+    "off_balance": 1.2953,
     "effective_factors": {
-     "1": 0.9179,
-     "2": 0.9179,
-     "3": 0.9179,
-     "4": 0.9179,
-     "5": 1.3113
+     "1": 0.9067,
+     "2": 0.9067,
+     "3": 0.9067,
+     "4": 0.9715,
+     "5": 1.2953
     },
     "share_discounted": 0.8057,
     "share_surcharged": 0.0,
     "loss_ratio_spread_before": 3.62,
-    "loss_ratio_spread_after": 2.7428,
+    "loss_ratio_spread_after": 2.7766,
     "relative_loss_ratio_before": {
      "1": 0.0548,
      "2": 0.1736,
@@ -490,11 +519,11 @@
      "5": 3.6748
     },
     "relative_loss_ratio_after": {
-     "1": 0.0597,
-     "2": 0.1891,
-     "3": 0.4216,
-     "4": 0.6651,
-     "5": 2.8025
+     "1": 0.0604,
+     "2": 0.1914,
+     "3": 0.4267,
+     "4": 0.6284,
+     "5": 2.837
     }
    }
   },
@@ -512,7 +541,11 @@
     "actual_freq": 0.0011,
     "trad_freq": 0.0547,
     "indicated_factor": 0.02,
-    "predicted_factor": 0.0409
+    "predicted_factor": 0.0409,
+    "Z_bs": 0.1226,
+    "credible_factor": 0.0384,
+    "Z_lf": 0.0527,
+    "lf_factor": 0.9484
    },
    {
     "tier": 2,
@@ -527,7 +560,11 @@
     "actual_freq": 0.0106,
     "trad_freq": 0.0514,
     "indicated_factor": 0.2,
-    "predicted_factor": 0.169
+    "predicted_factor": 0.169,
+    "Z_bs": 0.3419,
+    "credible_factor": 0.1796,
+    "Z_lf": 0.158,
+    "lf_factor": 0.8736
    },
    {
     "tier": 3,
@@ -542,7 +579,11 @@
     "actual_freq": 0.0177,
     "trad_freq": 0.0513,
     "indicated_factor": 0.3356,
-    "predicted_factor": 0.4128
+    "predicted_factor": 0.4128,
+    "Z_bs": 0.5575,
+    "credible_factor": 0.3698,
+    "Z_lf": 0.2039,
+    "lf_factor": 0.8645
    },
    {
     "tier": 4,
@@ -557,7 +598,11 @@
     "actual_freq": 0.0361,
     "trad_freq": 0.0504,
     "indicated_factor": 0.6958,
-    "predicted_factor": 0.8986
+    "predicted_factor": 0.8986,
+    "Z_bs": 0.7301,
+    "credible_factor": 0.7505,
+    "Z_lf": 0.2916,
+    "lf_factor": 0.9113
    },
    {
     "tier": 5,
@@ -572,7 +617,11 @@
     "actual_freq": 0.2021,
     "trad_freq": 0.0523,
     "indicated_factor": 3.7489,
-    "predicted_factor": 3.4905
+    "predicted_factor": 3.4905,
+    "Z_bs": 0.9174,
+    "credible_factor": 3.7276,
+    "Z_lf": 0.6959,
+    "lf_factor": 2.913
    }
   ],
   "test": [
@@ -589,7 +638,11 @@
     "actual_freq": 0.003,
     "trad_freq": 0.0544,
     "indicated_factor": 0.054,
-    "predicted_factor": 0.0409
+    "predicted_factor": 0.0409,
+    "Z_bs": 0.1226,
+    "credible_factor": 0.0384,
+    "Z_lf": 0.0527,
+    "lf_factor": 0.9484
    },
    {
     "tier": 2,
@@ -604,7 +657,11 @@
     "actual_freq": 0.0046,
     "trad_freq": 0.0512,
     "indicated_factor": 0.0883,
-    "predicted_factor": 0.1671
+    "predicted_factor": 0.1671,
+    "Z_bs": 0.3419,
+    "credible_factor": 0.1796,
+    "Z_lf": 0.158,
+    "lf_factor": 0.8736
    },
    {
     "tier": 3,
@@ -619,7 +676,11 @@
     "actual_freq": 0.0199,
     "trad_freq": 0.05,
     "indicated_factor": 0.3908,
-    "predicted_factor": 0.4217
+    "predicted_factor": 0.4217,
+    "Z_bs": 0.5575,
+    "credible_factor": 0.3698,
+    "Z_lf": 0.2039,
+    "lf_factor": 0.8645
    },
    {
     "tier": 4,
@@ -634,7 +695,11 @@
     "actual_freq": 0.0397,
     "trad_freq": 0.05,
     "indicated_factor": 0.7806,
-    "predicted_factor": 0.9062
+    "predicted_factor": 0.9062,
+    "Z_bs": 0.7301,
+    "credible_factor": 0.7505,
+    "Z_lf": 0.2916,
+    "lf_factor": 0.9113
    },
    {
     "tier": 5,
@@ -649,9 +714,343 @@
     "actual_freq": 0.2003,
     "trad_freq": 0.0531,
     "indicated_factor": 3.7099,
-    "predicted_factor": 3.4978
+    "predicted_factor": 3.4978,
+    "Z_bs": 0.9174,
+    "credible_factor": 3.7276,
+    "Z_lf": 0.6959,
+    "lf_factor": 2.913
    }
   ]
+ },
+ "glm_tiers": {
+  "edges": [
+   0.1977,
+   0.4983,
+   0.9242,
+   1.5244
+  ],
+  "quantiles": [
+   0.2,
+   0.4,
+   0.6,
+   0.8
+  ],
+  "credibility": {
+   "estimator": "buhlmann_straub_nonparametric",
+   "complement": "model_predicted_factor",
+   "epv": 1.1087,
+   "vhm": 0.0109,
+   "k": 101.3361,
+   "z": {
+    "1": 0.1232,
+    "2": 0.3101,
+    "3": 0.4707,
+    "4": 0.6102,
+    "5": 0.7812
+   },
+   "lf_standard_claims": 1082
+  },
+  "programs": {
+   "surcharge_and_discount": {
+    "policy": {
+     "floor": 0.7,
+     "cap": 1.25,
+     "step": 0.05,
+     "discount_only": false
+    },
+    "factors": {
+     "1": 0.7,
+     "2": 0.7,
+     "3": 0.7,
+     "4": 1.15,
+     "5": 1.25
+    },
+    "uncredible_factors": {
+     "1": 0.7,
+     "2": 0.7,
+     "3": 0.7,
+     "4": 1.05,
+     "5": 1.25
+    },
+    "premium_change": -0.0794,
+    "off_balance": 1.0863,
+    "effective_factors": {
+     "1": 0.7604,
+     "2": 0.7604,
+     "3": 0.7604,
+     "4": 1.2492,
+     "5": 1.3579
+    },
+    "share_discounted": 0.599,
+    "share_surcharged": 0.401,
+    "loss_ratio_spread_before": 2.1673,
+    "loss_ratio_spread_after": 1.4779,
+    "relative_loss_ratio_before": {
+     "1": 0.2043,
+     "2": 0.2944,
+     "3": 0.663,
+     "4": 1.0782,
+     "5": 2.3716
+    },
+    "relative_loss_ratio_after": {
+     "1": 0.2687,
+     "2": 0.3872,
+     "3": 0.872,
+     "4": 0.863,
+     "5": 1.7466
+    }
+   },
+   "discount_only": {
+    "policy": {
+     "floor": 0.7,
+     "cap": 1.25,
+     "step": 0.05,
+     "discount_only": true
+    },
+    "factors": {
+     "1": 0.7,
+     "2": 0.7,
+     "3": 0.7,
+     "4": 1.0,
+     "5": 1.0
+    },
+    "uncredible_factors": {
+     "1": 0.7,
+     "2": 0.7,
+     "3": 0.7,
+     "4": 1.0,
+     "5": 1.0
+    },
+    "premium_change": -0.1695,
+    "off_balance": 1.2041,
+    "effective_factors": {
+     "1": 0.8429,
+     "2": 0.8429,
+     "3": 0.8429,
+     "4": 1.2041,
+     "5": 1.2041
+    },
+    "share_discounted": 0.599,
+    "share_surcharged": 0.0,
+    "loss_ratio_spread_before": 2.1673,
+    "loss_ratio_spread_after": 1.7272,
+    "relative_loss_ratio_before": {
+     "1": 0.2043,
+     "2": 0.2944,
+     "3": 0.663,
+     "4": 1.0782,
+     "5": 2.3716
+    },
+    "relative_loss_ratio_after": {
+     "1": 0.2424,
+     "2": 0.3493,
+     "3": 0.7866,
+     "4": 0.8954,
+     "5": 1.9696
+    }
+   }
+  },
+  "validation": [
+   {
+    "tier": 1,
+    "name": "Tier 1",
+    "policies": 3000,
+    "exposure": 2684.2628,
+    "claims": 11.0,
+    "trad_expected": 136.7868,
+    "full_expected": 14.2397,
+    "losses": 78669.0917,
+    "share_drivers": 0.2,
+    "actual_freq": 0.0041,
+    "trad_freq": 0.051,
+    "indicated_factor": 0.0781,
+    "predicted_factor": 0.1042,
+    "Z_bs": 0.1232,
+    "credible_factor": 0.101,
+    "Z_lf": 0.1008,
+    "lf_factor": 0.907
+   },
+   {
+    "tier": 2,
+    "name": "Tier 2",
+    "policies": 3000,
+    "exposure": 2571.8385,
+    "claims": 43.0,
+    "trad_expected": 128.0493,
+    "full_expected": 45.5536,
+    "losses": 99830.8909,
+    "share_drivers": 0.2,
+    "actual_freq": 0.0167,
+    "trad_freq": 0.0498,
+    "indicated_factor": 0.326,
+    "predicted_factor": 0.356,
+    "Z_bs": 0.3101,
+    "credible_factor": 0.3467,
+    "Z_lf": 0.1994,
+    "lf_factor": 0.8656
+   },
+   {
+    "tier": 3,
+    "name": "Tier 3",
+    "policies": 3000,
+    "exposure": 2459.0034,
+    "claims": 83.0,
+    "trad_expected": 121.9672,
+    "full_expected": 90.1195,
+    "losses": 342822.5057,
+    "share_drivers": 0.2,
+    "actual_freq": 0.0338,
+    "trad_freq": 0.0496,
+    "indicated_factor": 0.6606,
+    "predicted_factor": 0.7395,
+    "Z_bs": 0.4707,
+    "credible_factor": 0.7024,
+    "Z_lf": 0.277,
+    "lf_factor": 0.906
+   },
+   {
+    "tier": 4,
+    "name": "Tier 4",
+    "policies": 3000,
+    "exposure": 2486.7844,
+    "claims": 143.0,
+    "trad_expected": 129.2889,
+    "full_expected": 158.6418,
+    "losses": 288773.0446,
+    "share_drivers": 0.2,
+    "actual_freq": 0.0575,
+    "trad_freq": 0.052,
+    "indicated_factor": 1.0737,
+    "predicted_factor": 1.228,
+    "Z_bs": 0.6102,
+    "credible_factor": 1.1339,
+    "Z_lf": 0.3635,
+    "lf_factor": 1.0268
+   },
+   {
+    "tier": 5,
+    "name": "Tier 5",
+    "policies": 3000,
+    "exposure": 2691.7837,
+    "claims": 411.0,
+    "trad_expected": 154.7262,
+    "full_expected": 361.7457,
+    "losses": 1346113.1388,
+    "share_drivers": 0.2,
+    "actual_freq": 0.1527,
+    "trad_freq": 0.0575,
+    "indicated_factor": 2.5787,
+    "predicted_factor": 2.3398,
+    "Z_bs": 0.7812,
+    "credible_factor": 2.5264,
+    "Z_lf": 0.6163,
+    "lf_factor": 1.973
+   }
+  ],
+  "test": [
+   {
+    "tier": 1,
+    "name": "Tier 1",
+    "policies": 3031,
+    "exposure": 2725.3881,
+    "claims": 14.0,
+    "trad_expected": 139.5547,
+    "full_expected": 14.7737,
+    "losses": 83538.3543,
+    "share_drivers": 0.2021,
+    "actual_freq": 0.0051,
+    "trad_freq": 0.0512,
+    "indicated_factor": 0.0986,
+    "predicted_factor": 0.1054,
+    "Z_bs": 0.1232,
+    "credible_factor": 0.101,
+    "Z_lf": 0.1008,
+    "lf_factor": 0.907
+   },
+   {
+    "tier": 2,
+    "name": "Tier 2",
+    "policies": 2973,
+    "exposure": 2541.8398,
+    "claims": 46.0,
+    "trad_expected": 125.2143,
+    "full_expected": 44.3785,
+    "losses": 103650.1879,
+    "share_drivers": 0.1982,
+    "actual_freq": 0.0181,
+    "trad_freq": 0.0493,
+    "indicated_factor": 0.361,
+    "predicted_factor": 0.353,
+    "Z_bs": 0.3101,
+    "credible_factor": 0.3467,
+    "Z_lf": 0.1994,
+    "lf_factor": 0.8656
+   },
+   {
+    "tier": 3,
+    "name": "Tier 3",
+    "policies": 2981,
+    "exposure": 2444.8597,
+    "claims": 81.0,
+    "trad_expected": 117.837,
+    "full_expected": 88.4877,
+    "losses": 216312.4255,
+    "share_drivers": 0.1987,
+    "actual_freq": 0.0331,
+    "trad_freq": 0.0482,
+    "indicated_factor": 0.6755,
+    "predicted_factor": 0.748,
+    "Z_bs": 0.4707,
+    "credible_factor": 0.7024,
+    "Z_lf": 0.277,
+    "lf_factor": 0.906
+   },
+   {
+    "tier": 4,
+    "name": "Tier 4",
+    "policies": 3016,
+    "exposure": 2472.167,
+    "claims": 167.0,
+    "trad_expected": 126.0583,
+    "full_expected": 155.666,
+    "losses": 386740.1918,
+    "share_drivers": 0.2011,
+    "actual_freq": 0.0676,
+    "trad_freq": 0.051,
+    "indicated_factor": 1.3018,
+    "predicted_factor": 1.23,
+    "Z_bs": 0.6102,
+    "credible_factor": 1.1339,
+    "Z_lf": 0.3635,
+    "lf_factor": 1.0268
+   },
+   {
+    "tier": 5,
+    "name": "Tier 5",
+    "policies": 2999,
+    "exposure": 2685.807,
+    "claims": 370.0,
+    "trad_expected": 157.5924,
+    "full_expected": 365.5853,
+    "losses": 1133637.7893,
+    "share_drivers": 0.1999,
+    "actual_freq": 0.1378,
+    "trad_freq": 0.0587,
+    "indicated_factor": 2.3072,
+    "predicted_factor": 2.3107,
+    "Z_bs": 0.7812,
+    "credible_factor": 2.5264,
+    "Z_lf": 0.6163,
+    "lf_factor": 1.973
+   }
+  ],
+  "normalizer": 1.4168,
+  "agreement": {
+   "same_tier": 0.4921,
+   "within_one": 0.9014,
+   "gini_tiered_gbm": 0.6994,
+   "gini_tiered_glm": 0.5351
+  }
  },
  "fairness": {
   "variants": {
@@ -666,6 +1065,11 @@
      0.7422130398705539,
      0.7164294601508299,
      0.7672356055409266
+    ],
+    "gini_telematics_glm": [
+     0.5604206773604036,
+     0.5274403489427905,
+     0.5938097366287038
     ],
     "telematics_gini_lift": 0.4586,
     "ae_gbm": 0.9904
@@ -684,6 +1088,11 @@
      0.716482616657845,
      0.7675009808105007
     ],
+    "gini_telematics_glm": [
+     0.5604436873633478,
+     0.527458583114686,
+     0.5937544972021266
+    ],
     "telematics_gini_lift": 0.4574,
     "ae_gbm": 0.9805
    },
@@ -700,6 +1109,11 @@
      0.7342348189751405,
      0.7079752381424244,
      0.7594963103306815
+    ],
+    "gini_telematics_glm": [
+     0.5421690273098141,
+     0.5113508222230678,
+     0.576905763573873
     ],
     "telematics_gini_lift": 0.4998,
     "ae_gbm": 0.9901
@@ -718,6 +1132,11 @@
      0.7319160189988778,
      0.7047522946037693,
      0.758325845058505
+    ],
+    "gini_telematics_glm": [
+     0.5421424962769115,
+     0.5112975376580322,
+     0.5768746563156155
     ],
     "telematics_gini_lift": 0.4969,
     "ae_gbm": 0.982
@@ -789,6 +1208,72 @@
     }
    }
   },
+  "tier_mix_by_sex_glm": {
+   "all_factors": {
+    "Female": {
+     "1": 0.1876,
+     "2": 0.1923,
+     "3": 0.205,
+     "4": 0.2054,
+     "5": 0.2096
+    },
+    "Male": {
+     "1": 0.2144,
+     "2": 0.2033,
+     "3": 0.1934,
+     "4": 0.1973,
+     "5": 0.1916
+    }
+   },
+   "no_sex": {
+    "Female": {
+     "1": 0.1875,
+     "2": 0.1924,
+     "3": 0.2053,
+     "4": 0.2053,
+     "5": 0.2095
+    },
+    "Male": {
+     "1": 0.2143,
+     "2": 0.2035,
+     "3": 0.1935,
+     "4": 0.1971,
+     "5": 0.1916
+    }
+   },
+   "no_credit": {
+    "Female": {
+     "1": 0.1891,
+     "2": 0.1901,
+     "3": 0.2083,
+     "4": 0.2028,
+     "5": 0.2096
+    },
+    "Male": {
+     "1": 0.2149,
+     "2": 0.2034,
+     "3": 0.1924,
+     "4": 0.1977,
+     "5": 0.1916
+    }
+   },
+   "no_sex_no_credit": {
+    "Female": {
+     "1": 0.1891,
+     "2": 0.1901,
+     "3": 0.2085,
+     "4": 0.2023,
+     "5": 0.2101
+    },
+    "Male": {
+     "1": 0.215,
+     "2": 0.2033,
+     "3": 0.1923,
+     "4": 0.1978,
+     "5": 0.1916
+    }
+   }
+  },
   "ae_by_sex": {
    "all_factors": {
     "traditional_glm": {
@@ -798,6 +1283,10 @@
     "gbm": {
      "Female": 0.9819,
      "Male": 0.9976
+    },
+    "telematics_glm": {
+     "Female": 0.9754,
+     "Male": 1.0478
     }
    },
    "no_sex": {
@@ -808,6 +1297,10 @@
     "gbm": {
      "Female": 0.9675,
      "Male": 0.9915
+    },
+    "telematics_glm": {
+     "Female": 0.9778,
+     "Male": 1.0455
     }
    },
    "no_credit": {
@@ -818,6 +1311,10 @@
     "gbm": {
      "Female": 0.9691,
      "Male": 1.0083
+    },
+    "telematics_glm": {
+     "Female": 0.9787,
+     "Male": 1.0524
     }
    },
    "no_sex_no_credit": {
@@ -828,24 +1325,32 @@
     "gbm": {
      "Female": 0.98,
      "Male": 0.9837
+    },
+    "telematics_glm": {
+     "Female": 0.9778,
+     "Male": 1.0533
     }
    }
   },
   "gini_lost_dropping_both": {
    "traditional_glm": 0.0486,
-   "gbm": 0.0103
+   "gbm": 0.0103,
+   "telematics_glm": 0.0183
   },
   "migration_vs_all_factors": {
    "no_sex": {
     "ubi_tier": 0.2048,
+    "glm_tier": 0.0007,
     "total_risk_tier": 0.1836
    },
    "no_credit": {
     "ubi_tier": 0.2233,
+    "glm_tier": 0.0497,
     "total_risk_tier": 0.2548
    },
    "no_sex_no_credit": {
     "ubi_tier": 0.2295,
+    "glm_tier": 0.0498,
     "total_risk_tier": 0.253
    }
   },

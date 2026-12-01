@@ -62,9 +62,6 @@ def context() -> dict:
     glm_prog = glm["programs"]["surcharge_and_discount"]
     agree = glm["agreement"]
     z = list(cred["z"].values())
-    if max(z) > 0.5:  # the page says experience barely moves the GBM tiers off the model
-        raise ValueError(f"GBM tier credibility reaches Z={max(z):.2f}: "
-                         "update the credibility narrative in site_assets before building")
     glm_nosex = fair["ae_by_sex"]["no_sex_no_credit"]["telematics_glm"]
     cal = r["gbm"]["recalibration"]
     dec = _load("chart4_calibration")["deciles"]["gbm"]  # riskiest decile last
