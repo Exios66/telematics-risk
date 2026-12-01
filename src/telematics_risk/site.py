@@ -5,7 +5,8 @@ opened locally, hosted anywhere, or ported into the portfolio site. Every number
 is formatted from ``reports/results.json``, ``reports/data_facts.json`` and the chart data,
 so re-running the pipeline updates the page.
 
-Also writes ``reports/memo.md`` from ``site_assets/memo.md`` with the same numbers.
+Also writes ``reports/memo.md`` and ``reports/model_card.md`` from their templates in
+``site_assets`` with the same numbers.
 
 Usage: ``python -m telematics_risk.site``
 """
@@ -186,6 +187,16 @@ def context() -> dict:
         "ae_fem_glm_nosex": f2(glm_nosex["Female"]), "ae_male_glm_nosex": f2(glm_nosex["Male"]),
         "glm_migration": pc(fair["migration_vs_all_factors"]["no_sex_no_credit"]["glm_tier"]),
         "model_card_url": MODEL_CARD_URL,
+        "dev_tel": f2(fm["glm_telematics"]["poisson_deviance"], 3),
+        "run_seed": r["meta"]["seed"], "n_boot": f"{r['meta']['n_boot']:,}",
+        "data_sha": r["meta"]["data_sha256"][:12],
+        **{f"n_{k}": f"{v:,}" for k, v in (("train", r["data"]["split_sizes"]["train"]),
+                                           ("val", r["data"]["split_sizes"]["val"]),
+                                           ("test", r["data"]["split_sizes"]["test"]))},
+        "mon_ae_lo": f2(C.MONITORING["ae_band"][0]), "mon_ae_hi": f2(C.MONITORING["ae_band"][1]),
+        "mon_gini_drop": f2(C.MONITORING["gini_drop_alert"]),
+        "mon_migration": pc(C.MONITORING["tier_migration_alert"]),
+        "mon_psi": f2(C.MONITORING["psi_alert"]), "mon_cadence": C.MONITORING["cadence"],
         "metrics_rows": _metrics_rows(fm),
         "repo": REPO_URL,
     }
@@ -245,10 +256,19 @@ def build_memo(ctx: dict | None = None) -> Path:
     return out
 
 
+def build_model_card(ctx: dict | None = None) -> Path:
+    """Write ``reports/model_card.md`` from its template, with the run's numbers."""
+    ctx = ctx or context()
+    out = C.REPORTS / "model_card.md"
+    out.write_text(fill((ASSETS / "model_card.md").read_text(), ctx))
+    return out
+
+
 def build() -> Path:
     ctx = context()
     page = fill(TEMPLATE.read_text(), ctx)
     build_memo(ctx)
+    build_model_card(ctx)
     payload = {
         "labels": {**LABELS, **{f: feature_label(f) for f in _all_features()}},
         "chart1": _load("chart1_frequency_by_band"), "chart2": _load("chart2_lorenz"),
@@ -284,4 +304,4 @@ def _all_features() -> list[str]:
 
 
 if __name__ == "__main__":
-    print(f"wrote {build()} and {C.REPORTS / 'memo.md'}")
+    print(f"wrote {build()}, {C.REPORTS / 'memo.md'} and {C.REPORTS / 'model_card.md'}")

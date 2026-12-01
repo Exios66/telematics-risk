@@ -25,7 +25,7 @@ realdata:           ## real-data check on the Irish fleet set (downloads it, che
 figures:            ## render PNG charts (light and dark) from reports/figures/data
 	$(PY) -m telematics_risk.plots
 
-site:               ## build the standalone case-study page from the chart data
+site:               ## build the case-study page, memo and model card from the run's outputs
 	$(PY) -m telematics_risk.site
 
 test:

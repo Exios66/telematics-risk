@@ -32,3 +32,22 @@ def test_context_has_new_keys():
 def test_moved_text_names_changed_tiers():
     assert site._moved_text({"1": 0.7, "4": 0.9}, {"1": 0.7, "4": 0.8}) == "Tier 4 (×0.80 → ×0.90)"
     assert site._moved_text({"1": 0.7}, {"1": 0.7}) == "no tier"
+
+
+@pytest.fixture(scope="module")
+def model_card():
+    return site.build_model_card(site.context()).read_text()
+
+
+def test_model_card_builds_without_placeholders(model_card):
+    assert "[[" not in model_card
+
+
+def test_model_card_makes_no_compliance_claim(model_card):
+    text = model_card.lower()
+    assert "is compliant" not in text and "complies with" not in text
+
+
+def test_model_card_labels_both_models(model_card):
+    assert "filed model" in model_card and "benchmark" in model_card
+    assert "proposed" in model_card.lower()  # monitoring thresholds are proposals
