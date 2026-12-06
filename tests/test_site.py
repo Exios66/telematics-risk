@@ -137,3 +137,41 @@ def test_build_can_write_outside_the_checkout(tmp_path):
     assert out == tmp_path / "index.html" and (tmp_path / ".nojekyll").exists()
     assert (tmp_path / "memo.md").exists() and (tmp_path / "model_card.md").exists()
     assert site.OUT.read_bytes() == before
+
+
+@pytest.fixture(scope="module")
+def built_page(tmp_path_factory):
+    d = tmp_path_factory.mktemp("page")
+    return site.build(out=d / "index.html", reports=d).read_text(encoding="utf-8")
+
+
+def test_saved_theme_is_applied_before_first_paint(built_page):
+    # the early script must sit in <head>, ahead of the stylesheet and the ~1 MB chart data
+    head = built_page.split("</head>", 1)[0]
+    assert 'localStorage.getItem("theme")' in head
+    assert head.index('localStorage.getItem("theme")') < head.index("<style>")
+
+
+def test_every_section_link_has_a_target(built_page):
+    import re
+
+    nav = re.search(r'<nav class="toc".*?</nav>', built_page, re.S).group(0)
+    targets = re.findall(r'href="#([\w-]+)"', nav)
+    assert len(targets) == 8
+    for t in targets:
+        assert f'id="{t}"' in built_page, t
+
+
+def test_page_has_social_card_and_makes_no_external_requests(built_page):
+    import re
+
+    for tag in ('property="og:image"', 'property="og:title"', 'name="twitter:card"',
+                'rel="icon" href="data:'):
+        assert tag in built_page, tag
+    assert not re.search(r'<(script|img|link|iframe)[^>]+(src|href)="https?://', built_page)
+
+
+def test_hero_numbers_are_templated():
+    page = (site.ASSETS / "page.html").read_text(encoding="utf-8")
+    hero = page.split('<div class="strip"', 1)[1].split("</div>\n<div class=\"callout\"", 1)[0]
+    assert "15,000" not in hero and "[[n_test]]" in hero

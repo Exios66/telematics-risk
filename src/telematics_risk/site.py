@@ -16,6 +16,7 @@ Usage: ``python -m telematics_risk.site``
 
 from __future__ import annotations
 
+import datetime as dt
 import html
 import json
 import math
@@ -28,11 +29,26 @@ ASSETS = Path(__file__).parent / "site_assets"
 OUT = C.ROOT / "docs" / "index.html"
 REPO_URL = "https://github.com/Exios66/telematics-risk"
 MODEL_CARD_URL = REPO_URL + "/blob/main/reports/model_card.md"
+PAGES_URL = "https://exios66.github.io/telematics-risk/"
+PORTFOLIO_URL = "https://exios66.github.io/resume/"
+SOCIAL_IMAGE_URL = ("https://raw.githubusercontent.com/Exios66/telematics-risk/main/"
+                    "reports/figures/social-preview.png")
+AUTHOR = "Jack J. Burleson"
+
+
+def _read_json(path: Path) -> dict:
+    with open(path, encoding="utf-8") as f:
+        return json.load(f)
 
 
 def _load(name: str) -> dict:
-    with open(C.FIGURES / "data" / f"{name}.json") as f:
-        return json.load(f)
+    return _read_json(C.FIGURES / "data" / f"{name}.json")
+
+
+def _long_date(iso: str) -> str:
+    """'2026-12-01' -> '1 December 2026'."""
+    d = dt.date.fromisoformat(iso)
+    return f"{d.day} {d:%B %Y}"
 
 
 def f2(v, d=2) -> str:
@@ -44,8 +60,8 @@ def pc(v, d=0) -> str:
 
 
 def context() -> dict:
-    r = json.load(open(C.REPORTS / "results.json"))
-    facts = json.load(open(C.REPORTS / "data_facts.json"))
+    r = _read_json(C.REPORTS / "results.json")
+    facts = _read_json(C.REPORTS / "data_facts.json")
     real = _load("real_data_check")
     fm, lift, tiers, fair = r["frequency_metrics"], r["gini_lift"], r["tiers"], r["fairness"]
     prog = tiers["programs"]["surcharge_and_discount"]
@@ -193,6 +209,9 @@ def context() -> dict:
         "run_seed": r["meta"]["seed"], "n_boot": f"{r['meta']['n_boot']:,}",
         "data_sha": r["meta"]["data_sha256"][:12],
         "run_date": r["meta"]["run_date"],
+        "run_date_long": _long_date(r["meta"]["run_date"]),
+        "author": AUTHOR, "pages_url": PAGES_URL, "portfolio_url": PORTFOLIO_URL,
+        "social_image_url": SOCIAL_IMAGE_URL,
         "split_text": "/".join(f"{100 * r['data']['split_sizes'][k] / r['data']['policies']:.0f}"
                                for k in ("train", "val", "test")),
         "caps_text": f"{prog['policy']['floor']:.2f} to {prog['policy']['cap']:.2f}",
