@@ -12,7 +12,7 @@
 
 **Architecture:** Two new focused modules (`credibility.py`, `glm_score.py`) hold the new math; `pipeline.py` wires them in and writes their results to `results.json` and the chart-data JSON; `site.py` templates every new number into the page, memo and a new model card; the panel is vanilla JS in `charts.js` reading `window.CASE_DATA.rate`. One full `make all` regenerates everything before the README's hand-copied numbers are written.
 
-**Tech Stack:** Python 3.10+ (numpy, pandas, statsmodels, LightGBM), vanilla JS/CSS in a self-contained HTML page, pytest, ruff, Playwright (pre-installed; used only by skip-if-missing browser tests and the screenshot script), GitHub Actions for Pages only.
+**Tech Stack:** Python 3.10+ (numpy, pandas, statsmodels, LightGBM), vanilla JS/CSS in a self-contained HTML page, pytest, ruff, Playwright (pre-installed; used only by skip-if-missing browser tests and the screenshot script), GitHub Actions for Pages only (superseded: Pages deploys from `main:/docs`).
 
 **Spec:** `docs/superpowers/specs/2026-12-01-portfolio-polish-design.md`. Phase 2 (portfolio page in `Exios66/resume`) gets its own plan after this one is merged, because it follows that repo's own contract and quotes this run's final numbers.
 
@@ -263,4 +263,4 @@ def test_presets_are_clamped_and_anonymous(fitted, mu_trad):
 
 - [x] **Step 1:** `python -m pytest -q`, `python -m ruff check src tests`, CircleCI status for the pushed head (`curl` the CircleCI API; proxy-authenticated) — expected green.
 - [x] **Step 2:** Whole-branch review (superpowers:requesting-code-review).
-- [x] **Step 3:** Report to the user: what changed, the new numbers (and whether credibility moved the filed plan), the manual steps (Pages source = GitHub Actions; upload `reports/figures/social-preview.png`; topics/homepage if not set), and ask whether to open a PR. Then write the phase-2 plan.
+- [x] **Step 3:** Report to the user: what changed, the new numbers (and whether credibility moved the filed plan), the manual steps (Pages source = deploy from `main` / `/docs`, as amended; upload `reports/figures/social-preview.png`; topics/homepage if not set), and ask whether to open a PR. Then write the phase-2 plan.
