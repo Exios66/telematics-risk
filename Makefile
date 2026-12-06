@@ -1,11 +1,19 @@
 PY ?= python
 
-.PHONY: install data facts report report-fast realdata figures site screenshots test lint all clean
+.PHONY: help install install-browser data facts report report-fast realdata figures site screenshots test lint all clean
+.DEFAULT_GOAL := help
 # each step reads the previous one's outputs, so `make -j all` must still run them in order
 .NOTPARALLEL:
 
+help:               ## list the targets
+	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | sed -E 's/:[^#]*## /\t/' | expand -t 20
+
 install:            ## install the package with dev tools
 	$(PY) -m pip install -e ".[dev]"
+
+install-browser:    ## add Playwright for the browser tests and screenshots
+	$(PY) -m pip install -e ".[dev,browser]"
+	$(PY) -m playwright install chromium
 
 data:               ## download the dataset and verify its checksum
 	$(PY) -m telematics_risk.data
@@ -31,13 +39,13 @@ site:               ## build the case-study page, memo and model card from the r
 screenshots:        ## README hero, panel and social-preview images (needs Playwright)
 	$(PY) scripts/screenshots.py
 
-test:
+test:               ## unit tests (browser tests run when Playwright is installed)
 	$(PY) -m pytest
 
-lint:
-	$(PY) -m ruff check src tests
+lint:               ## ruff
+	$(PY) -m ruff check src tests scripts
 
-all: data facts report realdata figures site
+all: data facts report realdata figures site  ## everything, from download to page (~20 min)
 
-clean:
+clean:              ## remove caches and build metadata
 	rm -rf .pytest_cache .ruff_cache src/*.egg-info
