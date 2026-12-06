@@ -1,7 +1,7 @@
 # CircleCI for telematics-risk.
 #
-# Every push: lint and unit tests on Python 3.11 and 3.13. The tests use a generated fixture
-# with the dataset's schema, so they never download the CSV.
+# Every push: lint and unit tests on Python 3.10 (the supported floor), 3.11 and 3.13.
+# The tests use a generated fixture with the dataset's schema, so they never download the CSV.
 #
 # On demand: the full pipeline (both datasets, CV tuning, 1,000 bootstraps, charts, page and
 # memo), which is too slow to run on every push. Trigger it with the pipeline parameter
@@ -62,7 +62,7 @@ jobs:
           python: << parameters.python >>
       - run:
           name: Lint
-          command: python -m ruff check src tests
+          command: python -m ruff check src tests scripts
       - run:
           name: Test
           command: |
@@ -112,7 +112,7 @@ workflows:
       - test:
           matrix:
             parameters:
-              python: ["3.11", "3.13"]
+              python: ["3.10", "3.11", "3.13"]
   pipeline:
     when: << pipeline.parameters.run_pipeline >>
     jobs:

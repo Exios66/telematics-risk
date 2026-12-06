@@ -53,7 +53,7 @@ An insurer running a UBI program needs to know two things about each enrolled dr
 | Real-data check | One-feature rate ratios on the Irish fleet set, compared with the same behaviours in the synthetic set | `realdata.py` |
 | Outputs | Static charts (light and dark), the standalone case-study page with its rate-a-driver panel, the memo and the model card, all generated from the run's results | `plots.py`, `site.py` |
 
-All code is in `src/telematics_risk/`. The pipeline modules replace the exploratory notebooks in the original plan: the memo and case study are generated from the run's outputs (`reports/results.json`, `reports/data_facts.json` and the chart and real-data files in `reports/figures/data/`). The README's numbers are copied by hand from the same run; `tests/test_readme_numbers.py` fails when a rerun moves the headline figures.
+All code is in `src/telematics_risk/`. The memo, model card and case study are generated from the run's outputs (`reports/results.json`, `reports/data_facts.json` and the chart and real-data files in `reports/figures/data/`). The README's numbers are copied by hand from the same run; `tests/test_readme_numbers.py` fails when a rerun moves the headline figures.
 
 ## Results (test set, 15,000 drivers)
 
@@ -77,7 +77,7 @@ All code is in `src/telematics_risk/`. The pipeline modules replace the explorat
 * **Fairness.** Dropping sex and credit costs the traditional GLM 0.049 Gini (17% of its segmentation) but the telematics GBM only 0.010 (1.4%) and the filed GLM 0.018 (3.3%). A/E by sex stays near 1 without either factor (0.98 for women and 1.05 for men under the GLM). But 23% of drivers change GBM tier, and telematics predicts sex with an AUC of 0.67. Only 5% change GLM tier, but that is structural, not a sign of a fairer model: the GLM tier depends only on its telematics terms, while the GBM tier is a ratio to a traditional plan that itself changes when the factors are removed.
 * **Real data.** On 354 Irish fleet drivers with 62 claims, compared on one scale (rate ratio per doubling, fleet units converted to the synthetic set's), mileage (1.21, CI 0.91 to 1.74) and harsh braking (0.98, CI 0.87 to 1.08) sit below the synthetic effects (1.88 and 1.27). Effects of about 1.43 per SD or more are detectable with this sample. See the [data card](data/README.md#secondary-dataset-real-data-check-irish-fleet-telematics) for the caveats.
 
-## Decisions the plan left open
+## Key decisions
 
 | Choice | Decision and why |
 |---|---|
@@ -90,7 +90,7 @@ All code is in `src/telematics_risk/`. The pipeline modules replace the explorat
 
 ## How to run
 
-Python 3.10 or later.
+Python 3.10 or later (CI tests 3.10, 3.11 and 3.13). `make help` lists every target.
 
 ```bash
 make install
@@ -114,10 +114,30 @@ make test
 
 Outputs: `reports/results.json`, `reports/tables/*.csv`, `reports/figures/*.png` (light and `-dark` versions) with their chart data in `reports/figures/data/`, `reports/memo.md`, `reports/model_card.md` and `docs/index.html` (self-contained; open it directly). GitHub Pages serves `docs/` from `main` as-is, so merging a rebuilt page publishes it to [GitHub Pages](https://exios66.github.io/telematics-risk/) with no GitHub Actions workflow.
 
-The README images come from the built page. With Playwright installed (`pip install playwright`, then `playwright install chromium`), regenerate them with:
+The README images come from the built page. Install Playwright (`make install-browser`) to regenerate them; the same install turns on the browser tests in `tests/browser/`, which otherwise skip:
 
 ```bash
 make screenshots
+```
+
+## Repository layout
+
+```
+src/telematics_risk/
+  pipeline.py            end-to-end run; writes reports/results.json and the chart data
+  data.py, features.py   download and checksum, split, feature engineering
+  models/glm.py, gbm.py  Poisson/Gamma GLMs and LightGBM (monotone, recalibrated)
+  evaluate.py            Gini, Lorenz, lift, A/E, bootstrap and paired-bootstrap intervals
+  explain.py             SHAP, interactions, partial dependence, GLM relativities
+  tiers.py, credibility.py, glm_score.py   tiers, Bühlmann-Straub, capped filed plan
+  fairness.py            contested-factor refits, A/E and tier mix by group, proxies
+  realdata.py            the real fleet-data check
+  plots.py, site.py      static charts; the page, memo and model card from templates
+  site_assets/           page template, CSS, vanilla-JS charts, memo and model-card templates
+tests/                   unit tests on a generated fixture; tests/browser/ drives the page
+reports/                 results.json, tables, figures, memo.md, model_card.md (generated)
+docs/index.html          the case-study page GitHub Pages serves (generated)
+scripts/screenshots.py   README and social-preview images from the built page
 ```
 
 ## Limits
@@ -133,3 +153,7 @@ make screenshots
 * Murphy et al., Irish fleet telematics with claims, Mendeley Data (2024), CC BY 4.0. Downloaded, not re-hosted.
 
 Code: MIT.
+
+## Author
+
+Jack J. Burleson · [portfolio](https://exios66.github.io/resume/) · [this project on the portfolio](https://exios66.github.io/resume/projects/telematics-risk.html)
