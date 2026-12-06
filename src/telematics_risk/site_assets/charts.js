@@ -619,11 +619,28 @@
   window.addEventListener("resize", () => { clearTimeout(pending); pending = setTimeout(() => hosts.forEach((h) => {
     if (Math.abs(h.clientWidth - widths.get(h)) > 24) render(h); }), 150); });
 
-  /* theme toggle: stamps data-theme on <html>, remembered per viewer */
+  /* section nav: mark the section being read */
+  const links = [...document.querySelectorAll(".toc a[href^='#']")];
+  const sections = links.map((a) => document.getElementById(a.getAttribute("href").slice(1))).filter(Boolean);
+  if (sections.length) {
+    /* the current section is the last whose heading has passed the top third of the viewport */
+    let ticking = false;
+    function markCurrent() {
+      ticking = false;
+      let cur = null;
+      for (const s of sections) if (s.getBoundingClientRect().top < window.innerHeight / 3) cur = s.id;
+      links.forEach((a) => { if (a.getAttribute("href") === "#" + cur) a.setAttribute("aria-current", "true");
+        else a.removeAttribute("aria-current"); });
+    }
+    window.addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(markCurrent); } },
+      { passive: true });
+    markCurrent();
+  }
+
+  /* theme toggle: stamps data-theme on <html>, remembered per viewer (applied early in <head>) */
   const btn = document.getElementById("theme-toggle");
   const root = document.documentElement;
   if (!btn) return; /* embedded copies let the host set the theme */
-  try { const s = localStorage.getItem("theme"); if (s) root.dataset.theme = s; } catch (e) { /* storage blocked */ }
   function current() { return root.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"); }
   function sync() { btn.textContent = current() === "dark" ? "Light mode" : "Dark mode"; }
   btn.addEventListener("click", () => { root.dataset.theme = current() === "dark" ? "light" : "dark";

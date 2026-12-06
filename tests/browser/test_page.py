@@ -143,3 +143,21 @@ def test_no_console_errors(browser, url, scheme):
     page.wait_for_timeout(300)
     assert errors == []
     page.close()
+
+
+def test_sticky_result_clears_the_top_bar(browser, url):
+    # wide: the bar sticks, so the result must stick below it; 721-860 px: the bar scrolls
+    # away, so the result sticks near the top
+    for width, expect in ((1280, "below_bar"), (800, 12)):
+        page, _ = _open(browser, url, width=width)
+        page.set_viewport_size({"width": width, "height": 700})
+        page.evaluate("const r = document.querySelector('.rate-inputs').getBoundingClientRect();"
+                      "window.scrollTo(0, r.top + scrollY + 200)")
+        page.wait_for_timeout(150)
+        bar = page.evaluate("document.querySelector('header.bar').getBoundingClientRect().bottom")
+        top = page.evaluate("document.querySelector('.rate-result').getBoundingClientRect().top")
+        if expect == "below_bar":
+            assert top >= bar, (width, top, bar)
+        else:
+            assert abs(top - expect) < 1, (width, top)
+        page.close()

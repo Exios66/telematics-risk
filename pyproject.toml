@@ -9,7 +9,18 @@ description = "Claim-frequency risk tiers for a usage-based insurance program: P
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
-authors = [{ name = "Jack J Burleson" }]
+authors = [{ name = "Jack J. Burleson" }]
+keywords = ["insurance", "actuarial", "telematics", "usage-based insurance", "glm", "lightgbm",
+            "shap", "credibility", "fairness", "pricing"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "License :: OSI Approved :: MIT License",
+  "Topic :: Scientific/Engineering :: Information Analysis",
+]
 dependencies = [
   "numpy>=2.0",  # np.trapezoid
   "pandas>=2.1",
@@ -23,6 +34,13 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "ruff>=0.5"]
+# browser tests (tests/browser) and scripts/screenshots.py; they skip without it
+browser = ["playwright>=1.40"]
+
+[project.urls]
+Homepage = "https://exios66.github.io/telematics-risk/"
+Repository = "https://github.com/Exios66/telematics-risk"
+"Model card" = "https://github.com/Exios66/telematics-risk/blob/main/reports/model_card.md"
 
 [tool.setuptools.packages.find]
 where = ["src"]
