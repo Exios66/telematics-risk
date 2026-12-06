@@ -9,7 +9,7 @@ Pricing a usage-based insurance (UBI) program: who is likely to claim, and how f
 
 [![The case-study page](reports/figures/hero.png)](https://exios66.github.io/telematics-risk/)
 
-**[Case study](https://exios66.github.io/telematics-risk/)** (or open `docs/index.html` locally) · **[One-page memo](reports/memo.md)** · **[Model card](reports/model_card.md)** · **[Data card](data/README.md)**
+**[Case study](https://exios66.github.io/telematics-risk/)** (or open `docs/index.html` locally) · **[One-page memo](reports/memo.md)** · **[Model card](reports/model_card.md)** · **[Data card](data/README.md)** · **[Portfolio page](https://exios66.github.io/resume/projects/telematics-risk.html)**
 
 ### In 30 seconds
 

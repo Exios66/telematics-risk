@@ -2,6 +2,12 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
+> **Status (2026-12-06): complete.** Shipped in PR #6 (merged 2026-12-01). Two deviations from the
+> steps below, both recorded in the spec: the page moved from `site/index.html` to
+> `docs/index.html`, and Pages deploys from `main:/docs` instead of a GitHub Actions workflow
+> (Task 7 Step 3 is superseded). Topics, homepage and the social-preview upload need the
+> owner (the session's proxy refuses repository-settings writes).
+
 **Goal:** Add credibility-weighted tier factors, GLM-based filed-plan tiers with their own fairness results, a "rate a driver" panel, a generated model card, and the presentation layer (Pages, README, images) to `telematics-risk`.
 
 **Architecture:** Two new focused modules (`credibility.py`, `glm_score.py`) hold the new math; `pipeline.py` wires them in and writes their results to `results.json` and the chart-data JSON; `site.py` templates every new number into the page, memo and a new model card; the panel is vanilla JS in `charts.js` reading `window.CASE_DATA.rate`. One full `make all` regenerates everything before the README's hand-copied numbers are written.
@@ -46,7 +52,7 @@
   - `limited_fluctuation_z(claims: np.ndarray, standard: int = FULL_CREDIBILITY_CLAIMS) -> np.ndarray` = `min(1, sqrt(claims/standard))`.
   - `add_credibility(table: pd.DataFrame, bs: BuhlmannStraub) -> pd.DataFrame` — returns a copy of a `tiers.tier_table` frame with columns `Z_bs`, `credible_factor = Z_bs*indicated_factor + (1-Z_bs)*predicted_factor`, `Z_lf`, `lf_factor = Z_lf*indicated_factor + (1-Z_lf)*1.0`.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```python
 def test_buhlmann_straub_known_answer():
@@ -80,10 +86,10 @@ def test_add_credibility_endpoints():
     assert out.lf_factor.tolist() == [0.5, 1.0]
 ```
 
-- [ ] **Step 2: Run** `python -m pytest tests/test_credibility.py -q` — expected: FAIL (module missing).
-- [ ] **Step 3: Implement `credibility.py`** per the Interfaces block; module docstring states why the complement is the model's predicted factor and why X is actual/model (spec §1).
-- [ ] **Step 4: Run** `python -m pytest tests/test_credibility.py -q && python -m ruff check src tests` — expected: 5 passed, ruff clean.
-- [ ] **Step 5: Commit** `git add src/telematics_risk/credibility.py tests/test_credibility.py && git commit -m "Add Bühlmann-Straub and limited-fluctuation credibility for tier factors"` (+ trailers).
+- [x] **Step 2: Run** `python -m pytest tests/test_credibility.py -q` — expected: FAIL (module missing).
+- [x] **Step 3: Implement `credibility.py`** per the Interfaces block; module docstring states why the complement is the model's predicted factor and why X is actual/model (spec §1).
+- [x] **Step 4: Run** `python -m pytest tests/test_credibility.py -q && python -m ruff check src tests` — expected: 5 passed, ruff clean.
+- [x] **Step 5: Commit** `git add src/telematics_risk/credibility.py tests/test_credibility.py && git commit -m "Add Bühlmann-Straub and limited-fluctuation credibility for tier factors"` (+ trailers).
 
 ---
 
@@ -106,7 +112,7 @@ def test_add_credibility_endpoints():
   - `interp_score(curves: list[dict], values: dict[str, float], c: float) -> float` — Python mirror of the JS: clamp each value to `[min, max]`, `np.interp(value, x, rel)`, product, divide by `c`.
   - `presets(df_te: pd.DataFrame, score_te: np.ndarray, tier_te: np.ndarray, ref: dict, curves: list[dict]) -> list[dict]` — per tier 1–5, the test driver whose log score is nearest its tier's median log score: `{"name": "Tier N driver", "tier": N, "values": {key: clamped value}}`; then `{"name": "Book median", "tier": None, "values": ref}`. No policy ids.
 
-- [ ] **Step 1: Write the failing tests** (fixture: `FeaturePipeline().fit(raw)`, `frequency_glm(C.TRADITIONAL, telematics=True).fit(...)` on the transformed fixture, module-scoped)
+- [x] **Step 1: Write the failing tests** (fixture: `FeaturePipeline().fit(raw)`, `frequency_glm(C.TRADITIONAL, telematics=True).fit(...)` on the transformed fixture, module-scoped)
 
 ```python
 def test_inputs_match_glm_telematics_terms():
@@ -137,10 +143,10 @@ def test_presets_are_clamped_and_anonymous(fitted, mu_trad):
     ... # build presets; for every preset value: curve.min <= v <= curve.max; no key named "policy_id"; 6 presets
 ```
 
-- [ ] **Step 2: Run** `python -m pytest tests/test_glm_score.py -q` — expected: FAIL (module missing).
-- [ ] **Step 3: Implement `glm_score.py`** per the Interfaces block. Note `GLM._frame` reads `df[column]` for the GLM input (e.g. `tm_log_annual_miles`), so when setting a display value also set the GLM column via `to_glm`.
-- [ ] **Step 4: Run** `python -m pytest tests/test_glm_score.py -q && python -m ruff check src tests` — expected: all pass. If the 0.5% test fails, raise `n` or change spacing; do not loosen the threshold.
-- [ ] **Step 5: Commit** "Add the GLM telematics score and the rate-a-driver curves" (+ trailers).
+- [x] **Step 2: Run** `python -m pytest tests/test_glm_score.py -q` — expected: FAIL (module missing).
+- [x] **Step 3: Implement `glm_score.py`** per the Interfaces block. Note `GLM._frame` reads `df[column]` for the GLM input (e.g. `tm_log_annual_miles`), so when setting a display value also set the GLM column via `to_glm`.
+- [x] **Step 4: Run** `python -m pytest tests/test_glm_score.py -q && python -m ruff check src tests` — expected: all pass. If the 0.5% test fails, raise `n` or change spacing; do not loosen the threshold.
+- [x] **Step 5: Commit** "Add the GLM telematics score and the rate-a-driver curves" (+ trailers).
 
 ---
 
@@ -161,13 +167,13 @@ def test_presets_are_clamped_and_anonymous(fitted, mu_trad):
   - `reports/tables/glm_tiers_validation.csv`, `glm_tiers_test.csv`.
   - `config.MONITORING = {"ae_band": (0.90, 1.10), "gini_drop_alert": 0.05, "tier_migration_alert": 0.10, "psi_alert": 0.25, "cadence": "quarterly"}` (proposed thresholds, spec §3).
 
-- [ ] **Step 1: Refactor the tier block into `_tier_program(tier_va, tier_te, mu_trad, mu_model, sev_pred, ...) -> dict`** so GBM and GLM schemes share one code path (indications, credibility, both `BandPolicy` programs, premium effects, tables). GBM behaviour other than the credibility change must be identical.
-- [ ] **Step 2: Add the GLM scheme** (score on va/te via `glm_score`, `fit_edges` on validation, `_tier_program`, agreement) and the `rate_a_driver.json` dump.
-- [ ] **Step 3: Extend the fairness loop** with the telematics-GLM variants per the Produces block.
-- [ ] **Step 4: Run** `make data facts report-fast` (≈3 min; the CSV downloads with checksum check). Expected: exit 0; then
+- [x] **Step 1: Refactor the tier block into `_tier_program(tier_va, tier_te, mu_trad, mu_model, sev_pred, ...) -> dict`** so GBM and GLM schemes share one code path (indications, credibility, both `BandPolicy` programs, premium effects, tables). GBM behaviour other than the credibility change must be identical.
+- [x] **Step 2: Add the GLM scheme** (score on va/te via `glm_score`, `fit_edges` on validation, `_tier_program`, agreement) and the `rate_a_driver.json` dump.
+- [x] **Step 3: Extend the fairness loop** with the telematics-GLM variants per the Produces block.
+- [x] **Step 4: Run** `make data facts report-fast` (≈3 min; the CSV downloads with checksum check). Expected: exit 0; then
   `python -c "import json;r=json.load(open('reports/results.json'));print(r['tiers']['credibility'],r['glm_tiers']['agreement'],r['fairness']['gini_lost_dropping_both'])"` prints finite numbers, every Z in [0,1].
-- [ ] **Step 5: Run** `python -m pytest -q && python -m ruff check src tests` — expected green.
-- [ ] **Step 6: Commit** "Credibility-weight the tier factors, add GLM filed-plan tiers and their fairness results" (+ trailers), staging source files only. Leave the fast-run outputs in `reports/`/`site/` unstaged in the working tree: Tasks 4–5 build and test against them, and Task 6's full run replaces them before anything under `reports/` is committed. (Whether non-tier results reproduce exactly is checked against the committed full run in Task 6.)
+- [x] **Step 5: Run** `python -m pytest -q && python -m ruff check src tests` — expected green.
+- [x] **Step 6: Commit** "Credibility-weight the tier factors, add GLM filed-plan tiers and their fairness results" (+ trailers), staging source files only. Leave the fast-run outputs in `reports/`/`site/` unstaged in the working tree: Tasks 4–5 build and test against them, and Task 6's full run replaces them before anything under `reports/` is committed. (Whether non-tier results reproduce exactly is checked against the committed full run in Task 6.)
 
 ---
 
@@ -185,17 +191,17 @@ def test_presets_are_clamped_and_anonymous(fitted, mu_trad):
 - Consumes: Task 3's JSON keys.
 - Produces: context keys used by page/memo/card (Task 5 reuses them): `cred_k`, `cred_z_lo`, `cred_z_hi`, `cred_moved` (text naming tiers whose filed factor changed vs `uncredible_factors`, or "no tier's filed factor"), `glm_same_tier`, `glm_within_one`, `gini_tiered_gbm`, `gini_tiered_glm`, `glm_off_balance`, `glm_share_disc`, `lost_glm`, `lost_glm_pct`, `ae_fem_glm_nosex`, `ae_male_glm_nosex`, `glm_migration`, `model_card_url` (`REPO_URL + "/blob/main/reports/model_card.md"`).
 
-- [ ] **Step 1: Write failing tests.** In `tests/test_site.py`: `test_context_has_new_keys` (after Task 3's fast run the committed-or-regenerated `reports/` has them; assert each key above in `site.context()` and its value contains no "nan"). In `tests/browser/test_page.py` (`pytest.importorskip("playwright")`; skip if Chromium fails to launch; build the page with `site.build()` first):
+- [x] **Step 1: Write failing tests.** In `tests/test_site.py`: `test_context_has_new_keys` (after Task 3's fast run the committed-or-regenerated `reports/` has them; assert each key above in `site.context()` and its value contains no "nan"). In `tests/browser/test_page.py` (`pytest.importorskip("playwright")`; skip if Chromium fails to launch; build the page with `site.build()` first):
   - `test_panel_matches_pipeline_for_presets`: for each preset button, the panel's displayed score (read from `[data-rate-score]`'s `data-value` attribute, unrounded) equals `glm_score.interp_score(...)` on the same preset values within 1e-9 relative.
   - `test_panel_extremes_are_finite`: set every slider to min, then max (dispatch `input`); every output text matches `/^[×$−\-\d.,% ]+|Tier \d$/` and contains no "NaN"/"Infinity".
   - `test_no_horizontal_scroll_at_390`: viewport 390×844: `document.documentElement.scrollWidth <= 390`.
   - `test_resize_keeps_panel_state`: pick "Tier 4 driver", program "Discount only", move one slider; resize 1280→700 px; the slider value, `aria-pressed` preset/program and score are unchanged.
   - `test_no_console_errors_light_and_dark`: load in both color schemes; zero console errors.
-- [ ] **Step 2: Run** `python -m pytest tests/test_site.py tests/browser -q` — expected: FAIL.
-- [ ] **Step 3: Implement.** Panel layout and copy per spec §2 (title "Rate a driver with the filed model"; one-at-a-time note; "$1,000 traditional premium (illustrative)"); native `<input type="range">` with `<label>` and `<output>`; state kept in `host.dataset` like chart6 (`prog`, `preset`, `vals` as JSON); score = product of linearly interpolated curve values ÷ `normalizer`; tier via edges (`searchsorted` right, as `tiers.assign`); show indicated, credibility-weighted, filed (program), after off-balance, premium and change. Chart 6: third series "Credibility-weighted" as a marker. Section 5 text: one paragraph on credibility (`cred_*` keys, `cred_moved`), one on filing the GLM (`glm_*` keys, agreement), placed before the panel.
-- [ ] **Step 4: Run** `python -m telematics_risk.site && python -m pytest -q && python -m ruff check src tests` — expected: all pass.
-- [ ] **Step 5: Screenshot check:** open `site/index.html` at 1280 and 390 px, light and dark; look at section 5 and the panel (scale 1, not committed).
-- [ ] **Step 6: Commit** "Add the rate-a-driver panel and credibility to the case study" (+ trailers), source files only (not `site/` or `reports/memo.md` yet).
+- [x] **Step 2: Run** `python -m pytest tests/test_site.py tests/browser -q` — expected: FAIL.
+- [x] **Step 3: Implement.** Panel layout and copy per spec §2 (title "Rate a driver with the filed model"; one-at-a-time note; "$1,000 traditional premium (illustrative)"); native `<input type="range">` with `<label>` and `<output>`; state kept in `host.dataset` like chart6 (`prog`, `preset`, `vals` as JSON); score = product of linearly interpolated curve values ÷ `normalizer`; tier via edges (`searchsorted` right, as `tiers.assign`); show indicated, credibility-weighted, filed (program), after off-balance, premium and change. Chart 6: third series "Credibility-weighted" as a marker. Section 5 text: one paragraph on credibility (`cred_*` keys, `cred_moved`), one on filing the GLM (`glm_*` keys, agreement), placed before the panel.
+- [x] **Step 4: Run** `python -m telematics_risk.site && python -m pytest -q && python -m ruff check src tests` — expected: all pass.
+- [x] **Step 5: Screenshot check:** open `site/index.html` at 1280 and 390 px, light and dark; look at section 5 and the panel (scale 1, not committed).
+- [x] **Step 6: Commit** "Add the rate-a-driver panel and credibility to the case study" (+ trailers), source files only (not `site/` or `reports/memo.md` yet).
 
 ---
 
@@ -211,11 +217,11 @@ def test_presets_are_clamped_and_anonymous(fitted, mu_trad):
 - Consumes: Task 4's context keys; `config.MONITORING`.
 - Produces: `reports/model_card.md`.
 
-- [ ] **Step 1: Write failing tests:** `test_model_card_builds_without_placeholders` (`site.build_model_card(site.context())` returns a path whose text has no `[[`); `test_model_card_makes_no_compliance_claim` (lowercased text contains neither "is compliant" nor "complies with"); `test_model_card_labels_both_models` (text contains "filed model" and "benchmark").
-- [ ] **Step 2: Run** — expected FAIL.
-- [ ] **Step 3: Write the template** with the sections in spec §3, labelling each number's model, monitoring thresholds marked "proposed".
-- [ ] **Step 4: Run** `python -m pytest tests/test_site.py -q && python -m ruff check src tests` — expected pass.
-- [ ] **Step 5: Commit** "Add a generated model card" (+ trailers).
+- [x] **Step 1: Write failing tests:** `test_model_card_builds_without_placeholders` (`site.build_model_card(site.context())` returns a path whose text has no `[[`); `test_model_card_makes_no_compliance_claim` (lowercased text contains neither "is compliant" nor "complies with"); `test_model_card_labels_both_models` (text contains "filed model" and "benchmark").
+- [x] **Step 2: Run** — expected FAIL.
+- [x] **Step 3: Write the template** with the sections in spec §3, labelling each number's model, monitoring thresholds marked "proposed".
+- [x] **Step 4: Run** `python -m pytest tests/test_site.py -q && python -m ruff check src tests` — expected pass.
+- [x] **Step 5: Commit** "Add a generated model card" (+ trailers).
 
 ---
 
@@ -223,11 +229,11 @@ def test_presets_are_clamped_and_anonymous(fitted, mu_trad):
 
 **Files:** regenerated `reports/**`, `site/index.html`.
 
-- [ ] **Step 1: Run** `make all` in the background (≈20 min on 4 cores; `no_output` stretches of several minutes are normal). Expected: exit 0.
-- [ ] **Step 2: Check reproducibility of what should not move:** `git diff reports/tables/frequency_metrics.csv reports/tables/shap_importance.csv reports/tables/real_data_check.csv` — expected: no diff. Any diff stops the task for diagnosis.
-- [ ] **Step 3: Read the new tier results** (`tiers.credibility`, `programs`, `glm_tiers`, fairness GLM keys) and write them down for Task 7 and the final report, including whether filed factors moved.
-- [ ] **Step 4: Run** `python -m pytest -q` (browser tests included here) — expected pass.
-- [ ] **Step 5: Commit** "Regenerate all outputs with credibility and GLM tiers" (+ trailers).
+- [x] **Step 1: Run** `make all` in the background (≈20 min on 4 cores; `no_output` stretches of several minutes are normal). Expected: exit 0.
+- [x] **Step 2: Check reproducibility of what should not move:** `git diff reports/tables/frequency_metrics.csv reports/tables/shap_importance.csv reports/tables/real_data_check.csv` — expected: no diff. Any diff stops the task for diagnosis.
+- [x] **Step 3: Read the new tier results** (`tiers.credibility`, `programs`, `glm_tiers`, fairness GLM keys) and write them down for Task 7 and the final report, including whether filed factors moved.
+- [x] **Step 4: Run** `python -m pytest -q` (browser tests included here) — expected pass.
+- [x] **Step 5: Commit** "Regenerate all outputs with credibility and GLM tiers" (+ trailers).
 
 ---
 
@@ -242,19 +248,19 @@ def test_presets_are_clamped_and_anonymous(fitted, mu_trad):
 - Consumes: final `reports/results.json`, `site/index.html`.
 - Produces: Pages URL `https://exios66.github.io/telematics-risk/`.
 
-- [ ] **Step 1: Write the failing README test** `tests/test_readme_numbers.py`: load `results.json`; build expected strings and assert each is in `README.md`: `f"+{headline.gini_lift_from_telematics:.2f} Gini"`, `f"{gini_traditional:.2f} (traditional GLM) to {gini_chosen:.2f}"`, `f"{calibration_ae_test:.2f} A/E"`, `f"{share_earning_discount*100:.0f}% discounted"`, `f"×{off_balance:.2f} base-rate off-balance"`, and each frequency-metrics row's `f"{gini:.3f} [{gini_lo:.2f}, {gini_hi:.2f}]"`.
-- [ ] **Step 2: Run** it — expected FAIL wherever Task 6 moved a number (and on phrasing changes).
-- [ ] **Step 3: Pages workflow** `pages.yml`: on push to `main` with `paths: [site/**, .github/workflows/pages.yml]` and `workflow_dispatch`; `permissions: {contents: read, pages: write, id-token: write}`; `concurrency: {group: pages, cancel-in-progress: false}`; steps `actions/checkout@v4`, `actions/configure-pages@v5`, `actions/upload-pages-artifact@v3` (`path: site`), `actions/deploy-pages@v4`. Comment at top: deploy only, CI stays on CircleCI.
-- [ ] **Step 4: Screenshot script** `scripts/screenshots.py` (Playwright, file:// URL): `hero.png` = page top through the results strip, 1280 wide, light, deviceScaleFactor 2; `social-preview.png` = 1280×640 at scale 1, light, page top. `make screenshots` runs it. Run it; look at both images.
-- [ ] **Step 5: README rework** per spec §4: title, one-line pitch, badges (CircleCI `https://circleci.com/gh/Exios66/telematics-risk.svg?style=shield`, Python ≥3.10, MIT, "Live case study" → Pages URL), hero image linked to Pages, "In 30 seconds" (3 bullets), skills line; existing content below with Task 6's numbers, the credibility and filed-GLM findings, model card link; "Decisions" table gains a credibility row; Limits drops "not credibility-weighted"; "How to run" mentions `make screenshots`. Case-study link → Pages URL, with "or open `site/index.html` locally".
-- [ ] **Step 6: Run** `python -m pytest -q && python -m ruff check src tests` — expected pass.
-- [ ] **Step 7: Repo metadata:** try `gh api -X PUT repos/Exios66/telematics-risk/topics -f "names[]=insurance" ...` (topics from spec §4) and `gh api -X PATCH repos/Exios66/telematics-risk -f homepage=https://exios66.github.io/telematics-risk/`. If the proxy refuses, record the exact steps for the user instead.
-- [ ] **Step 8: Commit** "Host the case study on Pages and rework the README for the portfolio" (+ trailers) and push to `claude/bold-bell-rqz9wa`.
+- [x] **Step 1: Write the failing README test** `tests/test_readme_numbers.py`: load `results.json`; build expected strings and assert each is in `README.md`: `f"+{headline.gini_lift_from_telematics:.2f} Gini"`, `f"{gini_traditional:.2f} (traditional GLM) to {gini_chosen:.2f}"`, `f"{calibration_ae_test:.2f} A/E"`, `f"{share_earning_discount*100:.0f}% discounted"`, `f"×{off_balance:.2f} base-rate off-balance"`, and each frequency-metrics row's `f"{gini:.3f} [{gini_lo:.2f}, {gini_hi:.2f}]"`.
+- [x] **Step 2: Run** it — expected FAIL wherever Task 6 moved a number (and on phrasing changes).
+- [x] ~~**Step 3: Pages workflow** `pages.yml`: on push to `main` with `paths: [site/**, .github/workflows/pages.yml]` and `workflow_dispatch`; `permissions: {contents: read, pages: write, id-token: write}`; `concurrency: {group: pages, cancel-in-progress: false}`; steps `actions/checkout@v4`, `actions/configure-pages@v5`, `actions/upload-pages-artifact@v3` (`path: site`), `actions/deploy-pages@v4`. Comment at top: deploy only, CI stays on CircleCI.~~ Superseded: no workflow; Pages deploys from `main:/docs`.
+- [x] **Step 4: Screenshot script** `scripts/screenshots.py` (Playwright, file:// URL): `hero.png` = page top through the results strip, 1280 wide, light, deviceScaleFactor 2; `social-preview.png` = 1280×640 at scale 1, light, page top. `make screenshots` runs it. Run it; look at both images.
+- [x] **Step 5: README rework** per spec §4: title, one-line pitch, badges (CircleCI `https://circleci.com/gh/Exios66/telematics-risk.svg?style=shield`, Python ≥3.10, MIT, "Live case study" → Pages URL), hero image linked to Pages, "In 30 seconds" (3 bullets), skills line; existing content below with Task 6's numbers, the credibility and filed-GLM findings, model card link; "Decisions" table gains a credibility row; Limits drops "not credibility-weighted"; "How to run" mentions `make screenshots`. Case-study link → Pages URL, with "or open `site/index.html` locally".
+- [x] **Step 6: Run** `python -m pytest -q && python -m ruff check src tests` — expected pass.
+- [x] **Step 7: Repo metadata:** try `gh api -X PUT repos/Exios66/telematics-risk/topics -f "names[]=insurance" ...` (topics from spec §4) and `gh api -X PATCH repos/Exios66/telematics-risk -f homepage=https://exios66.github.io/telematics-risk/`. If the proxy refuses, record the exact steps for the user instead.
+- [x] **Step 8: Commit** "Host the case study on Pages and rework the README for the portfolio" (+ trailers) and push to `claude/bold-bell-rqz9wa`.
 
 ---
 
 ### Task 8: Final check and hand-off
 
-- [ ] **Step 1:** `python -m pytest -q`, `python -m ruff check src tests`, CircleCI status for the pushed head (`curl` the CircleCI API; proxy-authenticated) — expected green.
-- [ ] **Step 2:** Whole-branch review (superpowers:requesting-code-review).
-- [ ] **Step 3:** Report to the user: what changed, the new numbers (and whether credibility moved the filed plan), the manual steps (Pages source = GitHub Actions; upload `reports/figures/social-preview.png`; topics/homepage if not set), and ask whether to open a PR. Then write the phase-2 plan.
+- [x] **Step 1:** `python -m pytest -q`, `python -m ruff check src tests`, CircleCI status for the pushed head (`curl` the CircleCI API; proxy-authenticated) — expected green.
+- [x] **Step 2:** Whole-branch review (superpowers:requesting-code-review).
+- [x] **Step 3:** Report to the user: what changed, the new numbers (and whether credibility moved the filed plan), the manual steps (Pages source = GitHub Actions; upload `reports/figures/social-preview.png`; topics/homepage if not set), and ask whether to open a PR. Then write the phase-2 plan.
