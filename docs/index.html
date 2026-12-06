@@ -90,7 +90,6 @@ header.bar { position: sticky; top: 0; z-index: 20; border-bottom: 1px solid var
 .toc a:hover, .toc a[aria-current="true"] { color: var(--ink); background: var(--accent-wash); }
 @media (max-width: 860px) {
   header.bar { position: static; }
-  .rate-result { top: 12px; } /* the bar scrolls away here */
   .bar-in { flex-wrap: wrap; row-gap: 4px; }
   .toc { order: 3; flex-basis: 100%; margin: 0 -10px; }
 }
@@ -276,6 +275,7 @@ footer { margin-top: 64px; padding-top: 20px; border-top: 1px solid var(--border
 .rate-rel.up, .rate-premium .up { color: var(--up-text); }
 .rate-rel.down, .rate-premium .down { color: var(--down-text); }
 .rate-result { position: sticky; top: 76px; } /* clears the sticky top bar */
+@media (max-width: 860px) { .rate-result { top: 12px; } } /* the bar scrolls away here */
 .rate-score { font-size: 17px; }
 .rate-score b { font-size: 24px; font-variant-numeric: tabular-nums; }
 .tier-strip { position: relative; height: 26px; margin: 18px 0 18px; border-radius: 6px; overflow: visible; }
