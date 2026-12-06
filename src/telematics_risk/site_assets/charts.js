@@ -622,15 +622,19 @@
   /* section nav: mark the section being read */
   const links = [...document.querySelectorAll(".toc a[href^='#']")];
   const sections = links.map((a) => document.getElementById(a.getAttribute("href").slice(1))).filter(Boolean);
-  if (sections.length && "IntersectionObserver" in window) {
-    const io = new IntersectionObserver(() => {
-      /* the last heading above the upper third of the viewport is the current section */
+  if (sections.length) {
+    /* the current section is the last whose heading has passed the top third of the viewport */
+    let ticking = false;
+    function markCurrent() {
+      ticking = false;
       let cur = null;
       for (const s of sections) if (s.getBoundingClientRect().top < window.innerHeight / 3) cur = s.id;
       links.forEach((a) => { if (a.getAttribute("href") === "#" + cur) a.setAttribute("aria-current", "true");
         else a.removeAttribute("aria-current"); });
-    }, { rootMargin: "0px 0px -60% 0px", threshold: [0, 1] });
-    sections.forEach((s) => io.observe(s));
+    }
+    window.addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(markCurrent); } },
+      { passive: true });
+    markCurrent();
   }
 
   /* theme toggle: stamps data-theme on <html>, remembered per viewer (applied early in <head>) */

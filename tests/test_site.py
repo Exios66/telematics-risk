@@ -112,6 +112,17 @@ def test_up_down_text_meets_aa_contrast_in_both_themes():
     assert ".rate-rel.up, .rate-premium .up { color: var(--up-text); }" in css
 
 
+def test_link_colour_meets_aa_contrast_in_both_themes():
+    import re
+    css = (site.ASSETS / "style.css").read_text(encoding="utf-8")
+    pages = re.findall(r"--page: (#\w{6}); --surface: (#\w{6});", css)
+    links = re.findall(r"--link: (#\w{6});", css)
+    assert len(pages) == len(links) == 3
+    for (page, surface), link in zip(pages, links, strict=True):
+        assert min(_contrast(link, page), _contrast(link, surface)) >= 4.5, link
+    assert "a { color: var(--link);" in css
+
+
 def test_tier_gini_is_labelled_as_claim_frequency():
     for name in ("page.html", "memo.md", "model_card.md"):
         text = (site.ASSETS / name).read_text(encoding="utf-8")
