@@ -177,3 +177,16 @@ def test_rating_exhibit_fits_wide_and_scrolls_with_a_hint_on_phones(browser, url
             assert abs(left - edge) < 1
         assert not errors
         page.close()
+
+
+def test_every_wide_table_scrolls_from_the_keyboard(browser, url):
+    page, errors = _open(browser, url, width=375)
+    boxes = page.evaluate("""[...document.querySelectorAll('.table-scroll')].map(e =>
+        [e.tabIndex, e.getAttribute('role'), e.getAttribute('aria-label') || ''])""")
+    assert len(boxes) >= 10  # the two page tables and the charts' table views
+    for tab, role, label in boxes:
+        assert tab == 0 and role == "region" and label, (tab, role, label)
+    assert page.evaluate("[...document.querySelectorAll('details.table-view')]"
+                         ".every(d => getComputedStyle(d).overflowX === 'visible')")
+    assert not errors
+    page.close()

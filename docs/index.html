@@ -243,7 +243,8 @@ svg.chart { width: 100%; height: auto; display: block; overflow: visible; }
 
 details.table-view { margin-top: 6px; font-size: 13.5px; }
 details.table-view summary { cursor: pointer; color: var(--ink2); }
-.table-scroll, details.table-view { overflow-x: auto; }
+.table-scroll { overflow-x: auto; }
+details.table-view .table-scroll { margin: 4px 0; }
 .table-scroll:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
 table { border-collapse: collapse; width: 100%; margin: 8px 0; font-size: 13.5px;
   font-variant-numeric: tabular-nums; }
@@ -459,7 +460,7 @@ pre.repro code { background: none; padding: 0; font-size: inherit; }
 <p><b>How far to trust each tier's experience.</b> Tier 1's indication rests on a handful of claims, so the filed factor blends each tier's experience with the model's own predicted factor, using Bühlmann-Straub credibility estimated from driver-level validation data. Each tier gets a weight Z = m / (m + k), where m is its model-expected claims and k = 44. Z rises with a tier's expected claims, and here runs from 0.12 to 0.92: a tier with few claims stays close to the model's prediction, and one with many moves toward its own experience. After rounding and capping, credibility changes the filed factor for Tier 4 (×0.70 → ×0.75), and the filed factors are ×0.70, ×0.70, ×0.70, ×0.75, ×1.25 for Tiers 1 to 5. The tier table also shows a conservative limited-fluctuation view (full credibility at 1,082 claims, no tier effect as the complement), which pulls every factor much closer to 1.0.</p>
 <div class="exhibit" role="group" aria-labelledby="exhibit-h">
   <p class="exhibit-h" id="exhibit-h">Exhibit · The UBI rating plan, surcharge-and-discount program</p>
-  <p class="formula">Premium = base rate × <b>×1.21</b> off-balance × traditional rating factors × <b>UBI tier factor</b></p>
+  <p class="formula">Premium = base rate × <b>1.21</b> off-balance × traditional rating factors × <b>UBI tier factor</b></p>
   <p class="scroll-hint" aria-hidden="true">Scroll sideways for the filed factors →</p>
   <div class="table-scroll" tabindex="0" role="region" aria-label="Rating plan by tier"><table class="metrics">
     <thead><tr><th>Tier</th><th>Drivers</th><th>Indicated</th><th>Credibility Z</th><th>Credibility-weighted</th><th>Filed factor</th><th>Pays vs. today</th><th>Loss ratio vs. book, before → after</th></tr></thead>
@@ -657,7 +658,15 @@ make all</code></pre>
     const tbl = document.createElement("table");
     tbl.innerHTML = "<thead><tr>" + head.map((h) => `<th>${h}</th>`).join("") + "</tr></thead><tbody>" +
       rows.map((r) => "<tr>" + r.map((c) => `<td>${c}</td>`).join("") + "</tr>").join("") + "</tbody>";
-    det.appendChild(tbl);
+    /* the box that scrolls is a labelled, focusable region, so keyboards can scroll it too */
+    const box = document.createElement("div");
+    box.className = "table-scroll";
+    box.tabIndex = 0;
+    box.setAttribute("role", "region");
+    const title = host.closest("figure")?.querySelector("figcaption b")?.textContent;
+    box.setAttribute("aria-label", [title || "Chart", caption || "data table"].join(": "));
+    box.appendChild(tbl);
+    det.appendChild(box);
     host.appendChild(det);
   }
   function legend(host, items) {

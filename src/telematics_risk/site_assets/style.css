@@ -222,7 +222,8 @@ svg.chart { width: 100%; height: auto; display: block; overflow: visible; }
 
 details.table-view { margin-top: 6px; font-size: 13.5px; }
 details.table-view summary { cursor: pointer; color: var(--ink2); }
-.table-scroll, details.table-view { overflow-x: auto; }
+.table-scroll { overflow-x: auto; }
+details.table-view .table-scroll { margin: 4px 0; }
 .table-scroll:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
 table { border-collapse: collapse; width: 100%; margin: 8px 0; font-size: 13.5px;
   font-variant-numeric: tabular-nums; }

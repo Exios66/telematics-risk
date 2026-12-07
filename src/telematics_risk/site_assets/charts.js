@@ -109,7 +109,15 @@
     const tbl = document.createElement("table");
     tbl.innerHTML = "<thead><tr>" + head.map((h) => `<th>${h}</th>`).join("") + "</tr></thead><tbody>" +
       rows.map((r) => "<tr>" + r.map((c) => `<td>${c}</td>`).join("") + "</tr>").join("") + "</tbody>";
-    det.appendChild(tbl);
+    /* the box that scrolls is a labelled, focusable region, so keyboards can scroll it too */
+    const box = document.createElement("div");
+    box.className = "table-scroll";
+    box.tabIndex = 0;
+    box.setAttribute("role", "region");
+    const title = host.closest("figure")?.querySelector("figcaption b")?.textContent;
+    box.setAttribute("aria-label", [title || "Chart", caption || "data table"].join(": "));
+    box.appendChild(tbl);
+    det.appendChild(box);
     host.appendChild(det);
   }
   function legend(host, items) {
