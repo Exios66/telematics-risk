@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "telematics-risk"
-version = "1.0.0"
+version = "1.0.1"
 description = "Claim-frequency risk tiers for a usage-based insurance program: Poisson GLM baseline vs. LightGBM challenger."
 readme = "README.md"
 requires-python = ">=3.10"

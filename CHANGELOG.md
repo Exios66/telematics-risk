@@ -2,6 +2,12 @@
 
 Notable changes to the analysis, the generated reports and the case-study page. Dates are merge dates on `main`.
 
+## 1.0.1 (2026-12-07)
+
+* **Readable charts and screenshots.** Secondary text (axis titles, ticks, legends, subtitles, captions) is near-black on the page and in every chart, at least 7:1 against its background in both themes; a test enforces it.
+* Chart titles, subtitles and axis labels cut to one clear line each. The Lorenz chart is keyed once instead of labelled twice, crowded tick labels are fixed, and percentages drop needless decimals.
+* The README's rate-a-driver image shows the controls and the result without the long method note, which stays on the page.
+
 ## 1.0.0 (2026-12-07)
 
 * **Rating exhibit** on the case study: indicated, credibility-weighted and filed factor per tier, what each tier pays after the off-balance, and the loss-ratio spread before and after, all generated from the run.

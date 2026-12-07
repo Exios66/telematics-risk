@@ -114,6 +114,23 @@ def test_up_down_text_meets_aa_contrast_in_both_themes():
     assert ".rate-rel.up, .rate-premium .up { color: var(--up-text); }" in css
 
 
+
+def test_secondary_text_meets_aaa_contrast_on_page_and_charts():
+    # captions, axis titles, ticks and subtitles use ink2; keep it near-black, not mid-grey
+    from telematics_risk import plots
+
+    css = (site.ASSETS / "style.css").read_text(encoding="utf-8")
+    blocks = re.findall(r"--page: (#[0-9a-f]{6}); --surface: (#[0-9a-f]{6}); "
+                        r"--ink: #[0-9a-f]{6}; --ink2: (#[0-9a-f]{6});", css)
+    assert len(blocks) == 3  # light, dark by preference, dark by toggle
+    for block in blocks:
+        page, surface, ink2 = block
+        assert min(_contrast(ink2, page), _contrast(ink2, surface)) >= 7, block
+    for name, th in plots.THEMES.items():
+        assert _contrast(th["ink2"], th["surface"]) >= 7, name
+        assert _contrast(th["ink"], th["surface"]) >= 7, name
+
+
 def test_link_colour_meets_aa_contrast_in_both_themes():
     css = (site.ASSETS / "style.css").read_text(encoding="utf-8")
     pages = re.findall(r"--page: (#\w{6}); --surface: (#\w{6});", css)

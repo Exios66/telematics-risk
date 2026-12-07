@@ -22,7 +22,7 @@ try { var t = localStorage.getItem("theme"); if (t === "dark" || t === "light") 
 <style>/* Tokens: reference data-viz palette. Dark values are their own validated steps. */
 :root {
   color-scheme: light;
-  --page: #f9f9f9; --surface: #ffffff; --ink: #191919; --ink2: #666666;
+  --page: #f9f9f9; --surface: #ffffff; --ink: #191919; --ink2: #474747;
   --grid: #e7e7e7; --axis: #c2c2c2; --border: rgba(11, 11, 11, 0.10);
   --s1: #257de0; --s2: #f47230; --s3: #00b894;
   --up: #dc3c3d; --down: #257de0;
@@ -35,7 +35,7 @@ try { var t = localStorage.getItem("theme"); if (t === "dark" || t === "light") 
 @media (prefers-color-scheme: dark) {
   :root:where(:not([data-theme="light"])) {
     color-scheme: dark;
-    --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink2: #9c9c9c;
+    --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink2: #c2c2c2;
     --grid: #303030; --axis: #474747; --border: rgba(255, 255, 255, 0.10);
     --s1: #338ced; --s2: #e76624; --s3: #00a888;
     --up: #eb6263; --down: #338ced;
@@ -48,7 +48,7 @@ try { var t = localStorage.getItem("theme"); if (t === "dark" || t === "light") 
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink2: #9c9c9c;
+  --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink2: #c2c2c2;
   --grid: #303030; --axis: #474747; --border: rgba(255, 255, 255, 0.10);
   --s1: #338ced; --s2: #e76624; --s3: #00a888;
   --up: #eb6263; --down: #338ced;
@@ -476,7 +476,7 @@ pre.repro code { background: none; padding: 0; font-size: inherit; }
 </div>
 <p><b>The plan an insurer would file.</b> A regulator reviews a rating plan factor by factor, so a filed UBI factor would be tiered on the telematics GLM's own telematics block, the product of its eleven telematics relativities, not on the GBM. The two tierings put 49% of test drivers in the same tier and 90% within one tier. Applied to the traditional frequency (not the full premium, which also carries severity), the GBM tiers' credibility-weighted factors reach a claim-frequency Gini of 0.70 and the GLM tiers 0.54; at the capped filed factors, 0.52 and 0.43. The GLM tiers get credibility weights of 0.12 to 0.78 (k = 101); under the same caps they file at ×0.70, ×0.70, ×0.70, ×1.15, ×1.25, discount 60% of drivers and need a ×1.09 off-balance.</p>
 <figure id="rate" class="feature">
-  <figcaption><b>Rate a driver with the filed model</b><span>The telematics GLM's eleven telematics inputs, each shown with its relativity against the book median. Their product, normalized to average ×1.00 over validation drivers weighted by traditional expected claims, sets the tier; the tier sets the filed factor.</span></figcaption>
+  <figcaption><b>Rate a driver with the filed model</b><span>The filed GLM's eleven telematics inputs, each with its relativity to the book median. Their product, normalized to average ×1.00 weighted by traditional expected claims, sets the tier.</span></figcaption>
   <div data-chart="rate"></div>
 </figure>
 <p>How a program would use it: as a single filed rating factor (the tier) inside the GLM rating plan; as a renewal discount once a driver has enough monitored miles; as driver feedback (the waterfall above, translated into "your mileage and braking moved your score"); and through metrics a product analyst would own: enrolment and opt-out rates, loss ratio by tier, tier migration at renewal, and <b>self-selection</b>. Safe drivers opt in first, which flatters early results, so early loss ratios should be compared against matched non-enrolled drivers, not the whole book.</p>
