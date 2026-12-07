@@ -33,8 +33,10 @@ def main() -> None:
         y1 = end["y"] + end["height"] + 24
         page.screenshot(path=OUT / "hero.png",
                         clip={"x": top["x"], "y": y0, "width": top["width"], "height": y1 - y0})
-        # The rate-a-driver panel, starting from the Tier 4 preset.
+        # The rate-a-driver panel, starting from the Tier 4 preset; its long method note stays
+        # on the page but out of the README image, which keeps to the controls and the result.
         page.click('[data-preset="3"]')
+        page.add_style_tag(content='figure:has([data-chart="rate"]) .chart-note { display: none; }')
         page.locator('figure:has([data-chart="rate"])').screenshot(path=OUT / "rate_a_driver.png")
         page.close()
         # Social preview: 1280x640 at scale 1, as GitHub asks.

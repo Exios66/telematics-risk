@@ -5,7 +5,7 @@ type: software
 authors:
   - family-names: Burleson
     given-names: Jack J.
-version: 1.0.0
+version: 1.0.1
 date-released: 2026-12-07
 license: MIT
 repository-code: "https://github.com/Exios66/telematics-risk"
