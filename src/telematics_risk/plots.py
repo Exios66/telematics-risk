@@ -390,7 +390,7 @@ def chart8(t):
     below = sum(fd[k]["hi"] < comps[k]["per_doubling_lo"] for k in fd)
     title(fig, t, "Real fleet data: the synthetic effects do not carry over",
           f"{d['drivers']} Irish fleet drivers, {d['claims']} at-fault claims. {below} of "
-          f"{len(fd)} fleet intervals sit wholly below the synthetic estimate.")
+          f"{len(fd)} fleet intervals sit wholly below the synthetic interval.")
     return fig
 
 
