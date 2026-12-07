@@ -225,7 +225,7 @@ def context() -> dict:
         "mon_migration": pc(C.MONITORING["tier_migration_alert"]),
         "mon_psi": f2(C.MONITORING["psi_alert"]), "mon_cadence": C.MONITORING["cadence"],
         "metrics_rows": _metrics_rows(fm),
-        "exhibit_rows": _exhibit_rows(tiers, prog),
+        "exhibit_rows": _exhibit_rows(tiers, prog, eff),
         "results_url": REPO_URL + "/blob/main/reports/results.json",
         "repo": REPO_URL,
     }
@@ -253,9 +253,10 @@ def _moved_text(new: dict, old: dict) -> str:
     return ", ".join(moved) if moved else "no tier"
 
 
-def _exhibit_rows(tiers: dict, prog: dict) -> str:
+def _exhibit_rows(tiers: dict, prog: dict, eff: dict) -> str:
     """The filed plan as a rating exhibit: indication, credibility and filed factor (set on
-    validation), then what each tier pays and its loss ratio relative to the book (test)."""
+    validation), then what each tier pays (``eff``, from ``context()``, which covers runs that
+    predate ``effective_factors``) and its loss ratio relative to the book (test)."""
     va = {r["tier"]: r for r in tiers["validation"]}
     rows = []
     for te in tiers["test"]:
@@ -266,7 +267,7 @@ def _exhibit_rows(tiers: dict, prog: dict) -> str:
             f"<tr><td>Tier {t}</td><td>{100 * te['share_drivers']:.0f}%</td>"
             f"<td>×{v['indicated_factor']:.2f}</td><td>{v['Z_bs']:.2f}</td>"
             f"<td>×{v['credible_factor']:.2f}</td><td><b>×{prog['factors'][k]:.2f}</b></td>"
-            f"<td>×{prog['effective_factors'][k]:.2f}</td><td>{lr0:.2f} → {lr1:.2f}</td></tr>")
+            f"<td>×{eff[k]:.2f}</td><td>{lr0:.2f} → {lr1:.2f}</td></tr>")
     return "\n".join(rows)
 
 

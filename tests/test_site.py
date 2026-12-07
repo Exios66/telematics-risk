@@ -202,6 +202,18 @@ def test_rating_exhibit_matches_the_filed_plan():
         assert cells[6] == f"×{prog['effective_factors'][k]:.2f}"
 
 
+
+def test_rating_exhibit_uses_the_off_balance_fallback():
+    # runs from before ``effective_factors`` was saved: context() derives them, and the
+    # exhibit must use that value rather than read the missing key
+    tiers = {"validation": [{"tier": 1, "indicated_factor": 0.5, "Z_bs": 0.3,
+                             "credible_factor": 0.8}],
+             "test": [{"tier": 1, "share_drivers": 1.0}]}
+    prog = {"factors": {"1": 0.7}, "relative_loss_ratio_before": {"1": 1.0},
+            "relative_loss_ratio_after": {"1": 1.0}}
+    assert "<td>×0.85</td>" in site._exhibit_rows(tiers, prog, {"1": 0.85})
+
+
 def test_page_text_does_not_address_a_reader_by_role():
     # the deliverables speak about the work, not to a particular kind of reader
     root = site.ASSETS.parents[2]
