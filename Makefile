@@ -1,6 +1,6 @@
 PY ?= python
 
-.PHONY: help install install-browser data facts report report-fast realdata figures site screenshots test lint all clean
+.PHONY: help install install-browser data facts report report-fast realdata figures site screenshots test lint check all clean
 .DEFAULT_GOAL := help
 # each step reads the previous one's outputs, so `make -j all` must still run them in order
 .NOTPARALLEL:
@@ -44,6 +44,8 @@ test:               ## unit tests (browser tests run when Playwright is installe
 
 lint:               ## ruff
 	$(PY) -m ruff check src tests scripts
+
+check: lint test    ## lint, then the tests: what CI runs
 
 all: data facts report realdata figures site  ## everything, from download to page (~20 min)
 

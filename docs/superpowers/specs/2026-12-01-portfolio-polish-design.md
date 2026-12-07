@@ -5,14 +5,14 @@ Date: 2026-12-01 · Repos: `Exios66/telematics-risk` (phase 1), `Exios66/resume`
 ## Intent
 
 The telematics risk model is finished and reviewed (PRs 1 to 5 merged: models, pricing tiers,
-fairness, real-data check, generated case-study page and memo, CircleCI). This work makes it a
-portfolio piece that serves two audiences at once:
+fairness, real-data check, generated case-study page and memo, CircleCI). This work makes it
+serve two kinds of reading at once:
 
-* **Data-science recruiters**, who skim for about 30 seconds. They need something to look at
-  immediately (a hosted page, a hero image, a short "what I did / what I found"), visible
-  engineering quality (CI, tests, reproducibility), and one thing to play with.
-* **Insurance pricing teams**, who read closely. They need actuarial substance that survives
-  scrutiny: credibility, a rating algorithm they can follow, filing constraints, governance.
+* **A skim of about 30 seconds**, which needs something to look at immediately (a hosted page,
+  a hero image, a short "what I did / what I found"), visible engineering quality (CI, tests,
+  reproducibility), and one thing to play with.
+* **A close read**, which needs actuarial substance that survives scrutiny: credibility, a
+  rating algorithm that can be followed, filing constraints, governance.
 
 Today the best artifact, the case-study page, is not viewable on GitHub (the README link shows
 raw HTML and says "download it"), and the project does not appear on the portfolio site
@@ -226,7 +226,7 @@ Linked from the README, the page footer and the memo.
   study"); a hero image (screenshot of the page's top section, light theme, 2× scale, committed
   under `reports/figures/`); a three-bullet "In 30 seconds" block (what I built, the headline
   result, what it shows about my approach); then the existing content, lightly reorganised
-  (tools/skills line for recruiters: Poisson/Gamma GLMs, LightGBM, SHAP, bootstrap inference,
+  (a tools-and-skills line: Poisson/Gamma GLMs, LightGBM, SHAP, bootstrap inference,
   credibility, fairness testing, reproducible pipeline). Case-study link points to Pages.
 * **README number check**: a test that the README's headline figures (Gini values, lift and
   interval, A/E, share discounted, off-balance) match `results.json` at their printed precision,

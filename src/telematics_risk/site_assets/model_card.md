@@ -1,6 +1,6 @@
 # Model card: telematics UBI frequency model
 
-This card covers two models from one pipeline run. The **filed model** is the one a rating plan would use. The **benchmark** measures how much the filed model leaves on the table. Each number below says which model it describes. Every result is generated from the run (`make all`); the [case study]([[repo]]) and the [memo]([[repo]]/blob/main/reports/memo.md) use the same figures.
+This card covers two models from one pipeline run. The **filed model** is the one a rating plan would use. The **benchmark** measures how much the filed model leaves on the table. Each number below says which model it describes. Every result is generated from the run (`make all`); the [case study]([[pages_url]]) and the [memo]([[repo]]/blob/main/reports/memo.md) use the same figures.
 
 ## Model details
 

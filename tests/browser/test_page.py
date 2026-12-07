@@ -161,3 +161,19 @@ def test_sticky_result_clears_the_top_bar(browser, url):
         else:
             assert abs(top - expect) < 1, (width, top)
         page.close()
+
+
+def test_rating_exhibit_fits_wide_and_scrolls_with_a_hint_on_phones(browser, url):
+    for width, overflows in ((1280, False), (375, True)):
+        page, errors = _open(browser, url, width=width)
+        box = "document.querySelector('.exhibit .table-scroll')"
+        assert page.evaluate(f"{box}.scrollWidth > {box}.clientWidth + 1") is overflows, width
+        assert page.locator(".exhibit .scroll-hint").is_visible() is overflows, width
+        if overflows:  # the tier label stays in view while the figures scroll
+            page.evaluate(f"{box}.scrollLeft = 200")
+            left = page.evaluate("document.querySelector('.exhibit tbody td')"
+                                 ".getBoundingClientRect().left")
+            edge = page.evaluate(f"{box}.getBoundingClientRect().left")
+            assert abs(left - edge) < 1
+        assert not errors
+        page.close()

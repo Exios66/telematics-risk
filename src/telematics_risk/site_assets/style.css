@@ -223,6 +223,7 @@ svg.chart { width: 100%; height: auto; display: block; overflow: visible; }
 details.table-view { margin-top: 6px; font-size: 13.5px; }
 details.table-view summary { cursor: pointer; color: var(--ink2); }
 .table-scroll, details.table-view { overflow-x: auto; }
+.table-scroll:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
 table { border-collapse: collapse; width: 100%; margin: 8px 0; font-size: 13.5px;
   font-variant-numeric: tabular-nums; }
 th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--grid); white-space: nowrap; }
@@ -232,6 +233,33 @@ table.metrics td:not(:first-child), table.metrics th:not(:first-child) { text-al
 footer { margin-top: 64px; padding-top: 20px; border-top: 1px solid var(--border); font-size: 14px;
   color: var(--ink2); }
 .foot-author b { color: var(--ink); }
+
+/* rating exhibit, glossary, reproduce-it */
+.exhibit { margin: 24px 0; padding: 16px 18px 8px; border: 1px solid var(--border); border-radius: 14px;
+  background: var(--surface); box-shadow: 0 1px 2px var(--shadow); }
+.exhibit-h { margin: 0 0 4px; font-size: 13px; font-weight: 600; letter-spacing: .06em;
+  text-transform: uppercase; color: var(--ink2); }
+.formula { margin: 6px 0 4px; font-size: 15px; }
+.exhibit table.metrics td:first-child { font-weight: 600; }
+/* headers wrap so all eight columns fit the text column; the tier column stays put on phones */
+.exhibit th { white-space: normal; vertical-align: bottom; line-height: 1.3; min-width: 5.5em; }
+.exhibit th:last-child { min-width: 9em; }
+.scroll-hint { margin: 8px 0 -8px; font-size: 13px; color: var(--ink2); }
+.scroll-hint[hidden] { display: none; }
+.exhibit th, .exhibit td { padding: 6px 8px; }
+.exhibit th:first-child, .exhibit td:first-child { position: sticky; left: 0; background: var(--surface); }
+h2.appendix { font-size: 21px; }
+.glossary { display: grid; grid-template-columns: minmax(150px, 13em) minmax(0, 1fr); gap: 10px 20px;
+  margin: 16px 0; }
+.glossary dt { font-weight: 650; }
+.glossary dd { margin: 0; color: var(--ink); }
+@media (max-width: 560px) {
+  .glossary { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .glossary dd { margin-bottom: 10px; }
+}
+pre.repro { margin: 12px 0; padding: 14px 16px; overflow-x: auto; border-radius: 12px;
+  border: 1px solid var(--border); background: var(--surface); font-size: 14px; line-height: 1.6; }
+pre.repro code { background: none; padding: 0; font-size: inherit; }
 @media print {
   header.bar, .skip, .actions, #theme-toggle { display: none !important; }
   figure, .tile, .glance { box-shadow: none; break-inside: avoid; }

@@ -1,3 +1,6 @@
+import json
+import re
+
 import pytest
 
 from telematics_risk import site
@@ -101,7 +104,6 @@ def _contrast(a: str, b: str) -> float:
 
 
 def test_up_down_text_meets_aa_contrast_in_both_themes():
-    import re
     css = (site.ASSETS / "style.css").read_text(encoding="utf-8")
     blocks = re.findall(r"--page: (#\w{6}); --surface: (#\w{6}).*?--up-text: (#\w{6}); "
                         r"--down-text: (#\w{6});", css, re.S)
@@ -113,7 +115,6 @@ def test_up_down_text_meets_aa_contrast_in_both_themes():
 
 
 def test_link_colour_meets_aa_contrast_in_both_themes():
-    import re
     css = (site.ASSETS / "style.css").read_text(encoding="utf-8")
     pages = re.findall(r"--page: (#\w{6}); --surface: (#\w{6});", css)
     links = re.findall(r"--link: (#\w{6});", css)
@@ -164,17 +165,15 @@ def test_saved_theme_is_applied_before_first_paint(built_page):
 
 
 def test_every_section_link_has_a_target(built_page):
-    import re
 
     nav = re.search(r'<nav class="toc".*?</nav>', built_page, re.S).group(0)
     targets = re.findall(r'href="#([\w-]+)"', nav)
-    assert len(targets) == 8
+    assert len(targets) == 9
     for t in targets:
         assert f'id="{t}"' in built_page, t
 
 
 def test_page_has_social_card_and_makes_no_external_requests(built_page):
-    import re
 
     for tag in ('property="og:image"', 'property="og:title"', 'name="twitter:card"',
                 'rel="icon" href="data:'):
@@ -186,3 +185,42 @@ def test_hero_numbers_are_templated():
     page = (site.ASSETS / "page.html").read_text(encoding="utf-8")
     hero = page.split('<div class="strip"', 1)[1].split("</div>\n<div class=\"callout\"", 1)[0]
     assert "15,000" not in hero and "[[n_test]]" in hero
+
+
+def test_rating_exhibit_matches_the_filed_plan():
+
+    from telematics_risk import config as C
+
+    prog = json.loads((C.REPORTS / "results.json").read_text())["tiers"]["programs"][
+        "surcharge_and_discount"]
+    rows = site.context()["exhibit_rows"].splitlines()
+    assert len(rows) == 5
+    for k, row in zip("12345", rows, strict=True):
+        cells = re.findall(r"<td>(.*?)</td>", row)
+        assert cells[0] == f"Tier {k}"
+        assert cells[5] == f"<b>×{prog['factors'][k]:.2f}</b>"
+        assert cells[6] == f"×{prog['effective_factors'][k]:.2f}"
+
+
+def test_page_text_does_not_address_a_reader_by_role():
+    # the deliverables speak about the work, not to a particular kind of reader
+    root = site.ASSETS.parents[2]
+    files = [site.ASSETS / n for n in ("page.html", "memo.md", "model_card.md")]
+    files += [root / n for n in ("README.md", "CHANGELOG.md")]
+    for f in files:
+        if f.exists():  # README and changelog are absent when the package is installed alone
+            text = f.read_text(encoding="utf-8").lower()
+            assert not re.search(r"recruit|interview|hiring", text), f.name
+
+
+def test_page_payload_is_rounded_but_faithful(built_page):
+    # the page embeds the chart data; rounding keeps it small without moving any drawn point
+    data = json.loads(re.search(r"window.CASE_DATA = (.*?);</script>", built_page, re.S)
+                      .group(1).replace("<\\/", "</"))
+    shap, pdp = site._load("chart5_shap"), site._load("pdp_glm_vs_gbm")
+    for page_f, src_f in zip(data["chart5"]["features"], shap["features"], strict=True):
+        assert max(abs(a - b) for a, b in zip(page_f["shap"], src_f["shap"], strict=True)) <= 5e-4
+    for k, v in pdp.items():
+        for c_page, c_src in zip(data["pdp"][k].get("ice", []), v.get("ice", []), strict=True):
+            assert all(abs(a - b) <= 1e-3 * abs(b) for a, b in zip(c_page, c_src, strict=True) if b)
+    assert len(built_page.encode()) < 600_000

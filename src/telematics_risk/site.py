@@ -225,6 +225,8 @@ def context() -> dict:
         "mon_migration": pc(C.MONITORING["tier_migration_alert"]),
         "mon_psi": f2(C.MONITORING["psi_alert"]), "mon_cadence": C.MONITORING["cadence"],
         "metrics_rows": _metrics_rows(fm),
+        "exhibit_rows": _exhibit_rows(tiers, prog),
+        "results_url": REPO_URL + "/blob/main/reports/results.json",
         "repo": REPO_URL,
     }
 
@@ -249,6 +251,23 @@ def _moved_text(new: dict, old: dict) -> str:
     moved = [f"Tier {t} (×{old[t]:.2f} → ×{new[t]:.2f})" for t in sorted(new, key=int)
              if round(new[t], 2) != round(old[t], 2)]
     return ", ".join(moved) if moved else "no tier"
+
+
+def _exhibit_rows(tiers: dict, prog: dict) -> str:
+    """The filed plan as a rating exhibit: indication, credibility and filed factor (set on
+    validation), then what each tier pays and its loss ratio relative to the book (test)."""
+    va = {r["tier"]: r for r in tiers["validation"]}
+    rows = []
+    for te in tiers["test"]:
+        t, k = te["tier"], str(te["tier"])
+        v = va[t]
+        lr0, lr1 = prog["relative_loss_ratio_before"][k], prog["relative_loss_ratio_after"][k]
+        rows.append(
+            f"<tr><td>Tier {t}</td><td>{100 * te['share_drivers']:.0f}%</td>"
+            f"<td>×{v['indicated_factor']:.2f}</td><td>{v['Z_bs']:.2f}</td>"
+            f"<td>×{v['credible_factor']:.2f}</td><td><b>×{prog['factors'][k]:.2f}</b></td>"
+            f"<td>×{prog['effective_factors'][k]:.2f}</td><td>{lr0:.2f} → {lr1:.2f}</td></tr>")
+    return "\n".join(rows)
 
 
 def _metrics_rows(fm: dict) -> str:
@@ -303,8 +322,8 @@ def build(out: Path = OUT, reports: Path = C.REPORTS) -> Path:
         "labels": {**LABELS, **{f: feature_label(f) for f in _all_features()}},
         "chart1": _load("chart1_frequency_by_band"), "chart2": _load("chart2_lorenz"),
         "chart3": _load("chart3_double_lift"), "chart4": _load("chart4_calibration"),
-        "chart5": {**_load("chart5_shap"), "importance": _importance()},
-        "chart6": _load("chart6_tiers_fairness"), "pdp": _load("pdp_glm_vs_gbm"),
+        "chart5": {**_slim_beeswarm(_load("chart5_shap")), "importance": _importance()},
+        "chart6": _load("chart6_tiers_fairness"), "pdp": _slim_ice(_load("pdp_glm_vs_gbm")),
         "realdata": _load("real_data_check"), "rate": _load("rate_a_driver"),
     }
     data_js = "window.CASE_DATA = " + json.dumps(payload, separators=(",", ":")) + ";"
@@ -315,6 +334,26 @@ def build(out: Path = OUT, reports: Path = C.REPORTS) -> Path:
     out.write_text(page, encoding="utf-8")
     (out.parent / ".nojekyll").touch()
     return out
+
+
+def _slim_beeswarm(d: dict) -> dict:
+    """Round the beeswarm's per-point values for the page only (reports/ keeps full precision).
+
+    Each point is drawn, never printed: 0.001 on the SHAP axis is far below a pixel and two
+    decimals are plenty for a colour ramp. This is most of the page's weight, so rounding it
+    halves the download. The per-driver waterfalls, which print SHAP values, are untouched.
+    """
+    feats = [{**f, "shap": [round(v, 3) for v in f["shap"]],
+              "value_norm": [round(v, 2) for v in f["value_norm"]]} for f in d["features"]]
+    return {**d, "features": feats}
+
+
+def _slim_ice(d: dict) -> dict:
+    """Round the ICE curves (drawn as faint lines, never printed) to 4 significant figures for
+    the page; the values are claim frequencies near 0.002, so fixed decimals would cost
+    accuracy."""
+    return {k: {**v, "ice": [[float(f"{x:.4g}") for x in c] for c in v["ice"]]} if "ice" in v
+                else v for k, v in d.items()}
 
 
 def _rank(feature: str) -> int:

@@ -637,6 +637,14 @@
     markCurrent();
   }
 
+  /* a scroll hint above a wide table, shown only while the table overflows its box */
+  document.querySelectorAll(".scroll-hint").forEach((hint) => {
+    const box = hint.nextElementSibling;
+    const fit = () => { hint.hidden = box.scrollWidth <= box.clientWidth + 1; };
+    fit();
+    window.addEventListener("resize", fit, { passive: true });
+  });
+
   /* theme toggle: stamps data-theme on <html>, remembered per viewer (applied early in <head>) */
   const btn = document.getElementById("theme-toggle");
   const root = document.documentElement;

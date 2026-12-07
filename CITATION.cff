@@ -1,0 +1,44 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "Telematics risk model: claim-frequency tiers for a usage-based insurance program"
+type: software
+authors:
+  - family-names: Burleson
+    given-names: Jack J.
+version: 1.0.0
+date-released: 2026-12-07
+license: MIT
+repository-code: "https://github.com/Exios66/telematics-risk"
+url: "https://exios66.github.io/telematics-risk/"
+keywords:
+  - insurance
+  - actuarial
+  - telematics
+  - usage-based insurance
+  - generalized linear models
+  - credibility
+  - fairness
+references:
+  - type: article
+    title: "Synthetic Dataset Generation of Driver Telematics"
+    authors:
+      - family-names: So
+        given-names: Banghee
+      - family-names: Boucher
+        given-names: Jean-Philippe
+      - family-names: Valdez
+        given-names: Emiliano A.
+    journal: Risks
+    volume: 9
+    issue: 4
+    start: 58
+    year: 2021
+    doi: 10.3390/risks9040058
+  - type: dataset
+    title: "Irish fleet telematics with at-fault claims"
+    authors:
+      - name: "Murphy et al., University of Limerick"
+    publisher:
+      name: Mendeley Data
+    year: 2024
+    url: "https://data.mendeley.com/datasets/zf5zv7d8rs/1"
