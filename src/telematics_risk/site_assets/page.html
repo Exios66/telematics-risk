@@ -27,7 +27,7 @@ try { var t = localStorage.getItem("theme"); if (t === "dark" || t === "light") 
   <div class="bar-in">
     <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true"></span>Telematics Risk Model</a>
     <nav class="toc" aria-label="Sections">
-      <a href="#question">Question</a><a href="#data">Data</a><a href="#approach">Approach</a><a href="#results">Results</a><a href="#pricing">Pricing</a><a href="#fairness">Fairness</a><a href="#real-data">Real data</a><a href="#next">Next</a>
+      <a href="#question">Question</a><a href="#data">Data</a><a href="#approach">Approach</a><a href="#results">Results</a><a href="#pricing">Pricing</a><a href="#fairness">Fairness</a><a href="#real-data">Real data</a><a href="#next">Next</a><a href="#glossary">Glossary</a>
     </nav>
     <button id="theme-toggle" type="button">Dark mode</button>
   </div>
@@ -38,7 +38,7 @@ try { var t = localStorage.getItem("theme"); if (t === "dark" || t === "light") 
 <p class="kicker">Case study · Insurance pricing · Telematics</p>
 <h1>How far should driving data move a driver's price?</h1>
 <p class="lede">I scored 100,000 drivers in a usage-based insurance (UBI) program into risk tiers from their telematics data, measured how much that improves on a traditional rating plan, and turned the score into capped discount and surcharge bands an insurer could file.</p>
-<p class="byline"><b>[[author]]</b> · Pipeline run [[run_date_long]] · [[n_boot]] bootstrap resamples, seed [[run_seed]]</p>
+<p class="byline"><b>[[author]]</b> · Pipeline run [[run_date_long]] · [[n_boot]] bootstrap resamples, seed [[run_seed]] · <a href="#reproduce">Reproduce it</a></p>
 <p class="actions">
   <a class="btn primary" href="[[repo]]">View the code</a>
   <a class="btn" href="#rate">Try the rate-a-driver panel</a>
@@ -104,7 +104,7 @@ try { var t = localStorage.getItem("theme"); if (t === "dark" || t === "light") 
   <div data-chart="chart2"></div>
 </figure>
 <p>Adding the telematics block to the GLM lifts the Gini from [[g_trad]] to [[g_tel]] (+[[lift_tel]], paired bootstrap 95% interval [[lift_tel_lo]] to [[lift_tel_hi]]). The GBM reaches [[g_gbm]] ([[g_gbm_lo]]–[[g_gbm_hi]]). So the filable GLM captures [[glm_share_of_lift]] of the total telematics lift.</p>
-<div class="table-scroll"><table class="metrics">
+<div class="table-scroll" tabindex="0" role="region" aria-label="Model comparison on the test set"><table class="metrics">
   <thead><tr><th>Model (test set)</th><th>Poisson deviance</th><th>Gini</th><th>95% interval</th><th>A/E</th><th>AUC, any claim</th></tr></thead>
   <tbody>
 [[metrics_rows]]
@@ -149,6 +149,18 @@ try { var t = localStorage.getItem("theme"); if (t === "dark" || t === "light") 
   <li><b>Loss ratios even out.</b> The spread of relative loss ratios across tiers falls from [[lr_before]] to [[lr_after]]: the capped program is better priced, not perfectly priced.</li>
 </ul>
 <p><b>How far to trust each tier's experience.</b> Tier 1's indication rests on a handful of claims, so the filed factor blends each tier's experience with the model's own predicted factor, using Bühlmann-Straub credibility estimated from driver-level validation data. Each tier gets a weight Z = m / (m + k), where m is its model-expected claims and k = [[cred_k]]. Z rises with a tier's expected claims, and here runs from [[cred_z_lo]] to [[cred_z_hi]]: a tier with few claims stays close to the model's prediction, and one with many moves toward its own experience. After rounding and capping, credibility changes the filed factor for [[cred_moved]], and the filed factors are [[gbm_filed]] for Tiers 1 to 5. The tier table also shows a conservative limited-fluctuation view (full credibility at 1,082 claims, no tier effect as the complement), which pulls every factor much closer to 1.0.</p>
+<div class="exhibit" role="group" aria-labelledby="exhibit-h">
+  <p class="exhibit-h" id="exhibit-h">Exhibit · The UBI rating plan, surcharge-and-discount program</p>
+  <p class="formula">Premium = base rate × <b>[[off_balance]]</b> off-balance × traditional rating factors × <b>UBI tier factor</b></p>
+  <p class="scroll-hint" aria-hidden="true">Scroll sideways for the filed factors →</p>
+  <div class="table-scroll" tabindex="0" role="region" aria-label="Rating plan by tier"><table class="metrics">
+    <thead><tr><th>Tier</th><th>Drivers</th><th>Indicated</th><th>Credibility Z</th><th>Credibility-weighted</th><th>Filed factor</th><th>Pays vs. today</th><th>Loss ratio vs. book, before → after</th></tr></thead>
+    <tbody>
+[[exhibit_rows]]
+    </tbody>
+  </table></div>
+  <p class="chart-note">Indicated factors, credibility and filed factors are set on validation drivers. The share of drivers, what each tier pays once the off-balance is applied, and each tier's loss ratio relative to the book (before and after the plan) are measured on the test set. Filed factors are rounded to [[step_text]] and capped at [[caps_text]].</p>
+</div>
 <p><b>The plan an insurer would file.</b> A regulator reviews a rating plan factor by factor, so a filed UBI factor would be tiered on the telematics GLM's own telematics block, the product of its eleven telematics relativities, not on the GBM. The two tierings put [[glm_same_tier]] of test drivers in the same tier and [[glm_within_one]] within one tier. Applied to the traditional frequency (not the full premium, which also carries severity), the GBM tiers' credibility-weighted factors reach a claim-frequency Gini of [[gini_tiered_gbm]] and the GLM tiers [[gini_tiered_glm]]; at the capped filed factors, [[gini_filed_gbm]] and [[gini_filed_glm]]. The GLM tiers get credibility weights of [[glm_z_lo]] to [[glm_z_hi]] (k = [[glm_k]]); under the same caps they file at [[glm_filed]], discount [[glm_share_disc]] of drivers and need a ×[[glm_off_balance]] off-balance.</p>
 <figure id="rate" class="feature">
   <figcaption><b>Rate a driver with the filed model</b><span>The telematics GLM's eleven telematics inputs, each shown with its relativity against the book median. Their product, normalized to average ×1.00 over validation drivers weighted by traditional expected claims, sets the tier; the tier sets the filed factor.</span></figcaption>
@@ -170,7 +182,7 @@ try { var t = localStorage.getItem("theme"); if (t === "dark" || t === "light") 
 
 <!-- 8. Real data -->
 <h2 id="real-data"><span class="num">7</span>Is it real? A check on real fleet data</h2>
-<p>The obvious interview question is "but is it real?" The <a href="https://data.mendeley.com/datasets/zf5zv7d8rs/1">Irish fleet telematics set</a> (Murphy et al., 2024, CC BY 4.0) has real driving data for [[rd_drivers]] commercial drivers and [[rd_claims]] at-fault claims: too few to train on, enough to ask whether the synthetic model's key behaviours separate real claimants.</p>
+<p>Synthetic results invite an obvious question: do they hold on real data? The <a href="https://data.mendeley.com/datasets/zf5zv7d8rs/1">Irish fleet telematics set</a> (Murphy et al., 2024, CC BY 4.0) has real driving data for [[rd_drivers]] commercial drivers and [[rd_claims]] at-fault claims: too few to train on, enough to ask whether the synthetic model's key behaviours separate real claimants.</p>
 <figure>
   <figcaption><b>The synthetic effects do not carry over</b><span>Top: each fleet behaviour's one-feature Poisson rate ratio per standard deviation of its own log rate, with 95% bootstrap intervals. Bottom: the three behaviours both sets record, as rate ratios per doubling in common units.</span></figcaption>
   <div data-chart="chart8"></div>
@@ -188,6 +200,32 @@ try { var t = localStorage.getItem("theme"); if (t === "dark" || t === "light") 
   <li>Measure self-selection directly: enrolled vs. matched non-enrolled drivers, before and after enrolment.</li>
 </ul>
 
+
+<h2 id="glossary" class="appendix">Glossary</h2>
+<dl class="glossary">
+  <dt>Exposure</dt><dd>Time on risk, in policy-years. It enters the Poisson models as a log offset, so expected claims scale with it.</dd>
+  <dt>Claim frequency</dt><dd>Claims per policy-year of exposure.</dd>
+  <dt>Relativity</dt><dd>A multiplicative factor against a base level. A log-link GLM produces one per value of each rating variable, which is what makes it explainable factor by factor.</dd>
+  <dt>Gini (ordered Lorenz)</dt><dd>How well a model ranks risk. Sort drivers from lowest to highest predicted frequency and plot cumulative exposure against cumulative claims; the Gini is twice the area between that curve and the diagonal. 0 is a random ranking.</dd>
+  <dt>Actual-to-expected (A/E)</dt><dd>Observed claims divided by predicted claims. 1.00 means the model is calibrated for that group.</dd>
+  <dt>Double lift</dt><dd>A head-to-head comparison: sort drivers by the ratio of two models' predictions. Where they disagree, the model whose line tracks actual claims is the better one.</dd>
+  <dt>Telematics relativity</dt><dd>The telematics model's prediction divided by the traditional plan's, normalized to average 1.0: the part of a driver's risk that the device adds to what the base rate already charges for.</dd>
+  <dt>Indicated factor</dt><dd>The factor a tier's own experience implies: its actual claims over the claims the traditional plan expects, relative to the same ratio for the whole book.</dd>
+  <dt>Credibility (Bühlmann-Straub)</dt><dd>A weight Z = m / (m + k) on a tier's own experience, where m is its expected claims; the rest of the weight goes to a complement, here the model's predicted factor.</dd>
+  <dt>Filed factor</dt><dd>The credibility-weighted factor after rounding to [[step_text]] and capping at [[caps_text]]: the number a rate filing would contain.</dd>
+  <dt>Off-balance</dt><dd>A uniform change to the base rate that restores total premium after the tier factors are applied, so the program stays revenue-neutral.</dd>
+  <dt>SHAP</dt><dd>An additive split of one prediction, on the log-frequency scale, into a contribution from each input.</dd>
+  <dt>Monotone constraint</dt><dd>A rule that forces the GBM's prediction to move in only one direction as an input rises, such as never lowering risk for more harsh braking.</dd>
+  <dt>Proxy</dt><dd>A permitted input that predicts a removed one, such as driving patterns that predict sex. Dropping a column does not remove its proxies.</dd>
+</dl>
+
+<h2 id="reproduce" class="appendix">Reproduce it</h2>
+<p>The whole page, the memo and the model card come from one command. It downloads the data (checksum-verified), fits every model, runs [[n_boot]] bootstrap resamples and the real-data check, and rebuilds this page, in about 20 minutes on four cores.</p>
+<pre class="repro"><code>git clone [[repo]]
+cd telematics-risk
+make install
+make all</code></pre>
+<p class="chart-note">This run: [[run_date_long]], seed [[run_seed]], data SHA-256 <code>[[data_sha]]…</code>, [[versions]]. Every figure on the page comes from the run's outputs in <a href="[[reports_url]]">reports/</a>: <code>results.json</code>, <code>data_facts.json</code> and the chart data in <code>figures/data/</code>.</p>
 </main>
 <footer>
   <p class="foot-author"><b>[[author]]</b> · <a href="[[portfolio_url]]">Portfolio</a> · <a href="[[portfolio_url]]projects/telematics-risk.html">This project on the portfolio</a> · <a href="#top">Back to top ↑</a></p>

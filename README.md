@@ -33,6 +33,15 @@ The case study's [rate-a-driver panel](https://exios66.github.io/telematics-risk
 
 ![Rate a driver](reports/figures/rate_a_driver.png)
 
+## Where to start
+
+| Time | Read | For |
+|---|---|---|
+| 2 minutes | [The memo](reports/memo.md) | The bottom line: what the score is worth, the filed factors and the off-balance |
+| 10 minutes | [The case study](https://exios66.github.io/telematics-risk/) | Lift, the rating exhibit, the rate-a-driver panel and the fairness refits, with a glossary |
+| Governance | [The model card](reports/model_card.md) | Intended use, limits, the proposed monitoring plan and the regulatory questions it answers |
+| The method | [`tiers.py`](src/telematics_risk/tiers.py), [`credibility.py`](src/telematics_risk/credibility.py), [`evaluate.py`](src/telematics_risk/evaluate.py) | Tier cuts, caps and off-balance; Bühlmann-Straub weights; Gini with bootstrap intervals |
+
 ## The question
 
 An insurer running a UBI program needs to know two things about each enrolled driver. How likely are they to file a claim next year? And how far should their telematics data move their price, relative to the traditional factors (age, territory, credit, claims history) that already set it? The first is a modelling question. The second is a pricing and product question.
@@ -112,6 +121,8 @@ Tests run on a generated fixture with the dataset's schema, so they don't need t
 make test
 ```
 
+`make check` runs the linter and then the tests, as CI does.
+
 Outputs: `reports/results.json`, `reports/tables/*.csv`, `reports/figures/*.png` (light and `-dark` versions) with their chart data in `reports/figures/data/`, `reports/memo.md`, `reports/model_card.md` and `docs/index.html` (self-contained; open it directly). GitHub Pages serves `docs/` from `main` as-is, so merging a rebuilt page publishes it to [GitHub Pages](https://exios66.github.io/telematics-risk/) with no GitHub Actions workflow.
 
 The README images come from the built page. Install Playwright (`make install-browser`) to regenerate them; the same install turns on the browser tests in `tests/browser/`, which otherwise skip:
@@ -138,6 +149,8 @@ tests/                   unit tests on a generated fixture; tests/browser/ drive
 reports/                 results.json, tables, figures, memo.md, model_card.md (generated)
 docs/index.html          the case-study page GitHub Pages serves (generated)
 scripts/screenshots.py   README and social-preview images from the built page
+CHANGELOG.md             what changed in each release
+CITATION.cff             how to cite this project and its data sources
 ```
 
 ## Limits

@@ -1,6 +1,6 @@
 # Memo: what a telematics score is worth to the UBI program
 
-**To:** Head of Personal Auto Pricing · **From:** Jack J Burleson · **Re:** Telematics risk tiers
+**To:** Head of Personal Auto Pricing · **From:** [[author]] · **Re:** Telematics risk tiers
 
 **Bottom line.** Driving data roughly doubles how well we can rank drivers by claim risk. A filable GLM with telematics terms captures [[glm_share_of_lift]] of the available gain. The score supports a five-tier UBI factor capped at 0.70 to 1.25. That factor only works if we rebalance the base rate: as designed, it gives [[share_disc]] of drivers a discount and loses [[prem_change]] of premium before rebalancing.
 

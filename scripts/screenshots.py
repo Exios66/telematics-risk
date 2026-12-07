@@ -25,10 +25,14 @@ def main() -> None:
         page.goto(url)
         page.add_style_tag(content="#theme-toggle { visibility: hidden; }")
         page.wait_for_selector("[data-rate-score]")
+        # crop to the text column, starting below the full-width top bar so it isn't sliced
         top = page.locator(".wrap").bounding_box()
+        bar = page.locator("header.bar").bounding_box()
         end = page.locator(".callout").first.bounding_box()
-        page.screenshot(path=OUT / "hero.png", clip={
-            "x": top["x"], "y": 0, "width": top["width"], "height": end["y"] + end["height"] + 24})
+        y0 = bar["y"] + bar["height"]
+        y1 = end["y"] + end["height"] + 24
+        page.screenshot(path=OUT / "hero.png",
+                        clip={"x": top["x"], "y": y0, "width": top["width"], "height": y1 - y0})
         # The rate-a-driver panel, starting from the Tier 4 preset.
         page.click('[data-preset="3"]')
         page.locator('figure:has([data-chart="rate"])').screenshot(path=OUT / "rate_a_driver.png")
