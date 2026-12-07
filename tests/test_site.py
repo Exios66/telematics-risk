@@ -195,6 +195,8 @@ def test_rating_exhibit_matches_the_filed_plan():
         "surcharge_and_discount"]
     rows = site.context()["exhibit_rows"].splitlines()
     assert len(rows) == 5
+    shares = [float(re.findall(r"<td>([0-9.]+)%</td>", r)[0]) for r in rows]
+    assert abs(sum(shares) - 100) <= 0.2  # printed shares add up, so no tier looks lost
     for k, row in zip("12345", rows, strict=True):
         cells = re.findall(r"<td>(.*?)</td>", row)
         assert cells[0] == f"Tier {k}"

@@ -264,7 +264,7 @@ def _exhibit_rows(tiers: dict, prog: dict, eff: dict) -> str:
         v = va[t]
         lr0, lr1 = prog["relative_loss_ratio_before"][k], prog["relative_loss_ratio_after"][k]
         rows.append(
-            f"<tr><td>Tier {t}</td><td>{100 * te['share_drivers']:.0f}%</td>"
+            f"<tr><td>Tier {t}</td><td>{100 * te['share_drivers']:.1f}%</td>"
             f"<td>×{v['indicated_factor']:.2f}</td><td>{v['Z_bs']:.2f}</td>"
             f"<td>×{v['credible_factor']:.2f}</td><td><b>×{prog['factors'][k]:.2f}</b></td>"
             f"<td>×{eff[k]:.2f}</td><td>{lr0:.2f} → {lr1:.2f}</td></tr>")
