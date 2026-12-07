@@ -226,7 +226,7 @@ def context() -> dict:
         "mon_psi": f2(C.MONITORING["psi_alert"]), "mon_cadence": C.MONITORING["cadence"],
         "metrics_rows": _metrics_rows(fm),
         "exhibit_rows": _exhibit_rows(tiers, prog, eff),
-        "results_url": REPO_URL + "/blob/main/reports/results.json",
+        "reports_url": REPO_URL + "/tree/main/reports",
         "repo": REPO_URL,
     }
 

@@ -34,7 +34,7 @@ references:
     start: 58
     year: 2021
     doi: 10.3390/risks9040058
-  - type: dataset
+  - type: data
     title: "Irish fleet telematics with at-fault claims"
     authors:
       - name: "Murphy et al., University of Limerick"

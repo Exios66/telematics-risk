@@ -205,15 +205,23 @@ def test_rating_exhibit_matches_the_filed_plan():
 
 
 
-def test_rating_exhibit_uses_the_off_balance_fallback():
-    # runs from before ``effective_factors`` was saved: context() derives them, and the
-    # exhibit must use that value rather than read the missing key
-    tiers = {"validation": [{"tier": 1, "indicated_factor": 0.5, "Z_bs": 0.3,
-                             "credible_factor": 0.8}],
-             "test": [{"tier": 1, "share_drivers": 1.0}]}
-    prog = {"factors": {"1": 0.7}, "relative_loss_ratio_before": {"1": 1.0},
-            "relative_loss_ratio_after": {"1": 1.0}}
-    assert "<td>×0.85</td>" in site._exhibit_rows(tiers, prog, {"1": 0.85})
+def test_rating_exhibit_uses_the_off_balance_fallback(monkeypatch):
+    # a run from before ``effective_factors`` was saved: context() must derive each tier's
+    # factor as filed factor × off-balance, and the exhibit must show that value
+    read = site._read_json
+
+    def without_effective(path):
+        d = read(path)
+        if path.name == "results.json":
+            d["tiers"]["programs"]["surcharge_and_discount"].pop("effective_factors")
+        return d
+
+    monkeypatch.setattr(site, "_read_json", without_effective)
+    prog = read(site.C.REPORTS / "results.json")["tiers"]["programs"]["surcharge_and_discount"]
+    rows = site.context()["exhibit_rows"].splitlines()
+    for k, row in zip("12345", rows, strict=True):
+        pays = re.findall(r"<td>(.*?)</td>", row)[6]
+        assert pays == f"×{prog['factors'][k] * prog['off_balance']:.2f}", k
 
 
 def test_page_text_does_not_address_a_reader_by_role():
