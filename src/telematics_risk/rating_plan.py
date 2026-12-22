@@ -10,6 +10,7 @@ factor, does not depend on a library version, and cannot run code when loaded.
 from __future__ import annotations
 
 import json
+import re
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -22,7 +23,7 @@ from . import tiers
 from .models.glm import GLM, TELEMATICS_TERMS
 
 PLAN_FILE = "filed_plan.json"
-GRID_POINTS = 801
+GRID_POINTS = 401
 # factors the GLM uses on a log scale: interpolate their curves on that scale too
 LOG_SCALE = {"tm_harsh_brake": 1.0, "tm_harsh_accel": 1.0, "tm_severe_events": 1.0,
              "Left.turn.intensity10": 1.0, "Right.turn.intensity10": 1.0,
@@ -67,8 +68,9 @@ def rating_tables(glm: GLM, df: pd.DataFrame, n: int = GRID_POINTS) -> dict:
             x = np.linspace(_space(lo, scale), _space(hi, scale), n)
             x = x if scale is None else np.expm1(x) / scale
             x[0], x[-1] = lo, hi
-            factors.append({"column": k, "block": block, "log_scale": scale, "x": x.tolist(),
-                            "log_rel": _log_rel(glm, row, k, x).tolist()})
+            factors.append({"column": k, "block": block, "log_scale": scale,
+                            "x": [float(f"{v:.12g}") for v in x],
+                            "log_rel": np.round(_log_rel(glm, row, k, x), 8).tolist()})
         else:
             col = F.MILEAGE_BAND if k == "Annual.miles.drive" else k
             levels = sorted(df[col].astype(str).unique())
@@ -120,7 +122,11 @@ class FiledPlan:
         return plan
 
     def save(self, path: Path) -> Path:
-        Path(path).write_text(json.dumps(self.spec, indent=1), encoding="utf-8")
+        """Indented JSON with each list of numbers on one line, so the file reads as tables."""
+        text = json.dumps(self.spec, indent=1)
+        text = re.sub(r"\[\s+([-\d][^\[\]{}\"]*?)\s+\]",
+                      lambda m: "[" + re.sub(r"\s+", " ", m[1]) + "]", text)
+        Path(path).write_text(text + "\n", encoding="utf-8")
         return Path(path)
 
     @classmethod

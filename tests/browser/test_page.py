@@ -137,6 +137,31 @@ def test_note_explains_the_book_median_score(browser, url):
     page.close()
 
 
+@pytest.mark.parametrize("width", [375, 1280])
+def test_group_chart_switches_model_version(browser, url, width):
+    page, errors = _open(browser, url, width=width)
+    c = '[data-chart="chart9"]'
+    first = page.inner_html(f"{c} svg")
+    assert page.locator(f"{c} svg circle").count() == 15  # one dot per group
+    page.click(f'{c} [data-g="no_sex_no_credit"]')
+    assert page.get_attribute(f'{c} [data-g="no_sex_no_credit"]', "aria-pressed") == "true"
+    assert page.inner_html(f"{c} svg") != first and errors == []
+    # axis labels must not run into each other
+    xs = page.eval_on_selector_all(f"{c} svg text", """t => t.filter(e => /^[0-9.]+$/.test(
+        e.textContent)).map(e => e.getBoundingClientRect()).map(r => [r.left, r.right])""")
+    xs.sort()
+    assert len(xs) >= 3 and all(a[1] < b[0] for a, b in zip(xs, xs[1:], strict=False))
+    page.close()
+
+
+def test_monitoring_table_shows_its_result_column(browser, url):
+    page, _ = _open(browser, url)
+    t = page.locator('[aria-label="Monitoring checks on the test set"]')
+    assert t.evaluate("e => e.scrollWidth <= e.clientWidth")
+    assert t.locator("tbody tr").count() == 9
+    page.close()
+
+
 @pytest.mark.parametrize("scheme", ["light", "dark"])
 def test_no_console_errors(browser, url, scheme):
     page, errors = _open(browser, url, scheme=scheme)

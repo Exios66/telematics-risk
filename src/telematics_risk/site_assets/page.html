@@ -195,7 +195,7 @@ try { var t = localStorage.getItem("theme"); if (t === "dark" || t === "light") 
 <p><b>A fixed tolerance band doesn't work at this size.</b> The usual rule sends any tier or group outside [[mon_ae_lo]] to [[mon_ae_hi]] actual-to-expected to review. In [[mon_sims]] simulated periods of [[mon_drivers]] drivers where the model was exactly right, that rule raised at least one false alarm in [[mon_fa_fixed]] of them. So a cell here goes to review only if it is outside the band <i>and</i> its exact Poisson interval, adjusted for the [[mon_cells]] cells checked, excludes 1.00. That cuts false alarms to [[mon_fa_rule]].</p>
 <p><b>The cost is what it can miss.</b> Tier 1 expects only [[mon_t1_claims]] claims in a period this size, so even if its true frequency doubled, the check would catch it [[mon_t1_double]] of the time. In Tier 5, with [[mon_t5_claims]] expected claims, a 25% rise is caught [[mon_t5_quarter]] of the time and a 50% rise [[mon_t5_half]]. A cell outside the band without enough evidence is reported as "too few claims", never as passed. Low-claim tiers need several periods pooled before anyone can say they are priced right.</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Monitoring checks on the test set"><table class="metrics">
-  <thead><tr><th>Check on the test set</th><th>Cell</th><th>Value</th><th>Interval</th><th>Limit</th><th>Result</th></tr></thead>
+  <thead><tr><th>Check on the test set</th><th>Value</th><th>Interval</th><th>Limit</th><th>Result</th></tr></thead>
   <tbody>
 [[monitor_rows]]
   </tbody>

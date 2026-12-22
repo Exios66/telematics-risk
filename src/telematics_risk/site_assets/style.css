@@ -235,6 +235,8 @@ footer { margin-top: 64px; padding-top: 20px; border-top: 1px solid var(--border
   color: var(--ink2); }
 .foot-author b { color: var(--ink); }
 
+p code { overflow-wrap: anywhere; }
+
 /* rating exhibit, glossary, reproduce-it */
 .exhibit { margin: 24px 0; padding: 16px 18px 8px; border: 1px solid var(--border); border-radius: 14px;
   background: var(--surface); box-shadow: 0 1px 2px var(--shadow); }

@@ -495,13 +495,16 @@
     const body = document.createElement("div"); host.appendChild(body);
     const every = Object.values(V).flat().flatMap((r) => [r.lo, r.hi]);
     const lo = Math.min(...every) * 0.95, hi = Math.max(...every) * 1.05; // one scale for both versions
+    /* round ticks in order of usefulness, skipping any closer than 38 px to one already kept */
+    const spaced = (a, b, px) => [1, 0.5, 2, 0.75, 1.5, 1.25, 0.9, 1.1, 0.6, 0.8].filter((v) => v > a && v < b)
+      .reduce((kept, v) => kept.every((k) => Math.abs(Math.log(v / k)) * px / Math.log(b / a) >= 38) ? [...kept, v] : kept, []).map((v) => [v, v]);
     function draw() {
       host.dataset.ver = ver; body.innerHTML = "";
       ctl.querySelectorAll("[data-g]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.g === ver));
       const rows = V[ver], nw = narrowHost(host), rowH = nw ? 40 : 26, sh = nw ? 7 : 0;
       const f = frame(body, { width: 720, height: rows.length * rowH + 56, fixedH: true, x: [lo, hi], xlog: true,
         y: [rows.length - 0.5, -0.5], margin: { l: nw ? 10 : 190, r: nw ? 12 : 16, b: 40, t: 8 }, yticks: [],
-        xlabel: "Actual-to-expected claims (log scale)", xticks: [0.6, 0.7, 0.8, 0.9, 1, 1.1, 1.25, 1.5].filter((v) => v > lo && v < hi && !(nw && (v === 0.9 || v === 1.1))).map((v) => [v, v]),
+        xlabel: "Actual-to-expected claims (log scale)", xticks: spaced(lo, hi, body.clientWidth < 720 ? body.clientWidth - 22 : 514),
         aria: "Actual-to-expected claims by driver group" });
       el("line", { x1: f.x(1), x2: f.x(1), y1: f.py[0], y2: f.py[1], class: "ref" }, f.g);
       rows.forEach((r, i) => {

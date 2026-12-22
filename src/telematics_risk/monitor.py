@@ -9,7 +9,7 @@ Exit codes: 0 nothing to review, 1 at least one check needs review, 2 the files 
 A fixed band on actual-to-expected sends small cells to review by luck alone. Here a cell needs
 review only if it is outside the band *and* its exact Poisson interval, adjusted for the number of
 cells looked at, excludes 1. A cell outside the band without the evidence is reported as "too few
-claims", which is not the same as "ok".
+claims", which is not a pass.
 """
 
 from __future__ import annotations
@@ -30,7 +30,8 @@ from .glm_score import INPUTS
 from .labels import feature_label
 from .rating_plan import FiledPlan
 
-OK, REVIEW, FEW = "ok", "review", "too few claims"
+# "no alert" rather than "ok": a small cell inside the band has not been shown to be right
+OK, REVIEW, FEW = "no alert", "review", "too few claims"
 DRIFT_INPUTS = [i.display for i in INPUTS]
 
 
@@ -227,7 +228,7 @@ def main(argv: list[str] | None = None) -> int:
     print(r.to_string(index=False, float_format=lambda v: f"{v:.3f}", na_rep=""))
     n = int((r.status == REVIEW).sum())
     few = int((r.status == FEW).sum())
-    print(f"\n{n} to review, {few} with too few claims to tell, {len(r) - n - few} ok")
+    print(f"\n{n} to review, {few} with too few claims to tell, {len(r) - n - few} with no alert")
     return 1 if n else 0
 
 

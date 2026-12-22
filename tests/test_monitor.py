@@ -20,7 +20,7 @@ def _review(b, y, X=None, mu=None):
 
 
 def test_ae_status_needs_both_size_and_evidence():
-    assert monitor.ae_status(1.08, 1.02, 1.14) == "ok"  # real but immaterial
+    assert monitor.ae_status(1.08, 1.02, 1.14) == "no alert"  # real but immaterial
     assert monitor.ae_status(1.40, 0.70, 2.50) == "too few claims"
     assert monitor.ae_status(1.40, 1.10, 1.80) == "review"
     assert monitor.ae_status(0.70, 0.50, 0.95) == "review"
@@ -49,13 +49,13 @@ def test_shifted_claims_in_one_tier_are_caught(built):  # noqa: F811
     y = mu * np.where(built["tier"] == 5, 1.6, 1.0)
     r = _review(built, y, mu=mu)
     assert _status(r, "Actual-to-expected", "Tier 5") == "review"
-    assert _status(r, "Actual-to-expected", "Tier 1") == "ok"
+    assert _status(r, "Actual-to-expected", "Tier 1") == "no alert"
 
 
 def test_input_drift_is_caught_and_the_baseline_is_not(built):  # noqa: F811
     y = built["X"][C.CLAIM_COUNT]
     calm = _review(built, y)
-    assert (calm[calm.check == "Input drift (PSI)"].status == "ok").all()
+    assert (calm[calm.check == "Input drift (PSI)"].status == "no alert").all()
     X = built["X"].assign(tm_annual_miles=built["X"].tm_annual_miles * 2)
     r = _review(built, y, X=X)
     d = r[r.check == "Input drift (PSI)"]

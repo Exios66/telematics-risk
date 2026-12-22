@@ -296,23 +296,35 @@ def _monitor_context(mon: dict) -> dict:
         "mon_t5_half": pc(t5["1.5"]), "mon_n_checks": len(rows),
         "mon_n_review": _count(status.count("review")),
         "mon_n_few": _count(status.count("too few claims")),
-        "monitor_rows": "\n".join(_monitor_row(r) for r in _condensed(rows))}
+        "monitor_rows": _monitor_rows(rows)}
 
 
-def _condensed(rows: list[dict]) -> list[dict]:
-    """The page shows every calibration and ranking check but only the largest input drift."""
+def _monitor_rows(rows: list[dict]) -> str:
+    """The review as the page shows it: the book, each tier and the ranking in full, then one
+    line each for the driver groups (charted above) and the inputs. The full table is in
+    ``reports/tables/monitoring_review_test.csv``."""
+    ae = [r for r in rows if r["check"] == "Actual-to-expected"]
+    main = [r for r in ae if r["cell"] == "Whole book" or r["cell"].startswith("Tier")]
+    grp = [r for r in ae if r not in main]
     drift = [r for r in rows if r["check"].startswith("Input drift")]
+
+    def result(rs: list[dict]) -> str:
+        n = [r["status"] for r in rs]
+        parts = [f"{n.count(s)} {s}" for s in ("review", "too few claims", "no alert") if s in n]
+        return parts[0].split(" ", 1)[1] if len(parts) == 1 else ", ".join(parts)
+
+    out = [(f"Actual-to-expected: {r['cell'].replace('Whole', 'whole')}",
+            f2(r["value"]), f"{r['lo']:.2f}–{r['hi']:.2f}", r["limit"], r["status"]) for r in main]
+    out.append((f"Actual-to-expected: {len(grp)} driver groups",
+                f"{min(r['value'] for r in grp):.2f}–{max(r['value'] for r in grp):.2f}", "–",
+                grp[0]["limit"], result(grp)))
+    out += [("Gini", f2(r["value"]), f"{r['lo']:.2f}–{r['hi']:.2f}",
+             r["limit"], r["status"]) for r in rows if r["check"] == "Gini"]
     top = max(drift, key=lambda r: r["value"])
-    return [r for r in rows if r not in drift] + [
-        {**top, "cell": f"Largest of {len(drift)} inputs: {top['cell']}"}]
-
-
-def _monitor_row(r: dict) -> str:
-    d = 2 if r["check"] == "Actual-to-expected" else 3
-    ci = "–" if r["lo"] is None else f"{r['lo']:.{d}f}–{r['hi']:.{d}f}"
-    return (f"<tr><td>{html.escape(r['check'])}</td><td>{html.escape(r['cell'])}</td>"
-            f"<td>{r['value']:.{d}f}</td><td>{ci}</td><td>{html.escape(r['limit'])}</td>"
-            f"<td>{r['status']}</td></tr>")
+    out.append((f"Input drift (PSI): largest of {len(drift)} inputs", f2(top["value"], 3), "–",
+                top["limit"], result(drift)))
+    return "\n".join("<tr>" + "".join(f"<td>{html.escape(c)}</td>" for c in r) + "</tr>"
+                     for r in out)
 
 
 def _effective_text(eff: dict) -> str:
