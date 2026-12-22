@@ -122,7 +122,7 @@ make report-fast
 
 ### Price a file, check a period
 
-Both commands read the saved plan in `reports/filed_plan.json`, so they work right after `make install`, with no data download or model fitting. `--columns` lists the columns a file needs.
+Both commands read the saved plan in `reports/filed_plan.json`, so they work right after `make install`, with no data download or model fitting. `python -m telematics_risk.score --columns` lists the columns a file needs.
 
 ```bash
 python -m telematics_risk.score drivers.csv --out priced.csv

@@ -99,16 +99,17 @@ def review(base: dict, X: pd.DataFrame, tier, y, mu, w, previous: pd.Series | No
                   r["family_hi"], band, ae_status(r["ae"], r["family_lo"], r["family_hi"]),
                   r["claims"])
              for r in fairness.ae_table(y, mu, cells(X, tier))]
-    if y.sum() > 0:
+    try:
         g, lo, hi = E.bootstrap(E.gini, (y, mu, w), n=n_boot, seed=C.SEED)
+    except ValueError:  # no claims in the period, or in a resample of it: nothing to rank
+        rows.append(_row("Gini", "Whole book", np.nan, np.nan, np.nan, "", FEW, y.sum()))
+    else:
         drop = base["gini"] - g
         # both Ginis are estimates, so the drop has to beat the noise in the two together
         noise = 1.96 * np.hypot((hi - lo) / 3.92, base["gini_se"])
         status = OK if drop <= M["gini_drop_alert"] else (REVIEW if drop > noise else FEW)
         rows.append(_row("Gini", "Whole book", g, lo, hi,
                          f"{base['gini'] - M['gini_drop_alert']:.3f} or more", status, y.sum()))
-    else:
-        rows.append(_row("Gini", "Whole book", np.nan, np.nan, np.nan, "", FEW, 0.0))
     for c in DRIFT_INPUTS:
         v, noise = psi(base["inputs"][c], X[c])
         rows.append(_row("Input drift (PSI)", feature_label(c), v, np.nan, np.nan,
@@ -189,8 +190,8 @@ def _period(plan: FiledPlan, path: Path, need_claims: bool):
                          "Fix them before a review, or its totals would be partial")
     if need_claims:
         y = pd.to_numeric(df[C.CLAIM_COUNT], errors="coerce")
-        if y.isna().any() or (y < 0).any():
-            raise ValueError(f"{C.CLAIM_COUNT} must be a number of 0 or more on every row")
+        if not (np.isfinite(y) & (y >= 0) & (y % 1 == 0)).all():
+            raise ValueError(f"{C.CLAIM_COUNT} must be a whole number of 0 or more on every row")
         df[C.CLAIM_COUNT] = y
     return df, s
 
@@ -198,6 +199,8 @@ def _period(plan: FiledPlan, path: Path, need_claims: bool):
 def _by_policy(df: pd.DataFrame, table: pd.DataFrame, path: Path) -> pd.Series:
     if "policy_id" not in df:
         raise ValueError(f"{path} needs a policy_id column to match drivers between periods")
+    if df.policy_id.isna().any():
+        raise ValueError(f"{path} has rows missing a policy_id")
     if df.policy_id.duplicated().any():
         raise ValueError(f"{path} repeats a policy_id")
     return table.set_index("policy_id").tier
@@ -213,6 +216,8 @@ def main(argv: list[str] | None = None) -> int:
     a = ap.parse_args(argv)
     try:
         plan = FiledPlan.load(a.plan)
+        if "monitoring_baseline" not in plan.spec:
+            raise ValueError("the filed plan has no monitoring baseline")
         df, s = _period(plan, a.period, need_claims=True)
         prev = cur = None
         if a.previous:

@@ -65,7 +65,8 @@ def test_only_the_listed_columns_are_needed(built):
     ("Total.miles.driven", np.nan, "missing or not a number"),
     ("Total.miles.driven", -5, "negative"), ("Pct.drive.wkend", 35, "between 0 and 1"),
     ("Avgdays.week", 8, "between 0 and 7"), ("Insured.sex", "X", "not one of Female, Male"),
-    ("Region", None, "Region is missing"), ("Credit.score", "n/a", "not a number")])
+    ("Region", None, "Region is missing"), ("Credit.score", "n/a", "not a number"),
+    ("Car.age", -99, "Car.age is below -2"), ("Territory", np.inf, "Territory is not a code")])
 def test_a_bad_row_gets_a_reason_and_no_price(built, column, value, why):
     d = built["raw"].head(3).copy()
     d[column] = d[column].astype(object)
@@ -73,6 +74,28 @@ def test_a_bad_row_gets_a_reason_and_no_price(built, column, value, why):
     t = built["plan"].score(d).table
     assert why in t.problem[1] and pd.isna(t.filed_factor[1]) and pd.isna(t.tier[1])
     assert (t.problem[[0, 2]] == "").all() and t.filed_factor[[0, 2]].notna().all()
+
+
+def test_next_model_year_cars_are_priced(built):
+    d = built["raw"].head(3).copy()
+    d["Car.age"] = [-2, -1, 0]
+    assert (built["plan"].score(d).table.problem == "").all()
+
+
+def test_rows_with_repeated_index_labels_keep_their_own_price(built):
+    d = built["raw"].head(4).copy()
+    d.loc[2, "Duration"] = -1
+    want = built["plan"].score(d).table
+    d.index = [0, 1, 0, 1]
+    got = built["plan"].score(d).table
+    assert list(got.index) == [0, 1, 0, 1]
+    pd.testing.assert_frame_equal(got.reset_index(drop=True), want)
+
+
+def test_an_infinite_base_premium_is_not_priced(built):
+    d = built["raw"].head(2).assign(base_premium=[np.inf, 500.0])
+    t = score.score_frame(built["plan"], d, "surcharge_and_discount")
+    assert "base_premium" in t.problem[0] and pd.isna(t.premium[0]) and t.premium[1] > 0
 
 
 def test_an_unseen_territory_rates_as_the_base_one(built):

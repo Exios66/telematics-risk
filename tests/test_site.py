@@ -267,7 +267,7 @@ def test_page_payload_is_rounded_but_faithful(built_page):
     assert len(built_page.encode()) < 600_000
 
 
-def test_text_about_groups_matches_the_run():
+def test_text_about_groups_matches_the_run(built_page, model_card):
     """The page, memo and model card say in words what the committed run shows."""
     fair = json.loads((C.REPORTS / "results.json").read_text())["fairness"]["ae_by_group"]
     rows = fair["no_sex_no_credit"]["telematics_glm"]
@@ -278,6 +278,12 @@ def test_text_about_groups_matches_the_run():
     assert ae["Under 700"]["ae"] > next(r["ae"] for r in fair["no_sex_no_credit"]["gbm"]
                                         if r["group"] == "Under 700") > 1
     assert not [r for r in fair["all_factors"]["telematics_glm"] if r["lo"] > 1 or r["hi"] < 1]
+    low, high = ("{ae:.2f} [{lo:.2f}, {hi:.2f}]".format(**ae[g]) for g in ("Under 700", "850+"))
+    assert f"under 700: their claims run at {low} times" in built_page
+    assert f"850 and up the figure is {high}" in built_page
+    assert f"under 700 (A/E {low})" in model_card and f"850 and up ({high})" in model_card
+    memo = (C.REPORTS / "memo.md").read_text(encoding="utf-8")
+    assert f"under 700 run at {low} times" in memo
 
 
 def test_section_references_point_at_their_section(built_page):

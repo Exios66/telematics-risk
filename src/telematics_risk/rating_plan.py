@@ -199,14 +199,19 @@ class FiledPlan:
                 note(ok & ((v < -1e-9) | (v > 1 + 1e-9)), f"{c} must be between 0 and 1")
             elif c == "Avgdays.week":
                 note(ok & ((v < 0) | (v > 7)), f"{c} must be between 0 and 7")
-            elif c != "Car.age":  # -1 and -2 are next-model-year cars
+            elif c == "Car.age":  # -1 and -2 are next-model-year cars
+                note(ok & (v < -2), f"{c} is below -2")
+            else:
                 note(ok & (v < 0), f"{c} is negative")
         levels = {f["column"]: f["levels"] for f in self.spec["model"]["factors"]
                   if "levels" in f}
         for c in CATEGORICAL:
             blank = df[c].isna().to_numpy()
             note(blank, f"{c} is missing")
-            if c != "Territory":  # an unseen territory rates as the base one, as in the filing
+            if c == "Territory":  # an unseen territory rates as the base one, as in the filing
+                inf = [isinstance(t, float) and np.isinf(t) for t in df[c]]
+                note(inf, f"{c} is not a code")
+            else:
                 note(~blank & ~df[c].astype(str).isin(levels[c]).to_numpy(),
                      f"{c} is not one of {', '.join(levels[c])}")
         return why.map("; ".join)
@@ -226,6 +231,7 @@ class FiledPlan:
             raise ValueError(f"unknown program {program!r}: "
                              f"choose from {', '.join(self.spec['programs'])}")
         p = self.spec["programs"][program]
+        labels, df = df.index, df.reset_index(drop=True)  # labels may repeat; rows are joined below
         out = pd.DataFrame(index=df.index)
         out["policy_id"] = df["policy_id"] if "policy_id" in df else np.arange(1, len(df) + 1)
         why = self.problems(df)
@@ -243,4 +249,5 @@ class FiledPlan:
         for c in ("tier", "inputs_outside_fitted_range"):
             out[c] = out[c].astype("Int64")
         out["problem"] = why
+        out.index, X.index = labels, labels[ok]
         return Scored(out, X)

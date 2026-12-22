@@ -1,5 +1,7 @@
 """Alerts fire on real shifts, stay quiet on noise, and say when claims are too few to tell."""
 
+import json
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -126,3 +128,40 @@ def test_a_ranking_drop_must_beat_the_noise_in_the_baseline_too(built):  # noqa:
                            built["mu"], built["X"]["exposure"], n_boot=30)
         status[se] = _status(r, "Gini", "Whole book")
     assert status == {0.0: "review", 5.0: "too few claims"}
+
+
+def test_a_period_with_one_claim_keeps_its_other_checks(built):  # noqa: F811
+    """Some resamples then hold no claims, so the ranking has no interval."""
+    y = np.zeros(len(built["X"]))
+    y[0] = 1
+    r = _review(built, y)
+    assert _status(r, "Gini", "Whole book") == "too few claims"
+    assert (r.check == "Input drift (PSI)").any()
+
+
+@pytest.mark.parametrize("claims", [0.5, np.inf, -1, np.nan])
+def test_command_refuses_claim_counts_that_are_not_counts(built, tmp_path, capsys, claims):  # noqa: F811
+    d = built["raw"].copy()
+    d[C.CLAIM_COUNT] = d[C.CLAIM_COUNT].astype(float)
+    d.loc[0, C.CLAIM_COUNT] = claims
+    d.to_csv(tmp_path / "d.csv", index=False)
+    assert monitor.main([str(tmp_path / "d.csv"), "--plan", str(built["path"])]) == 2
+    assert "whole number" in capsys.readouterr().err
+
+
+def test_command_refuses_a_missing_policy_id(built, tmp_path, capsys):  # noqa: F811
+    d = built["raw"].copy()
+    d["policy_id"] = d["policy_id"].astype(float)
+    d.loc[0, "policy_id"] = np.nan
+    f = str(tmp_path / "d.csv")
+    d.to_csv(f, index=False)
+    assert monitor.main([f, "--previous", f, "--plan", str(built["path"])]) == 2
+    assert "missing a policy_id" in capsys.readouterr().err
+
+
+def test_command_refuses_a_plan_without_a_baseline(built, tmp_path, capsys):  # noqa: F811
+    spec = {k: v for k, v in built["plan"].spec.items() if k != "monitoring_baseline"}
+    (tmp_path / "plan.json").write_text(json.dumps(spec))
+    built["raw"].to_csv(tmp_path / "d.csv", index=False)
+    assert monitor.main([str(tmp_path / "d.csv"), "--plan", str(tmp_path / "plan.json")]) == 2
+    assert "no monitoring baseline" in capsys.readouterr().err

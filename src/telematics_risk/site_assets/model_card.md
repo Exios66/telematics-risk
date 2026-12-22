@@ -89,7 +89,7 @@ The telematics fields predict sex with an AUC of [[sex_auc_tm]] and explain [[cr
 | Actual-to-expected, by tier, sex, age, region and credit | Outside [[mon_ae_lo]] to [[mon_ae_hi]], and the exact Poisson interval, adjusted for the number of cells, excludes 1.00 |
 | Gini of the filed model | Drops by more than [[mon_gini_drop]] from the baseline, and by more than chance explains given both samples |
 | Tier migration at renewal | More than [[mon_migration]] of renewing drivers change tier |
-| Drift in any telematics input | Population stability index above [[mon_psi]], or above what chance gives in a small period |
+| Drift in any telematics input | Population stability index above [[mon_psi]], and above what chance gives in a small period |
 | Enrollment mix | Enrolled vs. matched non-enrolled drivers, to measure self-selection (not automated: this data has no non-enrolled drivers) |
 
 Review cadence: [[mon_cadence]].

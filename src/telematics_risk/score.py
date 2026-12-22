@@ -24,8 +24,8 @@ def score_frame(plan: FiledPlan, df: pd.DataFrame, program: str) -> pd.DataFrame
     out = plan.score(df, program).table
     if "base_premium" in df:
         base = pd.to_numeric(df["base_premium"], errors="coerce")
-        bad = ~(base > 0) & (out.problem == "")
-        out.loc[bad, "problem"] = "base_premium is missing or not above 0"
+        bad = ~((base > 0) & (base < float("inf"))) & (out.problem == "")
+        out.loc[bad, "problem"] = "base_premium is missing, not above 0 or not finite"
         out.insert(len(out.columns) - 1, "premium",
                    (base * out.factor_after_off_balance).where(out.problem == "").round(2))
     return out

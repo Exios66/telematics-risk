@@ -9,7 +9,9 @@ Date: 2026-12-22 · Stages 2 to 4 of the roadmap in the corrections design · Sh
   error rate across every cell in the review (Bonferroni). Outside the band with an interval that
   includes 1 reads "too few claims to tell", which is not a pass.
 * **Gini alert.** A drop of more than 0.05 from the baseline, and the period's 95% bootstrap
-  interval lies below the baseline.
+  interval lies below the baseline. *Changed during the build:* the drop must also beat the noise
+  in the baseline Gini, because that is an estimate too. In resampled 3,000-driver periods with no
+  change, false alarms fell from 5.7% to 4.0%; at 15,000 drivers both rules gave 2.7%.
 * **Input drift.** PSI above 0.25 on baseline deciles, and above the 99th percentile that chance
   alone gives at that sample size.
 * **Tier migration.** More than 10% of drivers present in both periods change tier.
