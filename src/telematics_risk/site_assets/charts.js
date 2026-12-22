@@ -402,7 +402,7 @@
         tiers.map((r, i) => [r.name, pct(r.share_drivers, 1), fmt(r.actual_freq, 3), fmt(r.trad_freq, 3), fmt(r.indicated_factor),
           fmt(r.Z_bs), fmt(r.credible_factor), fmt(r.lf_factor), fmt(fac[i]), fmt(P.relative_loss_ratio_before[String(r.tier)]), fmt(P.relative_loss_ratio_after[String(r.tier)])]),
         "tiers and pricing from the all-factor model");
-      table(tabHost, ["Model version", "Traditional GLM Gini", "GBM Gini", "Telematics lift"],
+      table(tabHost, ["Model version", "Traditional GLM Gini", "GBM Gini", "Difference"],
         Object.entries(F.variants).map(([k, v]) => [k.replaceAll("_", " "), fmt(v.gini_traditional_glm[0], 3), fmt(v.gini_gbm[0], 3), fmt(v.telematics_gini_lift, 3)]), "with and without contested factors");
     }
     ctl.addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return;
@@ -414,7 +414,7 @@
 
   /* ================= Chart 7: GLM relativities vs GBM partial dependence ================= */
   function chart7(host) {
-    const keys = ["tm_annual_miles", "Brake.08miles", "Annual.pct.driven", "Credit.score"];
+    const keys = ["tm_annual_miles", "Brake.08miles", "tm_days_driven_share", "Credit.score"];
     legend(host, [["s2", "Telematics GLM relativity"], ["s1", "GBM partial dependence"]]);
     const wrap = document.createElement("div"); wrap.className = "multiples two"; host.appendChild(wrap);
     keys.forEach((k, ki) => {

@@ -37,6 +37,9 @@ def facts(df: pd.DataFrame) -> dict:
         # The data has days on risk, not the contracted term: share on a six-month or annual length
         "share_on_standard_term": float(df[C.DURATION].between(181, 184).mean()
                                         + df[C.DURATION].between(364, 366).mean()),
+        # days driven / 365 whatever the time on risk: the top of its range tracks the term
+        "days_driven_raw_p99_by_term": d.groupby(F.TERM)["Annual.pct.driven"].quantile(
+            0.99).to_dict(),
         "sparse_territories": json.loads(sparse.reset_index().to_json(orient="records")),
         "mileage_decile_freq": dec.tolist(),
         "mileage_top_bottom_decile_ratio": float(dec[-1] / dec[0]),

@@ -51,7 +51,7 @@ An insurer running a UBI program needs to know two things about each enrolled dr
 | Step | What it does | Code |
 |---|---|---|
 | Data | Downloads the CSV with a checksum check, validates the schema, and makes a 70/15/15 split stratified on having a claim | `data.py` |
-| Features | Annualized mileage, harsh-event rates, rush-hour and long-trip shares, policy term, mileage bands. Sparse territories are folded into the base territory; heavy tails are capped at the training 99th percentile | `features.py` |
+| Features | Annualized mileage, days driven as a share of days insured, harsh-event rates, rush-hour and long-trip shares, policy term, mileage bands. Sparse territories are folded into the base territory; heavy tails are capped at the training 99th percentile | `features.py` |
 | Frequency GLMs | Poisson with a log-exposure offset, on traditional factors only and with an 11-term telematics block (splines). A third GLM adds the GBM's top interactions | `models/glm.py` |
 | Frequency GBM | LightGBM Poisson with the exposure offset, monotone constraints, 5-fold CV tuning and early stopping, then a two-parameter recalibration on validation | `models/gbm.py` |
 | Severity | Gamma GLM and Gamma GBM on claimants, combined into pure premium | `models/` |
@@ -123,6 +123,8 @@ make test
 
 `make check` runs the linter and then the tests, as CI does.
 
+The committed reports come from the versions in `requirements-run.txt` on Python 3.13. `make install-run` installs exactly those, so a rerun gives the same numbers.
+
 Outputs: `reports/results.json`, `reports/tables/*.csv`, `reports/figures/*.png` (light and `-dark` versions) with their chart data in `reports/figures/data/`, `reports/memo.md`, `reports/model_card.md` and `docs/index.html` (self-contained; open it directly). GitHub Pages serves `docs/` from `main` as-is, so merging a rebuilt page publishes it to [GitHub Pages](https://exios66.github.io/telematics-risk/) with no GitHub Actions workflow.
 
 The README images come from the built page. Install Playwright (`make install-browser`) to regenerate them; the same install turns on the browser tests in `tests/browser/`, which otherwise skip:
@@ -145,10 +147,11 @@ src/telematics_risk/
   realdata.py            the real fleet-data check
   plots.py, site.py      static charts; the page, memo and model card from templates
   site_assets/           page template, CSS, vanilla-JS charts, memo and model-card templates
-tests/                   unit tests on a generated fixture; tests/browser/ drives the page
+tests/                   unit tests and a whole-pipeline run on a generated fixture; tests/browser/ drives the page
 reports/                 results.json, tables, figures, memo.md, model_card.md (generated)
 docs/index.html          the case-study page GitHub Pages serves (generated)
 scripts/screenshots.py   README and social-preview images from the built page
+requirements-run.txt     the exact library versions behind the committed reports
 CHANGELOG.md             what changed in each release
 CITATION.cff             how to cite this project and its data sources
 ```

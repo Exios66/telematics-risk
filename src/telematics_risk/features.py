@@ -5,6 +5,7 @@ Design choices:
 * ``AMT_Claim`` is never a frequency feature.
 * Mileage is annualized (``Total.miles.driven`` covers the observed period only, so raw
   totals would partly re-encode exposure).
+* Days driven are a share of the days insured, for the same reason (``DAYS_SHARE``).
 * Event and turn rates are per 1,000 miles. Very low-mileage drivers produce extreme rates
   (up to 621 per 1,000 miles from a handful of events), so rates are capped at train-set
   percentiles before modelling.
@@ -20,6 +21,9 @@ import pandas as pd
 from . import config as C
 
 ANNUAL_MILES = "tm_annual_miles"
+# Annual.pct.driven is days driven / 365 whatever the time on risk, so a six-month driver tops
+# out near 0.5. Models use days driven / days insured instead.
+DAYS_SHARE = "tm_days_driven_share"
 MILEAGE_BAND = "trad_mileage_band"
 TERM = "policy_term"
 # Claims in this dataset scale with exposure^1.87, not exposure^1: six-month policies claim
@@ -39,6 +43,7 @@ def add_derived(df: pd.DataFrame) -> pd.DataFrame:
     out = df.copy()
     out[ANNUAL_MILES] = out["Total.miles.driven"] / out["exposure"]
     out["tm_log_annual_miles"] = np.log1p(out[ANNUAL_MILES])
+    out[DAYS_SHARE] = (out["Annual.pct.driven"] * 365 / out[C.DURATION]).clip(upper=1.0)
     # Harsh events per 1,000 miles: the two most-used thresholds plus a severe composite.
     out["tm_harsh_brake"] = out["Brake.08miles"]
     out["tm_harsh_accel"] = out["Accel.08miles"]
@@ -119,16 +124,18 @@ class FeaturePipeline:
 
 
 def gbm_features(traditional: list[str], telematics: bool) -> list[str]:
-    """Raw device fields (minus Total.miles.driven, replaced by its annualized version)."""
+    """Raw device fields, with the two that partly encode time on risk replaced: days driven by
+    its share of days insured, total miles by its annualized version."""
     feats = list(traditional)
     if telematics:
-        feats += [c for c in C.TELEMATICS if c != "Total.miles.driven"] + [ANNUAL_MILES]
+        feats += [DAYS_SHARE if c == "Annual.pct.driven" else c
+                  for c in C.TELEMATICS if c != "Total.miles.driven"] + [ANNUAL_MILES]
     return feats
 
 
 # The curated telematics block the GLM uses, on the GBM's (untransformed) scale.
 CURATED_TELEMATICS = [
-    ANNUAL_MILES, "Annual.pct.driven", "Avgdays.week", "Pct.drive.wkend", "tm_rush_share",
+    ANNUAL_MILES, DAYS_SHARE, "Avgdays.week", "Pct.drive.wkend", "tm_rush_share",
     "tm_long_trip_share", "tm_harsh_brake", "tm_harsh_accel", "tm_severe_events",
     "Left.turn.intensity10", "Right.turn.intensity10",
 ]

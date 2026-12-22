@@ -121,17 +121,22 @@ def _band_label(iv: pd.Interval, key: str) -> str:
 def run_meta(n_boot: int) -> dict:
     """Settings a reader needs to reproduce the run, including the library versions."""
     import lightgbm
+    import scipy
+    import shap
+    import sklearn
     import statsmodels
     return {"seed": C.SEED, "data_sha256": C.DATA_SHA256, "n_boot": n_boot,
             "run_date": dt.datetime.now(dt.timezone.utc).date().isoformat(),
             "versions": {"python": platform.python_version(), "numpy": np.__version__,
                          "pandas": pd.__version__, "statsmodels": statsmodels.__version__,
-                         "lightgbm": lightgbm.__version__}}
+                         "lightgbm": lightgbm.__version__,
+                         "scikit-learn": sklearn.__version__, "scipy": scipy.__version__,
+                         "shap": shap.__version__}}
 
 
-def main(fast: bool = False) -> dict:
+def main(fast: bool = False, n_boot: int | None = None) -> dict:
     TABLES.mkdir(parents=True, exist_ok=True)
-    n_boot = 100 if fast else 1000
+    n_boot = n_boot or (100 if fast else 1000)
     res: dict = {"meta": run_meta(n_boot)}
 
     # ---------------------------------------------------------------- data
@@ -186,6 +191,22 @@ def main(fast: bool = False) -> dict:
                   "monotone": {f: v for f, v in G.MONOTONE.items() if f in gbm_feats}}
     log(f"GBM fit: {gbm.params}, {gbm.booster_.best_iteration} rounds, recal {cal}")
 
+    # Same flexibility, no driving data, tuned the same way: the like-for-like baseline. Without
+    # it, the GBM's lift over the traditional GLM would credit telematics with what boosting adds.
+    gbm_trad = G.PoissonGBM(F.gbm_features(C.TRADITIONAL, telematics=False))
+    if fast:
+        gbm_trad.params.update(gbm.params)
+    else:
+        gbm_trad.tune(tr, y["tr"], w["tr"])
+        gbm_trad.cv_results_.to_csv(TABLES / "gbm_traditional_cv_grid.csv", index=False)
+    gbm_trad.fit(tr, y["tr"], w["tr"], va, y["va"], w["va"])
+    gbm_trad.calibrate(va, y["va"], w["va"])
+    preds["gbm_traditional"] = {"va": gbm_trad.predict(va, w["va"]),
+                                "te": gbm_trad.predict(te, w["te"])}
+    res["gbm_traditional"] = {"params": gbm_trad.params,
+                              "best_iteration": gbm_trad.booster_.best_iteration}
+    log("traditional-only GBM fit")
+
     # Same flexibility, curated features: splits the GBM's edge over the telematics GLM into
     # "model flexibility" and "the extra raw device fields".
     cur_feats = C.TRADITIONAL + F.CURATED_TELEMATICS
@@ -211,6 +232,7 @@ def main(fast: bool = False) -> dict:
     labels = {"glm_traditional": "GLM, traditional factors",
               "glm_telematics": "GLM, traditional + telematics",
               "glm_interactions": "GLM + top GBM interactions",
+              "gbm_traditional": "LightGBM, traditional factors",
               "gbm_curated": "LightGBM, GLM's curated features",
               "gbm": "LightGBM, all telematics fields"}
     metrics = {}
@@ -226,7 +248,8 @@ def main(fast: bool = False) -> dict:
     lifts = {}
     for new, base in (("glm_telematics", "glm_traditional"), ("gbm", "glm_traditional"),
                       ("gbm", "glm_telematics"), ("glm_interactions", "glm_telematics"),
-                      ("gbm_curated", "glm_telematics"), ("gbm", "gbm_curated")):
+                      ("gbm_curated", "glm_telematics"), ("gbm", "gbm_curated"),
+                      ("gbm", "gbm_traditional"), ("gbm_traditional", "glm_traditional")):
         g, lo, hi = E.gini_lift(y["te"], preds[new]["te"], preds[base]["te"], w["te"],
                                 n_boot=n_boot)
         lifts[f"{new}_vs_{base}"] = {"delta_gini": g, "lo": lo, "hi": hi}
@@ -331,7 +354,7 @@ def main(fast: bool = False) -> dict:
         "tm_annual_miles": np.linspace(500, fp.capper.limits_[F.ANNUAL_MILES], 30),
         "Brake.08miles": np.linspace(0, fp.capper.limits_["Brake.08miles"], 25),
         "Accel.08miles": np.linspace(0, fp.capper.limits_["Accel.08miles"], 25),
-        "Annual.pct.driven": np.linspace(0.02, 1.0, 25),
+        F.DAYS_SHARE: np.linspace(0.02, 1.0, 25),
         "Credit.score": np.linspace(500, 900, 25),
     }
     for f, grid in grids.items():
@@ -496,7 +519,10 @@ def main(fast: bool = False) -> dict:
     res["headline"] = _round({
         "gini_traditional": metrics["glm_traditional"]["gini"],
         "gini_chosen": chosen["gini"],
-        "gini_lift_from_telematics": lifts["gbm_vs_glm_traditional"]["delta_gini"],
+        "gini_traditional_gbm": metrics["gbm_traditional"]["gini"],
+        # like for like: the same boosted model with and without driving data
+        "gini_lift_from_telematics": lifts["gbm_vs_gbm_traditional"]["delta_gini"],
+        "gini_lift_total": lifts["gbm_vs_glm_traditional"]["delta_gini"],
         "calibration_ae_test": chosen["ae"],
         "share_earning_discount": res["tiers"]["programs"]["surcharge_and_discount"][
             "share_discounted"],
@@ -510,4 +536,5 @@ def main(fast: bool = False) -> dict:
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--fast", action="store_true", help="skip CV tuning, fewer bootstraps")
+    ap.add_argument("--n-boot", type=int, help="bootstrap draws (default 1,000; 100 if fast)")
     main(**vars(ap.parse_args()))

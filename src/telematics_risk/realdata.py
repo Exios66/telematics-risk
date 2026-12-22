@@ -28,7 +28,7 @@ import statsmodels.api as sm
 from sklearn.metrics import roc_auc_score
 
 from . import config as C
-from .data import fetch, sha256
+from .data import fetch, read_csv_exact, sha256
 
 FLEET_DIR = C.DATA_RAW / "irish_fleet"
 FLEET_FILE = "weekly_driving_profiles.csv"
@@ -208,7 +208,7 @@ def synthetic_comparators() -> dict:
 
 
 def main() -> dict:
-    weekly = pd.read_csv(download())
+    weekly = read_csv_exact(download())
     out = analyse(driver_table(weekly))
     out["detectable_rate_ratio_80pct_power"] = detectable_rate_ratio(out["claims"])
     out["tests"] = len(out["features"])

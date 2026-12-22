@@ -26,6 +26,7 @@
 | Claims scale with exposure^1.87, not exposure^1: six-month policies claim at 0.022 per year on risk vs. 0.056 for annual ones. | Exposure stays the Poisson offset, and policy term (half-year / partial / annual) is added as a rating factor. The data has no contract-term field, so the term is read from `Duration`: 89% of policies sit exactly on a six-month (181 to 184 days) or annual (364 to 366) length; the rest look like cancellations, which a quote cannot know. A filed plan would use the contracted term. |
 | Territory 11 has 52 policies and zero claims, which makes its GLM coefficient diverge. | Territories with < 300 training policies fold into the base territory. |
 | Event and turn rates explode for very low-mileage drivers (up to 621 harsh events per 1,000 miles from a handful of trips). | Heavy-tailed fields are capped at the training 99th percentile. |
+| `Annual.pct.driven` is days driven ÷ 365 whatever the time on risk (every value × 365 is a whole number), so it partly encodes the policy term: its 99th percentile is 0.54 for six-month policies and 1.00 for annual ones. | Models use days driven ÷ days insured (`tm_days_driven_share`), capped at 1 because the synthetic file gives some drivers more driving days than insured days. |
 | `Total.miles.driven` covers the observed period, so it partly re-encodes exposure. | Models use annualized mileage. |
 | `Car.age` takes -1 and -2 (next-model-year vehicles). | Floored at 0. |
 

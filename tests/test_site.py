@@ -61,7 +61,8 @@ def test_run_meta_records_date_and_versions():
     from telematics_risk import pipeline
     m = pipeline.run_meta(n_boot=7)
     assert m["n_boot"] == 7 and len(m["run_date"]) == 10
-    assert set(m["versions"]) == {"python", "numpy", "pandas", "statsmodels", "lightgbm"}
+    assert set(m["versions"]) == {"python", "numpy", "pandas", "statsmodels", "lightgbm",
+                                  "scikit-learn", "scipy", "shap"}
 
 
 def test_model_card_states_run_date_and_versions(model_card):

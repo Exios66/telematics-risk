@@ -7,7 +7,7 @@ This card covers two models from one pipeline run. The **filed model** is the on
 | | Filed model | Benchmark |
 |---|---|---|
 | **Type** | Poisson GLM, log link, log-exposure offset (statsmodels) | LightGBM, Poisson objective, same offset, monotone constraints |
-| **Inputs** | 10 traditional rating factors plus policy term, and an 11-term telematics block (splines on mileage, usage pattern and harsh events) | The same traditional factors plus 38 raw device fields |
+| **Inputs** | 10 traditional rating factors plus policy term, and an 11-term telematics block (splines on mileage, usage pattern and harsh events) | The same traditional factors plus 39 device fields, with mileage and days driven put on an insured-time basis |
 | **UBI score** | The telematics block's product of relativities, normalized to average 1.0 over validation drivers weighted by traditional expected claims | GBM ÷ traditional GLM prediction, normalized to average 1.0 over validation drivers weighted by traditional expected claims |
 | **Calibration** | Maximum likelihood (balance holds on train) | Two-parameter Poisson recalibration on validation (intercept ×[[cal_factor]], slope [[cal_slope]]) |
 
@@ -39,7 +39,7 @@ Run settings: run on [[run_date]] with [[versions]]; seed [[run_seed]], [[n_boot
 | Actual-to-expected | [[ae_glm]] | [[ae_gbm]] | – |
 | Poisson deviance | [[dev_tel]] | [[dev_gbm]] | [[dev_trad]] |
 
-The filed model captures [[glm_share_of_lift]] of the benchmark's lift over the traditional plan.
+The filed model captures [[glm_share_of_lift]] of the benchmark's lift over the traditional plan. That lift (+[[lift_gbm]]) mixes two things: boosting on traditional factors alone reaches [[g_gbm_trad]] (+[[lift_boost]]), and driving data adds the other +[[lift_tm]].
 
 ## Pricing
 

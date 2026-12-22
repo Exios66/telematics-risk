@@ -95,6 +95,13 @@ def context() -> dict:
         "lift_tel": f2(lift["glm_telematics_vs_glm_traditional"]["delta_gini"]),
         "lift_tel_lo": f2(lift["glm_telematics_vs_glm_traditional"]["lo"]),
         "lift_tel_hi": f2(lift["glm_telematics_vs_glm_traditional"]["hi"]),
+        # like for like: the same boosted model with and without driving data
+        "g_gbm_trad": f2(fm["gbm_traditional"]["gini"]),
+        "lift_tm": f2(lift["gbm_vs_gbm_traditional"]["delta_gini"]),
+        "lift_tm_lo": f2(lift["gbm_vs_gbm_traditional"]["lo"]),
+        "lift_tm_hi": f2(lift["gbm_vs_gbm_traditional"]["hi"]),
+        "lift_boost": f2(lift["gbm_traditional_vs_glm_traditional"]["delta_gini"]),
+        # telematics and boosting together
         "lift_gbm": f2(lift["gbm_vs_glm_traditional"]["delta_gini"]),
         "lift_gbm_lo": f2(lift["gbm_vs_glm_traditional"]["lo"]),
         "lift_gbm_hi": f2(lift["gbm_vs_glm_traditional"]["hi"]),
@@ -157,6 +164,8 @@ def context() -> dict:
         "elasticity_lo": f2(facts["exposure_elasticity_ci"][0]),
         "elasticity_hi": f2(facts["exposure_elasticity_ci"][1]),
         "f_half": f2(term["half_year"], 3), "f_annual": f2(term["annual"], 3),
+        "pct_half_max": f2(facts["days_driven_raw_p99_by_term"]["half_year"]),
+        "pct_annual_max": f2(facts["days_driven_raw_p99_by_term"]["annual"]),
         "term_standard": pc(facts["share_on_standard_term"]),
         "mile_ratio": f"{facts['mileage_top_bottom_decile_ratio']:.0f}",
         "n_pol": f"{r['data']['policies']:,}", "freq": f2(r["data"]["frequency"], 3),
@@ -272,7 +281,8 @@ def _exhibit_rows(tiers: dict, prog: dict, eff: dict) -> str:
 
 
 def _metrics_rows(fm: dict) -> str:
-    order = ["glm_traditional", "glm_telematics", "glm_interactions", "gbm_curated", "gbm"]
+    order = ["glm_traditional", "glm_telematics", "glm_interactions", "gbm_traditional",
+             "gbm_curated", "gbm"]
     rows = []
     for k in order:
         m = fm[k]

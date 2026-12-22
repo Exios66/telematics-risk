@@ -21,6 +21,8 @@ braking never lowers the predicted risk).
 from __future__ import annotations
 
 import itertools
+import os
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 
 import lightgbm as lgb
@@ -118,29 +120,37 @@ class PoissonGBM:
             return np.log(np.asarray(exposure, float)) + self.base_
         return np.full(n, self.base_)
 
-    def tune(self, df: pd.DataFrame, y, exposure, n_folds: int = 5) -> dict:
-        """Grid search with k-fold CV on the training set; folds stratified on any claim."""
+    def tune(self, df: pd.DataFrame, y, exposure, n_folds: int = 5,
+             workers: int | None = None) -> dict:
+        """Grid search with k-fold CV on the training set; folds stratified on any claim.
+
+        Fits run side by side, one thread each (``workers`` defaults to the CPU count). Training
+        is deterministic whatever the thread count, so this changes the time, not the result."""
         self.cats_ = {c: pd.CategoricalDtype(sorted(df[c].astype(str).unique()))
                       for c in C.CATEGORICAL if c in self.features}
         y, exposure = np.asarray(y, float), np.asarray(exposure, float)
         folds = list(StratifiedKFold(n_folds, shuffle=True, random_state=C.SEED)
                      .split(df, y > 0))
+
+        def fit_fold(job: tuple[dict, tuple[np.ndarray, np.ndarray]]) -> tuple[float, int]:
+            extra, (tr, va) = job
+            # base rate from the training fold only, so held-out claims never set the offset
+            base = np.log(y[tr].sum() / exposure[tr].sum())
+            dtr = self._dataset(df.iloc[tr], y[tr], np.log(exposure[tr]) + base)
+            dva = self._dataset(df.iloc[va], y[va], np.log(exposure[va]) + base, reference=dtr)
+            b = lgb.train(self._params({**extra, "num_threads": 1}), dtr, self.num_boost_round,
+                          valid_sets=[dva], callbacks=[lgb.early_stopping(200, verbose=False)])
+            mu = exposure[va] * np.exp(base) * b.predict(
+                self.frame(df.iloc[va]), num_iteration=b.best_iteration, num_threads=1)
+            return poisson_deviance(y[va], mu), b.best_iteration
+
+        grid = [dict(zip(GRID.keys(), values, strict=True))
+                for values in itertools.product(*GRID.values())]
+        with ThreadPoolExecutor(workers or os.cpu_count()) as pool:
+            scores = list(pool.map(fit_fold, [(extra, f) for extra in grid for f in folds]))
         rows = []
-        for values in itertools.product(*GRID.values()):
-            extra = dict(zip(GRID.keys(), values, strict=True))
-            devs, iters = [], []
-            for tr, va in folds:
-                # base rate from the training fold only, so held-out claims never set the offset
-                base = np.log(y[tr].sum() / exposure[tr].sum())
-                dtr = self._dataset(df.iloc[tr], y[tr], np.log(exposure[tr]) + base)
-                dva = self._dataset(df.iloc[va], y[va], np.log(exposure[va]) + base, reference=dtr)
-                b = lgb.train(self._params(extra), dtr, self.num_boost_round, valid_sets=[dva],
-                              callbacks=[lgb.early_stopping(200, verbose=False)])
-                mu = exposure[va] * np.exp(base) * b.predict(
-                    self.frame(df.iloc[va]), num_iteration=b.best_iteration
-                )
-                devs.append(poisson_deviance(y[va], mu))
-                iters.append(b.best_iteration)
+        for i, extra in enumerate(grid):
+            devs, iters = zip(*scores[i * n_folds:(i + 1) * n_folds], strict=True)
             rows.append({**extra, "cv_deviance": float(np.mean(devs)),
                          "cv_deviance_sd": float(np.std(devs)), "best_iter": int(np.mean(iters))})
         self.cv_results_ = pd.DataFrame(rows).sort_values("cv_deviance").reset_index(drop=True)

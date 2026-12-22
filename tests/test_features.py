@@ -58,3 +58,30 @@ def test_validate_rejects_amount_without_count(raw):
     bad.loc[bad.index[0], ["NB_Claim", "AMT_Claim"]] = [0, 100.0]
     with pytest.raises(ValueError):
         data.validate(bad)
+
+
+def test_days_share_does_not_depend_on_time_on_risk(raw):
+    # two drivers on the road 3 days in 5, one insured for six months and one for a year; the raw
+    # field (days / 365) reads 0.3 for the first and 0.6 for the second
+    two = raw.iloc[:2].copy()
+    two["Duration"] = [182, 365]
+    two["Annual.pct.driven"] = [0.6 * 182 / 365, 0.6]
+    np.testing.assert_allclose(F.add_derived(two)[F.DAYS_SHARE], 0.6)
+
+
+def test_days_share_is_capped_at_every_insured_day(raw):
+    # the synthetic file has drivers with more driving days than insured days
+    one = raw.iloc[:1].copy()
+    one["Duration"], one["Annual.pct.driven"] = 182, 0.578
+    assert F.add_derived(one)[F.DAYS_SHARE].iloc[0] == 1.0
+
+
+def test_no_model_uses_a_field_that_encodes_time_on_risk():
+    from telematics_risk import glm_score
+    from telematics_risk.models import glm as L
+
+    used = (set(F.gbm_features(C.TRADITIONAL, True)) | set(F.CURATED_TELEMATICS)
+            | set(L.TELEMATICS_TERMS) | {i.column for i in glm_score.INPUTS})
+    assert not used & {"Annual.pct.driven", "Total.miles.driven"}
+    assert F.DAYS_SHARE in used
+    assert len(F.gbm_features(C.TRADITIONAL, True)) == len(C.TRADITIONAL) + len(C.TELEMATICS)

@@ -322,7 +322,7 @@ def chart6(t):
 
 def chart7(t):
     d = load("pdp_glm_vs_gbm")
-    keys = ["tm_annual_miles", "Brake.08miles", "Annual.pct.driven", "Credit.score"]
+    keys = ["tm_annual_miles", "Brake.08miles", "tm_days_driven_share", "Credit.score"]
     fig, axes = plt.subplots(1, 4, figsize=(12, 4.2))
     fig.subplots_adjust(top=0.72, bottom=0.16, left=0.06, right=0.99, wspace=0.25)
     for ax, k in zip(axes, keys, strict=True):

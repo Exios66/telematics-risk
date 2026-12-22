@@ -1,3 +1,4 @@
+import numpy as np
 import pytest
 
 from telematics_risk import config as C
@@ -33,3 +34,14 @@ def test_fetch_sends_a_named_user_agent(tmp_path, monkeypatch):
     data.fetch("https://example.org/file", tmp_path / "out")
     assert (tmp_path / "out").read_bytes() == b"payload"
     assert seen["ua"] == data.USER_AGENT and not seen["ua"].startswith("Python-urllib")
+
+
+def test_load_parses_floats_exactly(tmp_path, raw):
+    # pandas' default parser misses the nearest double on some decimals, and which ones varies
+    # by version; the file's own digits must come back unchanged
+    rng = np.random.default_rng(0)
+    df = raw[C.EXPECTED_COLUMNS].copy()
+    df["Pct.drive.rush am"] = rng.uniform(0, 1, len(df))
+    df.to_csv(tmp_path / "x.csv", index=False, float_format="%.17g")
+    got = data.load(tmp_path / "x.csv")["Pct.drive.rush am"].to_numpy()
+    assert (got == df["Pct.drive.rush am"].to_numpy()).all()

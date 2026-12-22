@@ -5,7 +5,8 @@ from __future__ import annotations
 LABELS = {
     "tm_annual_miles": "Annual miles (device)",
     "tm_log_annual_miles": "Annual miles (device, log)",
-    "Annual.pct.driven": "Share of days driven",
+    "tm_days_driven_share": "Share of insured days driven",
+    "Annual.pct.driven": "Days driven ÷ 365 (raw field)",
     "Avgdays.week": "Days driven per week",
     "Credit.score": "Credit score",
     "Territory": "Territory",

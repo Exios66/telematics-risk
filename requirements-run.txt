@@ -1,0 +1,11 @@
+# The exact library versions behind the committed reports/ (Python 3.13). `make install-run`
+# installs them, so `make all` gives the same numbers whatever is newest on PyPI.
+numpy==2.5.3
+pandas==3.0.5
+scipy==1.18.1
+statsmodels==0.15.0
+patsy==1.0.3
+scikit-learn==1.10.0
+lightgbm==4.7.0
+shap==0.54.1
+matplotlib==3.11.2
