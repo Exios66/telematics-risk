@@ -264,8 +264,10 @@ def _group_context(fair: dict) -> dict:
         rows = fair["ae_by_group"]["no_sex_no_credit"][m]
         for sex, tag in (("Female", "fem"), ("Male", "male")):
             out[f"ae_{tag}_{key}_nosex_ci"] = _ci(next(r for r in rows if r["group"] == sex))
+        for group, tag in (("Under 700", "low"), ("850+", "high")):
+            out[f"ae_{tag}_{key}_ci"] = _ci(next(r for r in rows if r["group"] == group))
         _, lo, hi = fair["gini_lost_dropping_both_ci"][m]
-        out[f"lost_{key}_ci"] = f"{lo:.3f} to {hi:.3f}"
+        out[f"lost_{key}_ci"] = f"{lo:.3f} to {hi:.3f}".replace("-0.000", "0.000")
     for v, tag in (("all_factors", "all"), ("no_sex_no_credit", "none")):
         rows = fair["ae_by_group"][v]["telematics_glm"]
         for lo, hi, name in (("lo", "hi", "out"), ("family_lo", "family_hi", "family")):
@@ -289,7 +291,7 @@ def _monitor_context(mon: dict) -> dict:
     status = [r["status"] for r in rows]
     return {
         "mon_sims": f"{p['simulations']:,}", "mon_drivers": f"{p['drivers']:,}",
-        "mon_cells": p["cells"], "mon_fa_fixed": pc(p["false_alarm_fixed_band"]),
+        "mon_cells": p["cells"], "mon_fa_fixed": pc(p["false_alarm_fixed_band"], 1),
         "mon_fa_rule": pc(p["false_alarm_rule"], 1),
         "mon_t1_claims": f"{t1['expected_claims']:.0f}", "mon_t1_double": pc(t1["2"]),
         "mon_t5_claims": f"{t5['expected_claims']:.0f}", "mon_t5_quarter": pc(t5["1.25"]),

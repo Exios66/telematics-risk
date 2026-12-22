@@ -27,18 +27,18 @@ its lift table; the generated page, memo and model card follow from `results.jso
 
 ## Tasks
 
-- [ ] **1. Days-driven share.** `features.DAYS_SHARE = "tm_days_driven_share"`, derived in
+- [x] **1. Days-driven share.** `features.DAYS_SHARE = "tm_days_driven_share"`, derived in
   `add_derived`; swapped in for the raw field in `gbm_features`, `CURATED_TELEMATICS`,
   `TELEMATICS_TERMS`, `glm_score.INPUTS`, `explain`, the partial-dependence keys and labels.
   Test: equal habits give equal shares across terms; cap at 1; raw field absent from every model.
-- [ ] **2. Boosted model without driving data.** `preds["gbm_traditional"]`, lift
+- [x] **2. Boosted model without driving data.** `preds["gbm_traditional"]`, lift
   `gbm_vs_gbm_traditional`; headline keys `gini_traditional_gbm`, `gini_lift_total`, and
   `gini_lift_from_telematics` = the like-for-like lift. Test: results carry all three and add up.
-- [ ] **3. Exact parsing and pins.** `data.load` round-trips floats; `run_meta` lists
+- [x] **3. Exact parsing and pins.** `data.load` round-trips floats; `run_meta` lists
   scikit-learn, scipy and shap; `requirements-run.txt`; `make install-run`. Test: a value the
   default parser misreads loads exactly. Check: the curated model agrees on two pandas versions.
-- [ ] **4. Pipeline test and CI.** `tests/test_pipeline.py` runs `pipeline.main(fast=True)` on the
+- [x] **4. Pipeline test and CI.** `tests/test_pipeline.py` runs `pipeline.main(fast=True)` on the
   fixture into a temporary folder. CircleCI gains a browser-test job.
-- [ ] **5. Run and write up.** `make all`, screenshots, README, data card, changelog, version 1.1.0.
+- [x] **5. Run and write up.** `make all`, screenshots, README, data card, changelog, version 1.1.0.
 - [ ] **6. Portfolio.** Update the page, cards, README, résumé if its figures move, and
   `telematics_numbers.py`; run that repo's gate; screenshots.

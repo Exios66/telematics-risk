@@ -112,3 +112,17 @@ def test_command_refuses_partial_files(built, tmp_path, capsys):  # noqa: F811
     assert monitor.main([str(f), *plan]) == 2
     built["raw"].head(0).to_csv(f, index=False)
     assert monitor.main([str(f), *plan]) == 2
+
+
+def test_a_ranking_drop_must_beat_the_noise_in_the_baseline_too(built):  # noqa: F811
+    """The baseline Gini is an estimate: the same drop is evidence against a precise baseline
+    and not against a vague one."""
+    base = built["plan"].spec["monitoring_baseline"]
+    assert 0 < base["gini_se"] < 0.2
+    y = built["X"][C.CLAIM_COUNT].to_numpy(float)
+    status = {}
+    for se in (0.0, 5.0):
+        r = monitor.review(base | {"gini": 0.95, "gini_se": se}, built["X"], built["tier"], y,
+                           built["mu"], built["X"]["exposure"], n_boot=30)
+        status[se] = _status(r, "Gini", "Whole book")
+    assert status == {0.0: "review", 5.0: "too few claims"}

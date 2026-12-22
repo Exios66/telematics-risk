@@ -395,20 +395,26 @@ def chart8(t):
 
 
 def chart9(t):
-    rows = load("chart9_ae_by_group")["variants"]["all_factors"][::-1]
-    fig, ax = plt.subplots(figsize=(8.5, 6.2))
-    fig.subplots_adjust(top=0.85, bottom=0.1, left=0.24, right=0.97)
-    for i, r in enumerate(rows):
-        ax.plot([r["lo"], r["hi"]], [i, i], color=t["series"][0], lw=1.5)
-        ax.plot(r["ae"], i, "o", color=t["series"][0], ms=6, mec=t["surface"], mew=1.5)
+    v = load("chart9_ae_by_group")["variants"]
+    rows = list(zip(v["all_factors"], v["no_sex_no_credit"], strict=True))[::-1]
+    fig, ax = plt.subplots(figsize=(8.5, 7.4))
+    fig.subplots_adjust(top=0.84, bottom=0.08, left=0.24, right=0.97)
+    for i, pair in enumerate(rows):
+        for r, dy, c, name in zip(pair, (0.17, -0.17), t["series"], (
+                "Filed model, all factors", "Refit without sex and credit"), strict=False):
+            ax.plot([r["lo"], r["hi"]], [i + dy] * 2, color=c, lw=1.5)
+            ring = {"mfc": "none", "mec": c, "ms": 7, "mew": 2} if dy < 0 else {
+                "color": c, "ms": 6, "mec": t["surface"], "mew": 1.5}
+            ax.plot(r["ae"], i + dy, "o", label=name if i == 0 else None, ls="none", **ring)
     ax.axvline(1, color=t["axis"], lw=1)
-    ax.set_yticks(range(len(rows)), [f"{r['attribute']}: {r['group']}" for r in rows], fontsize=9)
+    ax.set_yticks(range(len(rows)), [f"{a['attribute']}: {a['group']}" for a, _ in rows],
+                  fontsize=9)
+    ax.set_ylim(-0.6, len(rows) - 0.4)
     ax.grid(axis="y", visible=False)
     ax.set_xlabel("Actual-to-expected claims, exact 95% Poisson interval")
-    miss = sum(r["lo"] > 1 or r["hi"] < 1 for r in rows)
-    title(fig, t, "Calibration of the filed model by driver group",
-          f"Test set. {miss or 'None'} of {len(rows)} intervals "
-          f"{'misses' if miss == 1 else 'miss'} 1.00, where claims match what the model expects.")
+    ax.legend(loc="lower right", bbox_to_anchor=(1.0, 1.0), ncol=2, fontsize=9, frameon=False)
+    title(fig, t, "Is the filed model calibrated for every group?",
+          "Test set. Above 1.00, a group's claims exceed what the model expects.")
     return fig
 
 

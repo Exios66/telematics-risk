@@ -28,6 +28,11 @@
   }
  ],
  "share_on_standard_term": 0.89161,
+ "days_driven_raw_p99_by_term": {
+  "annual": 1.0,
+  "half_year": 0.539726027,
+  "partial_year": 0.978082192
+ },
  "sparse_territories": [
   {
    "Territory": 11,

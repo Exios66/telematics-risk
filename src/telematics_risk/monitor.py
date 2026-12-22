@@ -61,7 +61,8 @@ def psi(base: dict, x: np.ndarray) -> tuple[float, float]:
 
 def baseline(X: pd.DataFrame, tier, y, mu, w) -> dict:
     """What later periods are compared with, from the sample that set the tiers."""
-    return {"drivers": len(X), "gini": E.gini(y, mu, w),
+    g, lo, hi = E.bootstrap(E.gini, tuple(np.asarray(a, float) for a in (y, mu, w)), seed=C.SEED)
+    return {"drivers": len(X), "gini": g, "gini_se": round((hi - lo) / 3.92, 4),
             "tier_share": {str(t): float(np.mean(np.asarray(tier) == t)) for t in range(1, 6)},
             "inputs": {c: psi_bins(X[c]) for c in DRIFT_INPUTS}}
 
@@ -101,7 +102,9 @@ def review(base: dict, X: pd.DataFrame, tier, y, mu, w, previous: pd.Series | No
     if y.sum() > 0:
         g, lo, hi = E.bootstrap(E.gini, (y, mu, w), n=n_boot, seed=C.SEED)
         drop = base["gini"] - g
-        status = OK if drop <= M["gini_drop_alert"] else (REVIEW if hi < base["gini"] else FEW)
+        # both Ginis are estimates, so the drop has to beat the noise in the two together
+        noise = 1.96 * np.hypot((hi - lo) / 3.92, base["gini_se"])
+        status = OK if drop <= M["gini_drop_alert"] else (REVIEW if drop > noise else FEW)
         rows.append(_row("Gini", "Whole book", g, lo, hi,
                          f"{base['gini'] - M['gini_drop_alert']:.3f} or more", status, y.sum()))
     else:

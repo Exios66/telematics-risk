@@ -1,0 +1,34 @@
+check,cell,value,lo,hi,claims,limit,status
+Actual-to-expected,Whole book,1.0137791111818084,0.9388959186427592,1.093045974333115,678.0,0.90 to 1.10,no alert
+Actual-to-expected,Tier 1,0.8710235981153629,0.3311436327007086,1.8321292239513505,14.0,0.90 to 1.10,too few claims
+Actual-to-expected,Tier 2,1.0685009200258495,0.6723081476982543,1.6034535446286349,51.0,0.90 to 1.10,no alert
+Actual-to-expected,Tier 3,0.9153643259890163,0.6510101287372287,1.2466183150578625,90.0,0.90 to 1.10,no alert
+Actual-to-expected,Tier 4,1.0859364300984415,0.8586713385371885,1.3521930741254953,182.0,0.90 to 1.10,no alert
+Actual-to-expected,Tier 5,1.0057143426607864,0.8490266964125341,1.1815922242897892,341.0,0.90 to 1.10,no alert
+Actual-to-expected,Sex: Female,0.9752919762999313,0.8158337160760109,1.1553666394907143,308.0,0.90 to 1.10,no alert
+Actual-to-expected,Sex: Male,1.0482124582559122,0.8911166458906692,1.2237329930161407,370.0,0.90 to 1.10,no alert
+Actual-to-expected,Age: 16-24,0.8606127405799986,0.4724334545149506,1.4281448077536414,32.0,0.90 to 1.10,too few claims
+Actual-to-expected,Age: 25-34,1.1277857757322007,0.863061502145833,1.4445189143500965,142.0,0.90 to 1.10,too few claims
+Actual-to-expected,Age: 35-44,1.0487964633375078,0.8018120260619284,1.3444931697743308,141.0,0.90 to 1.10,no alert
+Actual-to-expected,Age: 45-54,0.9851247501274311,0.7723258014561499,1.2358131039060332,170.0,0.90 to 1.10,no alert
+Actual-to-expected,Age: 55-64,0.930804646799513,0.6842535342011626,1.2334149106294106,109.0,0.90 to 1.10,no alert
+Actual-to-expected,Age: 65+,1.0296424011784195,0.7229543969220764,1.4170180804573749,84.0,0.90 to 1.10,no alert
+Actual-to-expected,Region: Rural,1.0969175267696327,0.8259115147592656,1.42454072106282,127.0,0.90 to 1.10,no alert
+Actual-to-expected,Region: Urban,0.9963729965681238,0.872933262833861,1.1315487525987051,551.0,0.90 to 1.10,no alert
+Actual-to-expected,Credit score: Under 700,1.0658388422857832,0.8276709176184786,1.348140788322977,158.0,0.90 to 1.10,no alert
+Actual-to-expected,Credit score: 700-749,1.1306203854665406,0.8178114504486217,1.5184738118209433,99.0,0.90 to 1.10,too few claims
+Actual-to-expected,Credit score: 750-799,1.0045271360300478,0.7498363002436002,1.314120156521405,120.0,0.90 to 1.10,no alert
+Actual-to-expected,Credit score: 800-849,0.9294031371900601,0.7378096809335918,1.1532944096757884,188.0,0.90 to 1.10,no alert
+Actual-to-expected,Credit score: 850+,1.0157979356573006,0.7511027273851266,1.339484647463447,113.0,0.90 to 1.10,no alert
+Gini,Whole book,0.5613147930616987,0.5280219780666721,0.590342397918384,678.0,0.535 or more,no alert
+Input drift (PSI),Annual miles (device),0.0012688638782244945,,,,0.25 or less,no alert
+Input drift (PSI),Share of insured days driven,0.0007681746087347743,,,,0.25 or less,no alert
+Input drift (PSI),Days driven per week,0.0008578625151045564,,,,0.25 or less,no alert
+Input drift (PSI),Share of driving on weekends,0.0013794234594071261,,,,0.25 or less,no alert
+Input drift (PSI),Share of driving in rush hour,0.0003026855260531348,,,,0.25 or less,no alert
+Input drift (PSI),Share of time in 2h+ trips,0.0008775496225460031,,,,0.25 or less,no alert
+Input drift (PSI),"Harsh brakes per 1,000 mi",0.0008518203192108141,,,,0.25 or less,no alert
+Input drift (PSI),"Harsh accelerations per 1,000 mi",0.0005277722537617641,,,,0.25 or less,no alert
+Input drift (PSI),"Severe accel/brake events per 1,000 mi",0.00040596500140055035,,,,0.25 or less,no alert
+Input drift (PSI),"Left turns, intensity 10, per 1,000 mi",0.0015763793792751722,,,,0.25 or less,no alert
+Input drift (PSI),"Right turns, intensity 10, per 1,000 mi",0.0011541164163230819,,,,0.25 or less,no alert

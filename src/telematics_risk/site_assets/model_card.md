@@ -66,7 +66,9 @@ The filed model with all its factors, by group (test set, exact 95% Poisson inte
 |---|---|---|---|
 [[group_rows_md]]
 
-[[grp_out_all_cap]] of the [[grp_n]] intervals miss 1.00, and [[grp_family_all]] do after adjusting for [[grp_n]] looks. The small groups have wide intervals, so this shows no evidence of mispricing rather than proof of none.
+[[grp_out_all_cap]] of the [[grp_n]] intervals misses 1.00. The small groups have wide intervals, so this shows no evidence of mispricing rather than proof of none.
+
+**Known gap without credit.** Refit without sex and credit, the filed model under-predicts claims from drivers with credit scores under 700 (A/E [[ae_low_glm_ci]]) and over-predicts for scores of 850 and up ([[ae_high_glm_ci]]). The benchmark's figure under 700 is [[ae_low_gbm_ci]] and the traditional plan's [[ae_low_trad_ci]].
 
 The telematics fields predict sex with an AUC of [[sex_auc_tm]] and explain [[credit_r2_tm]] of the variance in credit score. Removing a column does not remove its proxies, so outcomes need monitoring by group. The filed model's low tier migration is structural, not evidence that it is fairer: its tier depends only on its telematics terms, while the benchmark's tier is a ratio to a traditional plan that itself changes when the factors are removed.
 
@@ -80,12 +82,12 @@ The telematics fields predict sex with an AUC of [[sex_auc_tm]] and explain [[cr
 
 ## Monitoring plan
 
-`python -m telematics_risk.monitor` runs these checks on a period's drivers against the validation sample that set the tiers. The thresholds are a starting point for review, not tuned values.
+`python -m telematics_risk.monitor` runs these checks on a period's drivers against the validation sample that set the tiers. The thresholds are proposed starting points, not tuned values.
 
 | What | Trigger for review |
 |---|---|
 | Actual-to-expected, by tier, sex, age, region and credit | Outside [[mon_ae_lo]] to [[mon_ae_hi]], and the exact Poisson interval, adjusted for the number of cells, excludes 1.00 |
-| Gini of the filed model | Drops by more than [[mon_gini_drop]] from the baseline, with the period's 95% interval below it |
+| Gini of the filed model | Drops by more than [[mon_gini_drop]] from the baseline, and by more than chance explains given both samples |
 | Tier migration at renewal | More than [[mon_migration]] of renewing drivers change tier |
 | Drift in any telematics input | Population stability index above [[mon_psi]], or above what chance gives in a small period |
 | Enrollment mix | Enrolled vs. matched non-enrolled drivers, to measure self-selection (not automated: this data has no non-enrolled drivers) |

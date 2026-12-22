@@ -19,7 +19,7 @@
 
 ## Fairness and regulation
 
-Removing sex and credit score costs the traditional plan [[lost_trad_pct]] of its segmentation, but the telematics model only [[lost_gbm_pct]]. Driving behaviour can replace credit as a rating proxy where states restrict it. Without either factor there is no evidence of mispricing by sex (GBM A/E [[ae_fem_gbm_nosex_ci]] for women, [[ae_male_gbm_nosex_ci]] for men). In the model we would file, [[grp_family_all]] of [[grp_n]] groups by sex, age, region and credit score is out of line once we allow for checking that many. But [[migration]] of drivers change tier, and the telematics fields still predict sex with an AUC of [[sex_auc_tm]]. We should monitor outcomes by group, as the NAIC AI bulletin and Colorado SB21-169 expect.
+Removing sex and credit score costs the traditional plan [[lost_trad_pct]] of its segmentation, but the telematics model only [[lost_gbm_pct]]. So driving data can stand in for credit when *ranking* drivers, but not when pricing the lowest scores: without credit, claims from drivers scoring under 700 run at [[ae_low_glm_ci]] times what the filed model expects. Where a state bans credit, we should plan for that gap. Without either factor there is no evidence of mispricing by sex (GBM A/E [[ae_fem_gbm_nosex_ci]] for women, [[ae_male_gbm_nosex_ci]] for men). With every factor in it, the model we would file has [[grp_family_all]] of [[grp_n]] groups by sex, age, region and credit score out of line. But [[migration]] of drivers change tier, and the telematics fields still predict sex with an AUC of [[sex_auc_tm]]. We should monitor outcomes by group, as the NAIC AI bulletin and Colorado SB21-169 expect.
 
 ## Running it
 

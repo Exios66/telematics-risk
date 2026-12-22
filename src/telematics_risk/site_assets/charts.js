@@ -486,41 +486,31 @@
 
   /* ================= Calibration by driver group ================= */
   function chart9(host) {
-    const V = D.chart9.variants;
-    let ver = host.dataset.ver || "all_factors";
-    const ctl = document.createElement("div"); ctl.className = "controls"; host.appendChild(ctl);
-    ctl.innerHTML = `<span class="ctl-label">Filed model</span>
-      <button type="button" data-g="all_factors">All factors</button>
-      <button type="button" data-g="no_sex_no_credit">Without sex and credit</button>`;
-    const body = document.createElement("div"); host.appendChild(body);
-    const every = Object.values(V).flat().flatMap((r) => [r.lo, r.hi]);
-    const lo = Math.min(...every) * 0.95, hi = Math.max(...every) * 1.05; // one scale for both versions
+    const all = D.chart9.variants.all_factors, none = D.chart9.variants.no_sex_no_credit;
+    const nw = narrowHost(host), rowH = nw ? 48 : 34, sh = nw ? 8 : 0;
+    const vals = [...all, ...none].flatMap((r) => [r.lo, r.hi]), lo = Math.min(...vals) * 0.95, hi = Math.max(...vals) * 1.05;
     /* round ticks in order of usefulness, skipping any closer than 38 px to one already kept */
-    const spaced = (a, b, px) => [1, 0.5, 2, 0.75, 1.5, 1.25, 0.9, 1.1, 0.6, 0.8].filter((v) => v > a && v < b)
-      .reduce((kept, v) => kept.every((k) => Math.abs(Math.log(v / k)) * px / Math.log(b / a) >= 38) ? [...kept, v] : kept, []).map((v) => [v, v]);
-    function draw() {
-      host.dataset.ver = ver; body.innerHTML = "";
-      ctl.querySelectorAll("[data-g]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.g === ver));
-      const rows = V[ver], nw = narrowHost(host), rowH = nw ? 40 : 26, sh = nw ? 7 : 0;
-      const f = frame(body, { width: 720, height: rows.length * rowH + 56, fixedH: true, x: [lo, hi], xlog: true,
-        y: [rows.length - 0.5, -0.5], margin: { l: nw ? 10 : 190, r: nw ? 12 : 16, b: 40, t: 8 }, yticks: [],
-        xlabel: "Actual-to-expected claims (log scale)", xticks: spaced(lo, hi, body.clientWidth < 720 ? body.clientWidth - 22 : 514),
-        aria: "Actual-to-expected claims by driver group" });
-      el("line", { x1: f.x(1), x2: f.x(1), y1: f.py[0], y2: f.py[1], class: "ref" }, f.g);
-      rows.forEach((r, i) => {
-        const cy = f.y(i) + sh, label = `${r.attribute}: ${r.group}`;
-        if (nw) text(f.g, f.px[0], cy - 12, label, "tick halo", "start");
-        else text(f.g, f.px[0] - 10, cy + 4, label, "tick", "end");
-        el("line", { x1: f.x(r.lo), x2: f.x(r.hi), y1: cy, y2: cy, class: "whisker s1" }, f.g);
-        dot(f.g, f.x(r.ae), cy, "s1", 5);
-        hoverTarget(f.g, { x: f.px[0], y: f.y(i) - rowH / 2, width: f.px[1] - f.px[0], height: rowH }, () =>
-          `<b>${label}</b><br>Actual-to-expected ${fmt(r.ae)} [${fmt(r.lo)}, ${fmt(r.hi)}]<br>${r.claims.toLocaleString()} claims, ${r.expected.toFixed(0)} expected, ${r.drivers.toLocaleString()} drivers`);
-      });
-      table(body, ["Group", "Drivers", "Claims", "Expected", "A/E", "95% interval", `Interval adjusted for ${rows.length} groups`], rows.map((r) =>
-        [`${r.attribute}: ${r.group}`, r.drivers.toLocaleString(), r.claims, r.expected.toFixed(1), fmt(r.ae), `${fmt(r.lo)}–${fmt(r.hi)}`, `${fmt(r.family_lo)}–${fmt(r.family_hi)}`]));
-    }
-    ctl.addEventListener("click", (e) => { const b = e.target.closest("[data-g]"); if (b) { ver = b.dataset.g; draw(); } });
-    draw();
+    const px = nw ? host.clientWidth - 22 : 514;
+    const ticks = [1, 0.5, 2, 0.75, 1.5, 1.25, 0.9, 1.1, 0.6].filter((v) => v > lo && v < hi)
+      .reduce((kept, v) => kept.every((k) => Math.abs(Math.log(v / k)) * px / Math.log(hi / lo) >= 38) ? [...kept, v] : kept, []);
+    legend(host, [["s1", "Filed model, all factors", "dot"], ["s2", "Refit without sex and credit", "ring"]]);
+    const f = frame(host, { width: 720, height: all.length * rowH + 56, fixedH: true, x: [lo, hi], xlog: true,
+      y: [all.length - 0.5, -0.5], margin: { l: nw ? 10 : 190, r: nw ? 12 : 16, b: 40, t: 8 }, yticks: [],
+      xlabel: "Actual-to-expected claims (log scale)", xticks: ticks.map((v) => [v, v]), aria: "Actual-to-expected claims by driver group" });
+    el("line", { x1: f.x(1), x2: f.x(1), y1: f.py[0], y2: f.py[1], class: "ref" }, f.g);
+    all.forEach((a, i) => {
+      const b = none[i], cy = f.y(i) + sh, label = `${a.attribute}: ${a.group}`;
+      if (nw) text(f.g, f.px[0], cy - 14, label, "tick halo", "start");
+      else text(f.g, f.px[0] - 10, cy + 4, label, "tick", "end");
+      el("line", { x1: f.x(a.lo), x2: f.x(a.hi), y1: cy - 5, y2: cy - 5, class: "whisker s1" }, f.g);
+      dot(f.g, f.x(a.ae), cy - 5, "s1", 5);
+      el("line", { x1: f.x(b.lo), x2: f.x(b.hi), y1: cy + 6, y2: cy + 6, class: "whisker s2" }, f.g);
+      el("circle", { cx: f.x(b.ae), cy: cy + 6, r: 5, class: "ring s2" }, f.g);
+      hoverTarget(f.g, { x: f.px[0], y: f.y(i) - rowH / 2, width: f.px[1] - f.px[0], height: rowH }, () =>
+        `<b>${label}</b><br><i class="key dot s1"></i>All factors ${fmt(a.ae)} [${fmt(a.lo)}, ${fmt(a.hi)}]<br><i class="key ring s2"></i>Without sex and credit ${fmt(b.ae)} [${fmt(b.lo)}, ${fmt(b.hi)}]<br>${a.claims.toLocaleString()} claims, ${a.drivers.toLocaleString()} drivers`);
+    });
+    table(host, ["Group", "Drivers", "Claims", "A/E, all factors", "95% interval", "A/E without sex and credit", "95% interval"], all.map((a, i) =>
+      [`${a.attribute}: ${a.group}`, a.drivers.toLocaleString(), a.claims, fmt(a.ae), `${fmt(a.lo)}–${fmt(a.hi)}`, fmt(none[i].ae), `${fmt(none[i].lo)}–${fmt(none[i].hi)}`]));
   }
 
   /* ================= Rate a driver: the filed GLM's telematics block ================= */

@@ -138,18 +138,15 @@ def test_note_explains_the_book_median_score(browser, url):
 
 
 @pytest.mark.parametrize("width", [375, 1280])
-def test_group_chart_switches_model_version(browser, url, width):
+def test_group_chart_shows_both_model_versions(browser, url, width):
     page, errors = _open(browser, url, width=width)
     c = '[data-chart="chart9"]'
-    first = page.inner_html(f"{c} svg")
-    assert page.locator(f"{c} svg circle").count() == 15  # one dot per group
-    page.click(f'{c} [data-g="no_sex_no_credit"]')
-    assert page.get_attribute(f'{c} [data-g="no_sex_no_credit"]', "aria-pressed") == "true"
-    assert page.inner_html(f"{c} svg") != first and errors == []
+    assert page.locator(f"{c} svg circle.ring").count() == 15  # one per group and version
+    assert page.locator(f"{c} svg circle").count() == 30 and errors == []
     # axis labels must not run into each other
-    xs = page.eval_on_selector_all(f"{c} svg text", """t => t.filter(e => /^[0-9.]+$/.test(
-        e.textContent)).map(e => e.getBoundingClientRect()).map(r => [r.left, r.right])""")
-    xs.sort()
+    xs = sorted(page.eval_on_selector_all(f"{c} svg text", """t => t.filter(e =>
+        /^[0-9.]+$/.test(e.textContent)).map(e => e.getBoundingClientRect())
+        .map(r => [r.left, r.right])"""))
     assert len(xs) >= 3 and all(a[1] < b[0] for a, b in zip(xs, xs[1:], strict=False))
     page.close()
 

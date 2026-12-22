@@ -3,13 +3,16 @@
   "seed": 20261130,
   "data_sha256": "558a9f7a5d1833a153dcc5f3c32218a4882ead6f3ecaca3338b3cbf4b13610c4",
   "n_boot": 1000,
-  "run_date": "2026-12-01",
+  "run_date": "2026-12-22",
   "versions": {
    "python": "3.13.18",
    "numpy": "2.5.3",
    "pandas": "3.0.5",
    "statsmodels": "0.15.0",
-   "lightgbm": "4.7.0"
+   "lightgbm": "4.7.0",
+   "scikit-learn": "1.10.0",
+   "scipy": "1.18.1",
+   "shap": "0.54.1"
   }
  },
  "data": {
@@ -72,135 +75,135 @@
    "min_data_in_leaf": 300,
    "lambda_l2": 10.0
   },
-  "best_iteration": 2049,
+  "best_iteration": 2076,
   "recalibration": {
-   "intercept": 0.41205688818966,
-   "slope": 1.0146305085352574
+   "intercept": 0.41234688931175706,
+   "slope": 1.0150778362332962
   },
   "ae_before_recalibration": {
-   "tr": 1.0009578360956537,
-   "va": 1.4629596177738349
+   "tr": 1.0009872952885361,
+   "va": 1.4619300669270623
   },
   "test_deciles_before_recalibration": [
    {
     "bin": 1,
-    "policies": 1570,
-    "exposure": 1286.390144,
-    "claims": 4.0,
-    "expected": 0.754058,
-    "actual_freq": 0.003109,
-    "expected_freq": 0.000586,
-    "ae": 5.304631,
-    "actual_freq_lo": 0.000847,
-    "actual_freq_hi": 0.007961
+    "policies": 1556,
+    "exposure": 1286.45859,
+    "claims": 3.0,
+    "expected": 0.771805,
+    "actual_freq": 0.002332,
+    "expected_freq": 0.0006,
+    "ae": 3.88699,
+    "actual_freq_lo": 0.000481,
+    "actual_freq_hi": 0.006815
    },
    {
     "bin": 2,
-    "policies": 1554,
-    "exposure": 1287.548255,
-    "claims": 5.0,
-    "expected": 2.251479,
-    "actual_freq": 0.003883,
-    "expected_freq": 0.001749,
-    "ae": 2.220762,
-    "actual_freq_lo": 0.001261,
-    "actual_freq_hi": 0.009062
+    "policies": 1542,
+    "exposure": 1287.022587,
+    "claims": 7.0,
+    "expected": 2.304163,
+    "actual_freq": 0.005439,
+    "expected_freq": 0.00179,
+    "ae": 3.037979,
+    "actual_freq_lo": 0.002187,
+    "actual_freq_hi": 0.011206
    },
    {
     "bin": 3,
-    "policies": 1566,
-    "exposure": 1286.992471,
+    "policies": 1556,
+    "exposure": 1287.400411,
     "claims": 3.0,
-    "expected": 4.462455,
-    "actual_freq": 0.002331,
-    "expected_freq": 0.003467,
-    "ae": 0.672276,
+    "expected": 4.520676,
+    "actual_freq": 0.00233,
+    "expected_freq": 0.003511,
+    "ae": 0.663617,
     "actual_freq_lo": 0.000481,
-    "actual_freq_hi": 0.006812
+    "actual_freq_hi": 0.00681
    },
    {
     "bin": 4,
-    "policies": 1539,
-    "exposure": 1286.907598,
+    "policies": 1540,
+    "exposure": 1286.863792,
     "claims": 7.0,
-    "expected": 7.535023,
-    "actual_freq": 0.005439,
-    "expected_freq": 0.005855,
-    "ae": 0.928995,
+    "expected": 7.620851,
+    "actual_freq": 0.00544,
+    "expected_freq": 0.005922,
+    "ae": 0.918533,
     "actual_freq_lo": 0.002187,
-    "actual_freq_hi": 0.011207
+    "actual_freq_hi": 0.011208
    },
    {
     "bin": 5,
     "policies": 1543,
-    "exposure": 1287.058179,
+    "exposure": 1286.447639,
     "claims": 14.0,
-    "expected": 11.996793,
-    "actual_freq": 0.010878,
-    "expected_freq": 0.009321,
-    "ae": 1.166979,
-    "actual_freq_lo": 0.005947,
-    "actual_freq_hi": 0.018251
+    "expected": 12.097484,
+    "actual_freq": 0.010883,
+    "expected_freq": 0.009404,
+    "ae": 1.157265,
+    "actual_freq_lo": 0.00595,
+    "actual_freq_hi": 0.018259
    },
    {
     "bin": 6,
-    "policies": 1528,
-    "exposure": 1286.704997,
-    "claims": 23.0,
-    "expected": 18.726614,
-    "actual_freq": 0.017875,
-    "expected_freq": 0.014554,
-    "ae": 1.228199,
-    "actual_freq_lo": 0.011331,
-    "actual_freq_hi": 0.026821
+    "policies": 1530,
+    "exposure": 1287.802875,
+    "claims": 18.0,
+    "expected": 18.778933,
+    "actual_freq": 0.013977,
+    "expected_freq": 0.014582,
+    "ae": 0.958521,
+    "actual_freq_lo": 0.008284,
+    "actual_freq_hi": 0.02209
    },
    {
     "bin": 7,
-    "policies": 1489,
-    "exposure": 1286.554415,
-    "claims": 42.0,
-    "expected": 28.756601,
-    "actual_freq": 0.032645,
-    "expected_freq": 0.022352,
-    "ae": 1.460534,
-    "actual_freq_lo": 0.023528,
-    "actual_freq_hi": 0.044127
+    "policies": 1494,
+    "exposure": 1286.217659,
+    "claims": 47.0,
+    "expected": 28.836363,
+    "actual_freq": 0.036541,
+    "expected_freq": 0.02242,
+    "ae": 1.629887,
+    "actual_freq_lo": 0.026849,
+    "actual_freq_hi": 0.048592
    },
    {
     "bin": 8,
-    "policies": 1440,
-    "exposure": 1286.924025,
-    "claims": 45.0,
-    "expected": 44.517486,
-    "actual_freq": 0.034967,
-    "expected_freq": 0.034592,
-    "ae": 1.010839,
-    "actual_freq_lo": 0.025505,
-    "actual_freq_hi": 0.046789
+    "policies": 1451,
+    "exposure": 1287.794661,
+    "claims": 48.0,
+    "expected": 45.13624,
+    "actual_freq": 0.037273,
+    "expected_freq": 0.035049,
+    "ae": 1.063447,
+    "actual_freq_lo": 0.027482,
+    "actual_freq_hi": 0.049419
    },
    {
     "bin": 9,
-    "policies": 1405,
-    "exposure": 1287.378508,
-    "claims": 117.0,
-    "expected": 76.007876,
-    "actual_freq": 0.090882,
-    "expected_freq": 0.059041,
-    "ae": 1.539314,
-    "actual_freq_lo": 0.075162,
-    "actual_freq_hi": 0.10892
+    "policies": 1411,
+    "exposure": 1286.89117,
+    "claims": 105.0,
+    "expected": 76.516284,
+    "actual_freq": 0.081592,
+    "expected_freq": 0.059458,
+    "ae": 1.372257,
+    "actual_freq_lo": 0.066734,
+    "actual_freq_hi": 0.098772
    },
    {
     "bin": 10,
-    "policies": 1366,
-    "exposure": 1287.603012,
-    "claims": 418.0,
-    "expected": 272.848905,
-    "actual_freq": 0.324634,
-    "expected_freq": 0.211905,
-    "ae": 1.531983,
-    "actual_freq_lo": 0.294255,
-    "actual_freq_hi": 0.357298
+    "policies": 1377,
+    "exposure": 1287.162218,
+    "claims": 426.0,
+    "expected": 271.890731,
+    "actual_freq": 0.330961,
+    "expected_freq": 0.211233,
+    "ae": 1.566806,
+    "actual_freq_lo": 0.300275,
+    "actual_freq_hi": 0.363932
    }
   ],
   "monotone": {
@@ -220,62 +223,70 @@
    "Accel.14miles": 1
   }
  },
+ "gbm_traditional": {
+  "params": {
+   "num_leaves": 31,
+   "min_data_in_leaf": 300,
+   "lambda_l2": 10.0
+  },
+  "best_iteration": 756
+ },
  "glm_interactions": {
   "terms": [
-   "Annual_pct_driven:tm_log_annual_miles",
-   "Car_age:Annual_pct_driven",
-   "Annual_pct_driven:Avgdays_week"
+   "Car_age:tm_days_driven_share",
+   "tm_days_driven_share:Avgdays_week",
+   "Credit_score:tm_days_driven_share"
   ],
   "top_pairs": [
    {
-    "a": "Annual.pct.driven",
-    "b": "tm_annual_miles",
-    "strength": 0.052168
-   },
-   {
     "a": "policy_term",
     "b": "Accel.06miles",
-    "strength": 0.047399
+    "strength": 0.051101
    },
    {
     "a": "Car.age",
-    "b": "Annual.pct.driven",
-    "strength": 0.043707
+    "b": "tm_days_driven_share",
+    "strength": 0.04762
    },
    {
-    "a": "Annual.pct.driven",
+    "a": "tm_days_driven_share",
     "b": "Avgdays.week",
-    "strength": 0.041376
+    "strength": 0.046379
+   },
+   {
+    "a": "policy_term",
+    "b": "tm_days_driven_share",
+    "strength": 0.041346
+   },
+   {
+    "a": "tm_days_driven_share",
+    "b": "Pct.drive.rush am",
+    "strength": 0.0384
+   },
+   {
+    "a": "tm_days_driven_share",
+    "b": "Pct.drive.rush pm",
+    "strength": 0.037953
    },
    {
     "a": "Pct.drive.thr",
     "b": "Pct.drive.rush am",
-    "strength": 0.039009
+    "strength": 0.03648
    },
    {
-    "a": "Annual.pct.driven",
-    "b": "Pct.drive.sat",
-    "strength": 0.037568
-   },
-   {
-    "a": "Annual.pct.driven",
-    "b": "Pct.drive.rush pm",
-    "strength": 0.034911
-   },
-   {
-    "a": "Car.age",
-    "b": "Pct.drive.rush am",
-    "strength": 0.033862
-   },
-   {
-    "a": "Annual.pct.driven",
-    "b": "Left.turn.intensity08",
-    "strength": 0.033782
+    "a": "Pct.drive.tue",
+    "b": "Pct.drive.sun",
+    "strength": 0.035043
    },
    {
     "a": "Credit.score",
-    "b": "Annual.pct.driven",
-    "strength": 0.032813
+    "b": "tm_days_driven_share",
+    "strength": 0.033652
+   },
+   {
+    "a": "Territory",
+    "b": "tm_days_driven_share",
+    "strength": 0.033616
    }
   ]
  },
@@ -292,80 +303,101 @@
    "n_params": 79
   },
   "glm_telematics": {
-   "poisson_deviance": 0.2274,
-   "gini": 0.5604,
-   "gini_lo": 0.5274,
-   "gini_hi": 0.5938,
-   "normalized_gini": 0.5852,
-   "ae": 1.0136,
+   "poisson_deviance": 0.2271,
+   "gini": 0.5613,
+   "gini_lo": 0.528,
+   "gini_hi": 0.5947,
+   "normalized_gini": 0.5862,
+   "ae": 1.0137,
    "auc_any_claim": 0.8014,
    "label": "GLM, traditional + telematics",
    "n_params": 105
   },
   "glm_interactions": {
-   "poisson_deviance": 0.2261,
-   "gini": 0.5673,
-   "gini_lo": 0.5347,
-   "gini_hi": 0.6002,
-   "normalized_gini": 0.5924,
-   "ae": 1.0129,
-   "auc_any_claim": 0.8046,
+   "poisson_deviance": 0.2266,
+   "gini": 0.564,
+   "gini_lo": 0.5302,
+   "gini_hi": 0.5968,
+   "normalized_gini": 0.589,
+   "ae": 1.0117,
+   "auc_any_claim": 0.8029,
    "label": "GLM + top GBM interactions",
    "n_params": 108
   },
+  "gbm_traditional": {
+   "poisson_deviance": 0.2612,
+   "gini": 0.3378,
+   "gini_lo": 0.2929,
+   "gini_hi": 0.3803,
+   "normalized_gini": 0.3528,
+   "ae": 0.9866,
+   "auc_any_claim": 0.6967,
+   "label": "LightGBM, traditional factors",
+   "n_params": null
+  },
   "gbm_curated": {
-   "poisson_deviance": 0.1906,
-   "gini": 0.6949,
-   "gini_lo": 0.6689,
-   "gini_hi": 0.7216,
-   "normalized_gini": 0.7257,
-   "ae": 0.9708,
-   "auc_any_claim": 0.8673,
+   "poisson_deviance": 0.1904,
+   "gini": 0.6962,
+   "gini_lo": 0.6703,
+   "gini_hi": 0.7225,
+   "normalized_gini": 0.727,
+   "ae": 0.9763,
+   "auc_any_claim": 0.8671,
    "label": "LightGBM, GLM's curated features",
    "n_params": null
   },
   "gbm": {
-   "poisson_deviance": 0.1734,
-   "gini": 0.7422,
-   "gini_lo": 0.7164,
-   "gini_hi": 0.7672,
-   "normalized_gini": 0.7751,
-   "ae": 0.9904,
-   "auc_any_claim": 0.8921,
+   "poisson_deviance": 0.1738,
+   "gini": 0.7415,
+   "gini_lo": 0.7148,
+   "gini_hi": 0.766,
+   "normalized_gini": 0.7743,
+   "ae": 0.9899,
+   "auc_any_claim": 0.8912,
    "label": "LightGBM, all telematics fields",
    "n_params": null
   }
  },
  "gini_lift": {
   "glm_telematics_vs_glm_traditional": {
-   "delta_gini": 0.2768,
-   "lo": 0.244,
-   "hi": 0.3103
+   "delta_gini": 0.2777,
+   "lo": 0.2449,
+   "hi": 0.3111
   },
   "gbm_vs_glm_traditional": {
-   "delta_gini": 0.4586,
-   "lo": 0.4214,
-   "hi": 0.4954
+   "delta_gini": 0.4578,
+   "lo": 0.4194,
+   "hi": 0.4957
   },
   "gbm_vs_glm_telematics": {
-   "delta_gini": 0.1818,
-   "lo": 0.1535,
-   "hi": 0.2085
+   "delta_gini": 0.1801,
+   "lo": 0.1521,
+   "hi": 0.2075
   },
   "glm_interactions_vs_glm_telematics": {
-   "delta_gini": 0.0068,
-   "lo": 0.0014,
-   "hi": 0.0122
+   "delta_gini": 0.0027,
+   "lo": -0.0016,
+   "hi": 0.0074
   },
   "gbm_curated_vs_glm_telematics": {
-   "delta_gini": 0.1345,
-   "lo": 0.1072,
-   "hi": 0.1591
+   "delta_gini": 0.1348,
+   "lo": 0.1088,
+   "hi": 0.1599
   },
   "gbm_vs_gbm_curated": {
-   "delta_gini": 0.0473,
-   "lo": 0.0343,
-   "hi": 0.0624
+   "delta_gini": 0.0453,
+   "lo": 0.0311,
+   "hi": 0.0607
+  },
+  "gbm_vs_gbm_traditional": {
+   "delta_gini": 0.4037,
+   "lo": 0.3666,
+   "hi": 0.4453
+  },
+  "gbm_traditional_vs_glm_traditional": {
+   "delta_gini": 0.0542,
+   "lo": 0.0275,
+   "hi": 0.0792
   }
  },
  "severity": {
@@ -376,9 +408,9 @@
    "constant": 1.347,
    "gamma_glm": 1.232,
    "gamma_glm_telematics": 1.19,
-   "gamma_gbm": 1.029
+   "gamma_gbm": 1.068
   },
-  "gbm_best_iteration": 1486,
+  "gbm_best_iteration": 568,
   "paid_claim_share_train": 0.9091
  },
  "pure_premium": {
@@ -392,27 +424,27 @@
   },
   "telematics_glm": {
    "gini": [
-    0.6205367106009887,
-    0.5619810557779173,
-    0.672243657839907
+    0.6200184989831043,
+    0.5606470339148345,
+    0.6714766821020225
    ],
-   "loss_to_premium": 0.9382
+   "loss_to_premium": 0.9383
   },
   "telematics_gbm": {
    "gini": [
-    0.7759977387931465,
-    0.7279642145768425,
-    0.8157610220506314
+    0.7731289297397719,
+    0.725341086809338,
+    0.8135612442433625
    ],
-   "loss_to_premium": 0.8473
+   "loss_to_premium": 0.8556
   }
  },
  "tiers": {
   "edges": [
-   0.0904,
-   0.2655,
-   0.6018,
-   1.2948
+   0.0945,
+   0.275,
+   0.6045,
+   1.3165
   ],
   "quantiles": [
    0.2,
@@ -423,15 +455,15 @@
   "credibility": {
    "estimator": "buhlmann_straub_nonparametric",
    "complement": "model_predicted_factor",
-   "epv": 1.1522,
-   "vhm": 0.0262,
-   "k": 43.9169,
+   "epv": 1.0073,
+   "vhm": 0.0279,
+   "k": 36.0722,
    "z": {
-    "1": 0.1226,
-    "2": 0.3419,
-    "3": 0.5575,
-    "4": 0.7301,
-    "5": 0.9174
+    "1": 0.1491,
+    "2": 0.3999,
+    "3": 0.6074,
+    "4": 0.7677,
+    "5": 0.9309
    },
    "lf_standard_claims": 1082
   },
@@ -447,42 +479,42 @@
      "1": 0.7,
      "2": 0.7,
      "3": 0.7,
-     "4": 0.75,
+     "4": 0.8,
      "5": 1.25
     },
     "uncredible_factors": {
      "1": 0.7,
      "2": 0.7,
      "3": 0.7,
-     "4": 0.7,
+     "4": 0.75,
      "5": 1.25
     },
-    "premium_change": -0.1758,
-    "off_balance": 1.2133,
+    "premium_change": -0.1672,
+    "off_balance": 1.2008,
     "effective_factors": {
-     "1": 0.8493,
-     "2": 0.8493,
-     "3": 0.8493,
-     "4": 0.91,
-     "5": 1.5166
+     "1": 0.8406,
+     "2": 0.8406,
+     "3": 0.8406,
+     "4": 0.9607,
+     "5": 1.501
     },
-    "share_discounted": 0.8057,
-    "share_surcharged": 0.1943,
-    "loss_ratio_spread_before": 3.62,
-    "loss_ratio_spread_after": 2.3585,
+    "share_discounted": 0.8033,
+    "share_surcharged": 0.1967,
+    "loss_ratio_spread_before": 3.5551,
+    "loss_ratio_spread_after": 2.3313,
     "relative_loss_ratio_before": {
-     "1": 0.0548,
-     "2": 0.1736,
-     "3": 0.3869,
-     "4": 0.6105,
-     "5": 3.6748
+     "1": 0.071,
+     "2": 0.1636,
+     "3": 0.3342,
+     "4": 0.7493,
+     "5": 3.6261
     },
     "relative_loss_ratio_after": {
-     "1": 0.0645,
-     "2": 0.2044,
-     "3": 0.4556,
-     "4": 0.6709,
-     "5": 2.423
+     "1": 0.0844,
+     "2": 0.1947,
+     "3": 0.3976,
+     "4": 0.7799,
+     "5": 2.4158
     }
    },
    "discount_only": {
@@ -496,42 +528,42 @@
      "1": 0.7,
      "2": 0.7,
      "3": 0.7,
-     "4": 0.75,
+     "4": 0.8,
      "5": 1.0
     },
     "uncredible_factors": {
      "1": 0.7,
      "2": 0.7,
      "3": 0.7,
-     "4": 0.7,
+     "4": 0.75,
      "5": 1.0
     },
-    "premium_change": -0.228,
-    "off_balance": 1.2953,
+    "premium_change": -0.2187,
+    "off_balance": 1.28,
     "effective_factors": {
-     "1": 0.9067,
-     "2": 0.9067,
-     "3": 0.9067,
-     "4": 0.9715,
-     "5": 1.2953
+     "1": 0.896,
+     "2": 0.896,
+     "3": 0.896,
+     "4": 1.024,
+     "5": 1.28
     },
-    "share_discounted": 0.8057,
+    "share_discounted": 0.8033,
     "share_surcharged": 0.0,
-    "loss_ratio_spread_before": 3.62,
-    "loss_ratio_spread_after": 2.7766,
+    "loss_ratio_spread_before": 3.5551,
+    "loss_ratio_spread_after": 2.7537,
     "relative_loss_ratio_before": {
-     "1": 0.0548,
-     "2": 0.1736,
-     "3": 0.3869,
-     "4": 0.6105,
-     "5": 3.6748
+     "1": 0.071,
+     "2": 0.1636,
+     "3": 0.3342,
+     "4": 0.7493,
+     "5": 3.6261
     },
     "relative_loss_ratio_after": {
-     "1": 0.0604,
-     "2": 0.1914,
-     "3": 0.4267,
-     "4": 0.6284,
-     "5": 2.837
+     "1": 0.0792,
+     "2": 0.1826,
+     "3": 0.373,
+     "4": 0.7317,
+     "5": 2.8329
     }
    }
   },
@@ -540,18 +572,18 @@
     "tier": 1,
     "name": "Tier 1",
     "policies": 3000,
-    "exposure": 2663.2909,
+    "exposure": 2679.5921,
     "claims": 3.0,
-    "trad_expected": 145.5505,
-    "full_expected": 6.134,
+    "trad_expected": 146.3864,
+    "full_expected": 6.3194,
     "losses": 3099.7982,
     "share_drivers": 0.2,
     "actual_freq": 0.0011,
-    "trad_freq": 0.0547,
-    "indicated_factor": 0.02,
-    "predicted_factor": 0.0409,
-    "Z_bs": 0.1226,
-    "credible_factor": 0.0384,
+    "trad_freq": 0.0546,
+    "indicated_factor": 0.0199,
+    "predicted_factor": 0.0419,
+    "Z_bs": 0.1491,
+    "credible_factor": 0.0386,
     "Z_lf": 0.0527,
     "lf_factor": 0.9484
    },
@@ -559,96 +591,96 @@
     "tier": 2,
     "name": "Tier 2",
     "policies": 3000,
-    "exposure": 2549.5414,
+    "exposure": 2571.2635,
     "claims": 27.0,
-    "trad_expected": 131.0576,
-    "full_expected": 22.8202,
-    "losses": 92833.9573,
+    "trad_expected": 133.9475,
+    "full_expected": 24.0342,
+    "losses": 100441.5568,
     "share_drivers": 0.2,
-    "actual_freq": 0.0106,
-    "trad_freq": 0.0514,
-    "indicated_factor": 0.2,
-    "predicted_factor": 0.169,
-    "Z_bs": 0.3419,
-    "credible_factor": 0.1796,
+    "actual_freq": 0.0105,
+    "trad_freq": 0.0521,
+    "indicated_factor": 0.1957,
+    "predicted_factor": 0.1742,
+    "Z_bs": 0.3999,
+    "credible_factor": 0.1828,
     "Z_lf": 0.158,
-    "lf_factor": 0.8736
+    "lf_factor": 0.8729
    },
    {
     "tier": 3,
     "name": "Tier 3",
     "policies": 3000,
-    "exposure": 2538.872,
-    "claims": 45.0,
-    "trad_expected": 130.1533,
-    "full_expected": 55.3378,
-    "losses": 150259.5579,
+    "exposure": 2527.6769,
+    "claims": 41.0,
+    "trad_expected": 129.4372,
+    "full_expected": 55.8186,
+    "losses": 154146.6448,
     "share_drivers": 0.2,
-    "actual_freq": 0.0177,
-    "trad_freq": 0.0513,
-    "indicated_factor": 0.3356,
-    "predicted_factor": 0.4128,
-    "Z_bs": 0.5575,
-    "credible_factor": 0.3698,
-    "Z_lf": 0.2039,
-    "lf_factor": 0.8645
+    "actual_freq": 0.0162,
+    "trad_freq": 0.0512,
+    "indicated_factor": 0.3075,
+    "predicted_factor": 0.4186,
+    "Z_bs": 0.6074,
+    "credible_factor": 0.3511,
+    "Z_lf": 0.1947,
+    "lf_factor": 0.8652
    },
    {
     "tier": 4,
     "name": "Tier 4",
     "policies": 3000,
-    "exposure": 2549.1417,
-    "claims": 92.0,
-    "trad_expected": 128.3651,
-    "full_expected": 118.824,
-    "losses": 357862.5605,
+    "exposure": 2539.0418,
+    "claims": 97.0,
+    "trad_expected": 127.2495,
+    "full_expected": 119.2317,
+    "losses": 341761.2319,
     "share_drivers": 0.2,
-    "actual_freq": 0.0361,
-    "trad_freq": 0.0504,
-    "indicated_factor": 0.6958,
-    "predicted_factor": 0.8986,
-    "Z_bs": 0.7301,
-    "credible_factor": 0.7505,
-    "Z_lf": 0.2916,
-    "lf_factor": 0.9113
+    "actual_freq": 0.0382,
+    "trad_freq": 0.0501,
+    "indicated_factor": 0.74,
+    "predicted_factor": 0.9096,
+    "Z_bs": 0.7677,
+    "credible_factor": 0.7794,
+    "Z_lf": 0.2994,
+    "lf_factor": 0.9222
    },
    {
     "tier": 5,
     "name": "Tier 5",
     "policies": 3000,
-    "exposure": 2592.8268,
-    "claims": 524.0,
-    "trad_expected": 135.692,
-    "full_expected": 487.8841,
-    "losses": 1552152.7978,
+    "exposure": 2576.0986,
+    "claims": 523.0,
+    "trad_expected": 133.7978,
+    "full_expected": 485.5962,
+    "losses": 1556759.44,
     "share_drivers": 0.2,
-    "actual_freq": 0.2021,
-    "trad_freq": 0.0523,
-    "indicated_factor": 3.7489,
-    "predicted_factor": 3.4905,
-    "Z_bs": 0.9174,
-    "credible_factor": 3.7276,
-    "Z_lf": 0.6959,
-    "lf_factor": 2.913
+    "actual_freq": 0.203,
+    "trad_freq": 0.0519,
+    "indicated_factor": 3.7947,
+    "predicted_factor": 3.5233,
+    "Z_bs": 0.9309,
+    "credible_factor": 3.776,
+    "Z_lf": 0.6952,
+    "lf_factor": 2.943
    }
   ],
   "test": [
    {
     "tier": 1,
     "name": "Tier 1",
-    "policies": 3000,
-    "exposure": 2672.9829,
-    "claims": 8.0,
-    "trad_expected": 145.5116,
-    "full_expected": 6.1191,
-    "losses": 23337.1218,
-    "share_drivers": 0.2,
-    "actual_freq": 0.003,
-    "trad_freq": 0.0544,
-    "indicated_factor": 0.054,
-    "predicted_factor": 0.0409,
-    "Z_bs": 0.1226,
-    "credible_factor": 0.0384,
+    "policies": 3036,
+    "exposure": 2726.2971,
+    "claims": 11.0,
+    "trad_expected": 148.9368,
+    "full_expected": 6.4349,
+    "losses": 30835.6045,
+    "share_drivers": 0.2024,
+    "actual_freq": 0.004,
+    "trad_freq": 0.0546,
+    "indicated_factor": 0.0726,
+    "predicted_factor": 0.042,
+    "Z_bs": 0.1491,
+    "credible_factor": 0.0386,
     "Z_lf": 0.0527,
     "lf_factor": 0.9484
    },
@@ -656,86 +688,86 @@
     "tier": 2,
     "name": "Tier 2",
     "policies": 3061,
-    "exposure": 2609.8234,
-    "claims": 12.0,
-    "trad_expected": 133.5818,
-    "full_expected": 22.9414,
-    "losses": 65334.1966,
+    "exposure": 2630.6639,
+    "claims": 14.0,
+    "trad_expected": 134.839,
+    "full_expected": 24.0957,
+    "losses": 62151.9255,
     "share_drivers": 0.2041,
-    "actual_freq": 0.0046,
-    "trad_freq": 0.0512,
-    "indicated_factor": 0.0883,
-    "predicted_factor": 0.1671,
-    "Z_bs": 0.3419,
-    "credible_factor": 0.1796,
+    "actual_freq": 0.0053,
+    "trad_freq": 0.0513,
+    "indicated_factor": 0.102,
+    "predicted_factor": 0.1738,
+    "Z_bs": 0.3999,
+    "credible_factor": 0.1828,
     "Z_lf": 0.158,
-    "lf_factor": 0.8736
+    "lf_factor": 0.8729
    },
    {
     "tier": 3,
     "name": "Tier 3",
-    "policies": 3002,
-    "exposure": 2513.1061,
-    "claims": 50.0,
-    "trad_expected": 125.7251,
-    "full_expected": 54.4794,
-    "losses": 138873.5292,
-    "share_drivers": 0.2001,
-    "actual_freq": 0.0199,
-    "trad_freq": 0.05,
-    "indicated_factor": 0.3908,
-    "predicted_factor": 0.4217,
-    "Z_bs": 0.5575,
-    "credible_factor": 0.3698,
-    "Z_lf": 0.2039,
-    "lf_factor": 0.8645
+    "policies": 2877,
+    "exposure": 2401.9849,
+    "claims": 39.0,
+    "trad_expected": 119.183,
+    "full_expected": 52.1786,
+    "losses": 113267.6136,
+    "share_drivers": 0.1918,
+    "actual_freq": 0.0162,
+    "trad_freq": 0.0496,
+    "indicated_factor": 0.3216,
+    "predicted_factor": 0.4259,
+    "Z_bs": 0.6074,
+    "credible_factor": 0.3511,
+    "Z_lf": 0.1947,
+    "lf_factor": 0.8652
    },
    {
     "tier": 4,
     "name": "Tier 4",
-    "policies": 3023,
-    "exposure": 2543.0609,
-    "claims": 101.0,
-    "trad_expected": 127.1435,
-    "full_expected": 118.3827,
-    "losses": 220396.6171,
-    "share_drivers": 0.2015,
-    "actual_freq": 0.0397,
-    "trad_freq": 0.05,
-    "indicated_factor": 0.7806,
-    "predicted_factor": 0.9062,
-    "Z_bs": 0.7301,
-    "credible_factor": 0.7505,
-    "Z_lf": 0.2916,
-    "lf_factor": 0.9113
+    "policies": 3075,
+    "exposure": 2581.5003,
+    "claims": 111.0,
+    "trad_expected": 130.0331,
+    "full_expected": 121.5504,
+    "losses": 280554.9094,
+    "share_drivers": 0.205,
+    "actual_freq": 0.043,
+    "trad_freq": 0.0504,
+    "indicated_factor": 0.8388,
+    "predicted_factor": 0.9093,
+    "Z_bs": 0.7677,
+    "credible_factor": 0.7794,
+    "Z_lf": 0.2994,
+    "lf_factor": 0.9222
    },
    {
     "tier": 5,
     "name": "Tier 5",
-    "policies": 2914,
-    "exposure": 2531.0883,
-    "claims": 507.0,
-    "trad_expected": 134.2948,
-    "full_expected": 482.6538,
-    "losses": 1475937.4841,
-    "share_drivers": 0.1943,
-    "actual_freq": 0.2003,
-    "trad_freq": 0.0531,
-    "indicated_factor": 3.7099,
-    "predicted_factor": 3.4978,
-    "Z_bs": 0.9174,
-    "credible_factor": 3.7276,
-    "Z_lf": 0.6959,
-    "lf_factor": 2.913
+    "policies": 2951,
+    "exposure": 2529.6153,
+    "claims": 503.0,
+    "trad_expected": 133.2649,
+    "full_expected": 480.6623,
+    "losses": 1437068.8958,
+    "share_drivers": 0.1967,
+    "actual_freq": 0.1988,
+    "trad_freq": 0.0527,
+    "indicated_factor": 3.7091,
+    "predicted_factor": 3.5085,
+    "Z_bs": 0.9309,
+    "credible_factor": 3.776,
+    "Z_lf": 0.6952,
+    "lf_factor": 2.943
    }
   ]
  },
  "glm_tiers": {
   "edges": [
-   0.1977,
-   0.4983,
-   0.9242,
-   1.5244
+   0.2037,
+   0.5345,
+   1.0035,
+   1.6346
   ],
   "quantiles": [
    0.2,
@@ -746,15 +778,15 @@
   "credibility": {
    "estimator": "buhlmann_straub_nonparametric",
    "complement": "model_predicted_factor",
-   "epv": 1.1087,
-   "vhm": 0.0109,
-   "k": 101.3361,
+   "epv": 1.1009,
+   "vhm": 0.016,
+   "k": 68.8868,
    "z": {
-    "1": 0.1232,
-    "2": 0.3101,
-    "3": 0.4707,
-    "4": 0.6102,
-    "5": 0.7812
+    "1": 0.181,
+    "2": 0.4194,
+    "3": 0.5924,
+    "4": 0.709,
+    "5": 0.8303
    },
    "lf_standard_claims": 1082
   },
@@ -769,43 +801,43 @@
     "factors": {
      "1": 0.7,
      "2": 0.7,
-     "3": 0.7,
-     "4": 1.15,
+     "3": 0.75,
+     "4": 1.2,
      "5": 1.25
     },
     "uncredible_factors": {
      "1": 0.7,
      "2": 0.7,
      "3": 0.7,
-     "4": 1.05,
+     "4": 1.15,
      "5": 1.25
     },
-    "premium_change": -0.0794,
-    "off_balance": 1.0863,
+    "premium_change": -0.0756,
+    "off_balance": 1.0817,
     "effective_factors": {
-     "1": 0.7604,
-     "2": 0.7604,
-     "3": 0.7604,
-     "4": 1.2492,
-     "5": 1.3579
+     "1": 0.7572,
+     "2": 0.7572,
+     "3": 0.8113,
+     "4": 1.2981,
+     "5": 1.3522
     },
-    "share_discounted": 0.599,
-    "share_surcharged": 0.401,
-    "loss_ratio_spread_before": 2.1673,
-    "loss_ratio_spread_after": 1.4779,
+    "share_discounted": 0.5991,
+    "share_surcharged": 0.4009,
+    "loss_ratio_spread_before": 2.1934,
+    "loss_ratio_spread_after": 1.5092,
     "relative_loss_ratio_before": {
-     "1": 0.2043,
-     "2": 0.2944,
-     "3": 0.663,
-     "4": 1.0782,
-     "5": 2.3716
+     "1": 0.1943,
+     "2": 0.3189,
+     "3": 0.8237,
+     "4": 1.1815,
+     "5": 2.3877
     },
     "relative_loss_ratio_after": {
-     "1": 0.2687,
-     "2": 0.3872,
-     "3": 0.872,
-     "4": 0.863,
-     "5": 1.7466
+     "1": 0.2566,
+     "2": 0.4212,
+     "3": 1.0153,
+     "4": 0.9102,
+     "5": 1.7658
     }
    },
    "discount_only": {
@@ -818,7 +850,7 @@
     "factors": {
      "1": 0.7,
      "2": 0.7,
-     "3": 0.7,
+     "3": 0.75,
      "4": 1.0,
      "5": 1.0
     },
@@ -829,32 +861,32 @@
      "4": 1.0,
      "5": 1.0
     },
-    "premium_change": -0.1695,
-    "off_balance": 1.2041,
+    "premium_change": -0.1684,
+    "off_balance": 1.2024,
     "effective_factors": {
-     "1": 0.8429,
-     "2": 0.8429,
-     "3": 0.8429,
-     "4": 1.2041,
-     "5": 1.2041
+     "1": 0.8417,
+     "2": 0.8417,
+     "3": 0.9018,
+     "4": 1.2024,
+     "5": 1.2024
     },
-    "share_discounted": 0.599,
+    "share_discounted": 0.5991,
     "share_surcharged": 0.0,
-    "loss_ratio_spread_before": 2.1673,
-    "loss_ratio_spread_after": 1.7272,
+    "loss_ratio_spread_before": 2.1934,
+    "loss_ratio_spread_after": 1.7548,
     "relative_loss_ratio_before": {
-     "1": 0.2043,
-     "2": 0.2944,
-     "3": 0.663,
-     "4": 1.0782,
-     "5": 2.3716
+     "1": 0.1943,
+     "2": 0.3189,
+     "3": 0.8237,
+     "4": 1.1815,
+     "5": 2.3877
     },
     "relative_loss_ratio_after": {
-     "1": 0.2424,
-     "2": 0.3493,
-     "3": 0.7866,
-     "4": 0.8954,
-     "5": 1.9696
+     "1": 0.2309,
+     "2": 0.3789,
+     "3": 0.9133,
+     "4": 0.9826,
+     "5": 1.9857
     }
    }
   },
@@ -863,203 +895,595 @@
     "tier": 1,
     "name": "Tier 1",
     "policies": 3000,
-    "exposure": 2684.2628,
+    "exposure": 2745.8809,
     "claims": 11.0,
-    "trad_expected": 136.7868,
-    "full_expected": 14.2397,
+    "trad_expected": 142.21,
+    "full_expected": 15.225,
     "losses": 78669.0917,
     "share_drivers": 0.2,
-    "actual_freq": 0.0041,
-    "trad_freq": 0.051,
-    "indicated_factor": 0.0781,
-    "predicted_factor": 0.1042,
-    "Z_bs": 0.1232,
-    "credible_factor": 0.101,
+    "actual_freq": 0.004,
+    "trad_freq": 0.0518,
+    "indicated_factor": 0.0751,
+    "predicted_factor": 0.1072,
+    "Z_bs": 0.181,
+    "credible_factor": 0.1014,
     "Z_lf": 0.1008,
-    "lf_factor": 0.907
+    "lf_factor": 0.9067
    },
    {
     "tier": 2,
     "name": "Tier 2",
     "policies": 3000,
-    "exposure": 2571.8385,
-    "claims": 43.0,
-    "trad_expected": 128.0493,
-    "full_expected": 45.5536,
-    "losses": 99830.8909,
+    "exposure": 2629.9548,
+    "claims": 48.0,
+    "trad_expected": 133.9834,
+    "full_expected": 49.7656,
+    "losses": 119105.0668,
     "share_drivers": 0.2,
-    "actual_freq": 0.0167,
-    "trad_freq": 0.0498,
-    "indicated_factor": 0.326,
-    "predicted_factor": 0.356,
-    "Z_bs": 0.3101,
-    "credible_factor": 0.3467,
-    "Z_lf": 0.1994,
-    "lf_factor": 0.8656
+    "actual_freq": 0.0183,
+    "trad_freq": 0.0509,
+    "indicated_factor": 0.3478,
+    "predicted_factor": 0.3718,
+    "Z_bs": 0.4194,
+    "credible_factor": 0.3618,
+    "Z_lf": 0.2106,
+    "lf_factor": 0.8626
    },
    {
     "tier": 3,
     "name": "Tier 3",
     "policies": 3000,
-    "exposure": 2459.0034,
-    "claims": 83.0,
-    "trad_expected": 121.9672,
-    "full_expected": 90.1195,
-    "losses": 342822.5057,
+    "exposure": 2517.1116,
+    "claims": 92.0,
+    "trad_expected": 126.943,
+    "full_expected": 100.0998,
+    "losses": 350507.1865,
     "share_drivers": 0.2,
-    "actual_freq": 0.0338,
-    "trad_freq": 0.0496,
-    "indicated_factor": 0.6606,
-    "predicted_factor": 0.7395,
-    "Z_bs": 0.4707,
-    "credible_factor": 0.7024,
-    "Z_lf": 0.277,
-    "lf_factor": 0.906
+    "actual_freq": 0.0365,
+    "trad_freq": 0.0504,
+    "indicated_factor": 0.7036,
+    "predicted_factor": 0.7894,
+    "Z_bs": 0.5924,
+    "credible_factor": 0.7386,
+    "Z_lf": 0.2916,
+    "lf_factor": 0.9136
    },
    {
     "tier": 4,
     "name": "Tier 4",
     "policies": 3000,
-    "exposure": 2486.7844,
-    "claims": 143.0,
-    "trad_expected": 129.2889,
-    "full_expected": 158.6418,
-    "losses": 288773.0446,
+    "exposure": 2485.2211,
+    "claims": 150.0,
+    "trad_expected": 128.0517,
+    "full_expected": 167.8587,
+    "losses": 323785.6192,
     "share_drivers": 0.2,
-    "actual_freq": 0.0575,
-    "trad_freq": 0.052,
-    "indicated_factor": 1.0737,
-    "predicted_factor": 1.228,
-    "Z_bs": 0.6102,
-    "credible_factor": 1.1339,
-    "Z_lf": 0.3635,
-    "lf_factor": 1.0268
+    "actual_freq": 0.0604,
+    "trad_freq": 0.0515,
+    "indicated_factor": 1.1372,
+    "predicted_factor": 1.3123,
+    "Z_bs": 0.709,
+    "credible_factor": 1.1881,
+    "Z_lf": 0.3723,
+    "lf_factor": 1.0511
    },
    {
     "tier": 5,
     "name": "Tier 5",
     "policies": 3000,
-    "exposure": 2691.7837,
-    "claims": 411.0,
-    "trad_expected": 154.7262,
-    "full_expected": 361.7457,
-    "losses": 1346113.1388,
+    "exposure": 2515.5044,
+    "claims": 390.0,
+    "trad_expected": 139.6304,
+    "full_expected": 337.1373,
+    "losses": 1284141.7075,
     "share_drivers": 0.2,
-    "actual_freq": 0.1527,
-    "trad_freq": 0.0575,
-    "indicated_factor": 2.5787,
-    "predicted_factor": 2.3398,
-    "Z_bs": 0.7812,
-    "credible_factor": 2.5264,
-    "Z_lf": 0.6163,
-    "lf_factor": 1.973
+    "actual_freq": 0.155,
+    "trad_freq": 0.0555,
+    "indicated_factor": 2.7115,
+    "predicted_factor": 2.4171,
+    "Z_bs": 0.8303,
+    "credible_factor": 2.6616,
+    "Z_lf": 0.6004,
+    "lf_factor": 2.0275
    }
   ],
   "test": [
    {
     "tier": 1,
     "name": "Tier 1",
-    "policies": 3031,
-    "exposure": 2725.3881,
+    "policies": 3079,
+    "exposure": 2820.4025,
     "claims": 14.0,
-    "trad_expected": 139.5547,
-    "full_expected": 14.7737,
+    "trad_expected": 146.1434,
+    "full_expected": 16.0731,
     "losses": 83538.3543,
-    "share_drivers": 0.2021,
-    "actual_freq": 0.0051,
-    "trad_freq": 0.0512,
-    "indicated_factor": 0.0986,
-    "predicted_factor": 0.1054,
-    "Z_bs": 0.1232,
-    "credible_factor": 0.101,
+    "share_drivers": 0.2053,
+    "actual_freq": 0.005,
+    "trad_freq": 0.0518,
+    "indicated_factor": 0.0941,
+    "predicted_factor": 0.1096,
+    "Z_bs": 0.181,
+    "credible_factor": 0.1014,
     "Z_lf": 0.1008,
-    "lf_factor": 0.907
+    "lf_factor": 0.9067
    },
    {
     "tier": 2,
     "name": "Tier 2",
-    "policies": 2973,
-    "exposure": 2541.8398,
-    "claims": 46.0,
-    "trad_expected": 125.2143,
-    "full_expected": 44.3785,
-    "losses": 103650.1879,
-    "share_drivers": 0.1982,
-    "actual_freq": 0.0181,
-    "trad_freq": 0.0493,
-    "indicated_factor": 0.361,
-    "predicted_factor": 0.353,
-    "Z_bs": 0.3101,
-    "credible_factor": 0.3467,
-    "Z_lf": 0.1994,
-    "lf_factor": 0.8656
+    "policies": 2937,
+    "exposure": 2568.2382,
+    "claims": 51.0,
+    "trad_expected": 128.4944,
+    "full_expected": 47.7307,
+    "losses": 115562.5037,
+    "share_drivers": 0.1958,
+    "actual_freq": 0.0199,
+    "trad_freq": 0.05,
+    "indicated_factor": 0.39,
+    "predicted_factor": 0.37,
+    "Z_bs": 0.4194,
+    "credible_factor": 0.3618,
+    "Z_lf": 0.2106,
+    "lf_factor": 0.8626
    },
    {
     "tier": 3,
     "name": "Tier 3",
-    "policies": 2981,
-    "exposure": 2444.8597,
-    "claims": 81.0,
-    "trad_expected": 117.837,
-    "full_expected": 88.4877,
-    "losses": 216312.4255,
-    "share_drivers": 0.1987,
-    "actual_freq": 0.0331,
-    "trad_freq": 0.0482,
-    "indicated_factor": 0.6755,
-    "predicted_factor": 0.748,
-    "Z_bs": 0.4707,
-    "credible_factor": 0.7024,
-    "Z_lf": 0.277,
-    "lf_factor": 0.906
+    "policies": 2971,
+    "exposure": 2500.4134,
+    "claims": 90.0,
+    "trad_expected": 123.3593,
+    "full_expected": 98.3229,
+    "losses": 284131.5568,
+    "share_drivers": 0.1981,
+    "actual_freq": 0.036,
+    "trad_freq": 0.0493,
+    "indicated_factor": 0.7169,
+    "predicted_factor": 0.794,
+    "Z_bs": 0.5924,
+    "credible_factor": 0.7386,
+    "Z_lf": 0.2916,
+    "lf_factor": 0.9136
    },
    {
     "tier": 4,
     "name": "Tier 4",
-    "policies": 3016,
-    "exposure": 2472.167,
-    "claims": 167.0,
-    "trad_expected": 126.0583,
-    "full_expected": 155.666,
-    "losses": 386740.1918,
-    "share_drivers": 0.2011,
-    "actual_freq": 0.0676,
-    "trad_freq": 0.051,
-    "indicated_factor": 1.3018,
-    "predicted_factor": 1.23,
-    "Z_bs": 0.6102,
-    "credible_factor": 1.1339,
-    "Z_lf": 0.3635,
-    "lf_factor": 1.0268
+    "policies": 3056,
+    "exposure": 2505.9357,
+    "claims": 182.0,
+    "trad_expected": 127.1964,
+    "full_expected": 167.6025,
+    "losses": 428760.3141,
+    "share_drivers": 0.2037,
+    "actual_freq": 0.0726,
+    "trad_freq": 0.0508,
+    "indicated_factor": 1.4061,
+    "predicted_factor": 1.3126,
+    "Z_bs": 0.709,
+    "credible_factor": 1.1881,
+    "Z_lf": 0.3723,
+    "lf_factor": 1.0511
    },
    {
     "tier": 5,
     "name": "Tier 5",
-    "policies": 2999,
-    "exposure": 2685.807,
-    "claims": 370.0,
-    "trad_expected": 157.5924,
-    "full_expected": 365.5853,
-    "losses": 1133637.7893,
-    "share_drivers": 0.1999,
+    "policies": 2957,
+    "exposure": 2475.0719,
+    "claims": 341.0,
+    "trad_expected": 141.0633,
+    "full_expected": 339.0765,
+    "losses": 1011886.2199,
+    "share_drivers": 0.1971,
     "actual_freq": 0.1378,
-    "trad_freq": 0.0587,
-    "indicated_factor": 2.3072,
-    "predicted_factor": 2.3107,
-    "Z_bs": 0.7812,
-    "credible_factor": 2.5264,
-    "Z_lf": 0.6163,
-    "lf_factor": 1.973
+    "trad_freq": 0.057,
+    "indicated_factor": 2.3755,
+    "predicted_factor": 2.3946,
+    "Z_bs": 0.8303,
+    "credible_factor": 2.6616,
+    "Z_lf": 0.6004,
+    "lf_factor": 2.0275
    }
   ],
-  "normalizer": 1.4168,
+  "normalizer": 1.2659,
   "agreement": {
-   "same_tier": 0.4921,
-   "within_one": 0.9014,
-   "gini_tiered_gbm": 0.6994,
-   "gini_tiered_glm": 0.5351,
-   "gini_filed_gbm": 0.516,
-   "gini_filed_glm": 0.4336
+   "same_tier": 0.4912,
+   "within_one": 0.9001,
+   "gini_tiered_gbm": 0.6971,
+   "gini_tiered_glm": 0.5358,
+   "gini_filed_gbm": 0.5146,
+   "gini_filed_glm": 0.4354
+  }
+ },
+ "filed_plan": {
+  "test_drivers": 15000,
+  "not_priced": 0,
+  "factors": 22,
+  "max_relative_error_score": 0.00010587279843266018,
+  "max_relative_error_expected": 0.00013485656641432087,
+  "tier_disagreements": 0
+ },
+ "monitoring": {
+  "thresholds": {
+   "ae_band": [
+    0.9,
+    1.1
+   ],
+   "gini_drop_alert": 0.05,
+   "tier_migration_alert": 0.1,
+   "psi_alert": 0.25,
+   "cadence": "quarterly"
+  },
+  "review": [
+   {
+    "check": "Actual-to-expected",
+    "cell": "Whole book",
+    "value": 1.013779,
+    "lo": 0.938896,
+    "hi": 1.093046,
+    "claims": 678.0,
+    "limit": "0.90 to 1.10",
+    "status": "no alert"
+   },
+   {
+    "check": "Actual-to-expected",
+    "cell": "Tier 1",
+    "value": 0.871024,
+    "lo": 0.331144,
+    "hi": 1.832129,
+    "claims": 14.0,
+    "limit": "0.90 to 1.10",
+    "status": "too few claims"
+   },
+   {
+    "check": "Actual-to-expected",
+    "cell": "Tier 2",
+    "value": 1.068501,
+    "lo": 0.672308,
+    "hi": 1.603454,
+    "claims": 51.0,
+    "limit": "0.90 to 1.10",
+    "status": "no alert"
+   },
+   {
+    "check": "Actual-to-expected",
+    "cell": "Tier 3",
+    "value": 0.915364,
+    "lo": 0.65101,
+    "hi": 1.246618,
+    "claims": 90.0,
+    "limit": "0.90 to 1.10",
+    "status": "no alert"
+   },
+   {
+    "check": "Actual-to-expected",
+    "cell": "Tier 4",
+    "value": 1.085936,
+    "lo": 0.858671,
+    "hi": 1.352193,
+    "claims": 182.0,
+    "limit": "0.90 to 1.10",
+    "status": "no alert"
+   },
+   {
+    "check": "Actual-to-expected",
+    "cell": "Tier 5",
+    "value": 1.005714,
+    "lo": 0.849027,
+    "hi": 1.181592,
+    "claims": 341.0,
+    "limit": "0.90 to 1.10",
+    "status": "no alert"
+   },
+   {
+    "check": "Actual-to-expected",
+    "cell": "Sex: Female",
+    "value": 0.975292,
+    "lo": 0.815834,
+    "hi": 1.155367,
+    "claims": 308.0,
+    "limit": "0.90 to 1.10",
+    "status": "no alert"
+   },
+   {
+    "check": "Actual-to-expected",
+    "cell": "Sex: Male",
+    "value": 1.048212,
+    "lo": 0.891117,
+    "hi": 1.223733,
+    "claims": 370.0,
+    "limit": "0.90 to 1.10",
+    "status": "no alert"
+   },
+   {
+    "check": "Actual-to-expected",
+    "cell": "Age: 16-24",
+    "value": 0.860613,
+    "lo": 0.472433,
+    "hi": 1.428145,
+    "claims": 32.0,
+    "limit": "0.90 to 1.10",
+    "status": "too few claims"
+   },
+   {
+    "check": "Actual-to-expected",
+    "cell": "Age: 25-34",
+    "value": 1.127786,
+    "lo": 0.863062,
+    "hi": 1.444519,
+    "claims": 142.0,
+    "limit": "0.90 to 1.10",
+    "status": "too few claims"
+   },
+   {
+    "check": "Actual-to-expected",
+    "cell": "Age: 35-44",
+    "value": 1.048796,
+    "lo": 0.801812,
+    "hi": 1.344493,
+    "claims": 141.0,
+    "limit": "0.90 to 1.10",
+    "status": "no alert"
+   },
+   {
+    "check": "Actual-to-expected",
+    "cell": "Age: 45-54",
+    "value": 0.985125,
+    "lo": 0.772326,
+    "hi": 1.235813,
+    "claims": 170.0,
+    "limit": "0.90 to 1.10",
+    "status": "no alert"
+   },
+   {
+    "check": "Actual-to-expected",
+    "cell": "Age: 55-64",
+    "value": 0.930805,
+    "lo": 0.684254,
+    "hi": 1.233415,
+    "claims": 109.0,
+    "limit": "0.90 to 1.10",
+    "status": "no alert"
+   },
+   {
+    "check": "Actual-to-expected",
+    "cell": "Age: 65+",
+    "value": 1.029642,
+    "lo": 0.722954,
+    "hi": 1.417018,
+    "claims": 84.0,
+    "limit": "0.90 to 1.10",
+    "status": "no alert"
+   },
+   {
+    "check": "Actual-to-expected",
+    "cell": "Region: Rural",
+    "value": 1.096918,
+    "lo": 0.825912,
+    "hi": 1.424541,
+    "claims": 127.0,
+    "limit": "0.90 to 1.10",
+    "status": "no alert"
+   },
+   {
+    "check": "Actual-to-expected",
+    "cell": "Region: Urban",
+    "value": 0.996373,
+    "lo": 0.872933,
+    "hi": 1.131549,
+    "claims": 551.0,
+    "limit": "0.90 to 1.10",
+    "status": "no alert"
+   },
+   {
+    "check": "Actual-to-expected",
+    "cell": "Credit score: Under 700",
+    "value": 1.065839,
+    "lo": 0.827671,
+    "hi": 1.348141,
+    "claims": 158.0,
+    "limit": "0.90 to 1.10",
+    "status": "no alert"
+   },
+   {
+    "check": "Actual-to-expected",
+    "cell": "Credit score: 700-749",
+    "value": 1.13062,
+    "lo": 0.817811,
+    "hi": 1.518474,
+    "claims": 99.0,
+    "limit": "0.90 to 1.10",
+    "status": "too few claims"
+   },
+   {
+    "check": "Actual-to-expected",
+    "cell": "Credit score: 750-799",
+    "value": 1.004527,
+    "lo": 0.749836,
+    "hi": 1.31412,
+    "claims": 120.0,
+    "limit": "0.90 to 1.10",
+    "status": "no alert"
+   },
+   {
+    "check": "Actual-to-expected",
+    "cell": "Credit score: 800-849",
+    "value": 0.929403,
+    "lo": 0.73781,
+    "hi": 1.153294,
+    "claims": 188.0,
+    "limit": "0.90 to 1.10",
+    "status": "no alert"
+   },
+   {
+    "check": "Actual-to-expected",
+    "cell": "Credit score: 850+",
+    "value": 1.015798,
+    "lo": 0.751103,
+    "hi": 1.339485,
+    "claims": 113.0,
+    "limit": "0.90 to 1.10",
+    "status": "no alert"
+   },
+   {
+    "check": "Gini",
+    "cell": "Whole book",
+    "value": 0.561315,
+    "lo": 0.528022,
+    "hi": 0.590342,
+    "claims": 678.0,
+    "limit": "0.535 or more",
+    "status": "no alert"
+   },
+   {
+    "check": "Input drift (PSI)",
+    "cell": "Annual miles (device)",
+    "value": 0.001269,
+    "lo": null,
+    "hi": null,
+    "claims": null,
+    "limit": "0.25 or less",
+    "status": "no alert"
+   },
+   {
+    "check": "Input drift (PSI)",
+    "cell": "Share of insured days driven",
+    "value": 0.000768,
+    "lo": null,
+    "hi": null,
+    "claims": null,
+    "limit": "0.25 or less",
+    "status": "no alert"
+   },
+   {
+    "check": "Input drift (PSI)",
+    "cell": "Days driven per week",
+    "value": 0.000858,
+    "lo": null,
+    "hi": null,
+    "claims": null,
+    "limit": "0.25 or less",
+    "status": "no alert"
+   },
+   {
+    "check": "Input drift (PSI)",
+    "cell": "Share of driving on weekends",
+    "value": 0.001379,
+    "lo": null,
+    "hi": null,
+    "claims": null,
+    "limit": "0.25 or less",
+    "status": "no alert"
+   },
+   {
+    "check": "Input drift (PSI)",
+    "cell": "Share of driving in rush hour",
+    "value": 0.000303,
+    "lo": null,
+    "hi": null,
+    "claims": null,
+    "limit": "0.25 or less",
+    "status": "no alert"
+   },
+   {
+    "check": "Input drift (PSI)",
+    "cell": "Share of time in 2h+ trips",
+    "value": 0.000878,
+    "lo": null,
+    "hi": null,
+    "claims": null,
+    "limit": "0.25 or less",
+    "status": "no alert"
+   },
+   {
+    "check": "Input drift (PSI)",
+    "cell": "Harsh brakes per 1,000 mi",
+    "value": 0.000852,
+    "lo": null,
+    "hi": null,
+    "claims": null,
+    "limit": "0.25 or less",
+    "status": "no alert"
+   },
+   {
+    "check": "Input drift (PSI)",
+    "cell": "Harsh accelerations per 1,000 mi",
+    "value": 0.000528,
+    "lo": null,
+    "hi": null,
+    "claims": null,
+    "limit": "0.25 or less",
+    "status": "no alert"
+   },
+   {
+    "check": "Input drift (PSI)",
+    "cell": "Severe accel/brake events per 1,000 mi",
+    "value": 0.000406,
+    "lo": null,
+    "hi": null,
+    "claims": null,
+    "limit": "0.25 or less",
+    "status": "no alert"
+   },
+   {
+    "check": "Input drift (PSI)",
+    "cell": "Left turns, intensity 10, per 1,000 mi",
+    "value": 0.001576,
+    "lo": null,
+    "hi": null,
+    "claims": null,
+    "limit": "0.25 or less",
+    "status": "no alert"
+   },
+   {
+    "check": "Input drift (PSI)",
+    "cell": "Right turns, intensity 10, per 1,000 mi",
+    "value": 0.001154,
+    "lo": null,
+    "hi": null,
+    "claims": null,
+    "limit": "0.25 or less",
+    "status": "no alert"
+   }
+  ],
+  "performance": {
+   "drivers": 15000,
+   "cells": 20,
+   "simulations": 2000,
+   "false_alarm_fixed_band": 0.999,
+   "false_alarm_rule": 0.03,
+   "mean_cells_flagged_fixed_band": 5.4285,
+   "power": {
+    "1": {
+     "expected_claims": 16.073,
+     "1.25": 0.0225,
+     "1.5": 0.1384,
+     "2": 0.6745
+    },
+    "2": {
+     "expected_claims": 47.7304,
+     "1.25": 0.0832,
+     "1.5": 0.5469,
+     "2": 0.9966
+    },
+    "3": {
+     "expected_claims": 98.3215,
+     "1.25": 0.2466,
+     "1.5": 0.9231,
+     "2": 1.0
+    },
+    "4": {
+     "expected_claims": 167.5973,
+     "1.25": 0.5263,
+     "1.5": 0.9971,
+     "2": 1.0
+    },
+    "5": {
+     "expected_claims": 339.0625,
+     "1.25": 0.907,
+     "1.5": 1.0,
+     "2": 1.0
+    }
+   }
   }
  },
  "fairness": {
@@ -1072,17 +1496,17 @@
      0.3231471344142487
     ],
     "gini_gbm": [
-     0.7422130398705539,
-     0.7164294601508299,
-     0.7672356055409266
+     0.7414563296807319,
+     0.7147815074365446,
+     0.7660223931195376
     ],
     "gini_telematics_glm": [
-     0.5604206773604036,
-     0.5274403489427905,
-     0.5938097366287038
+     0.5613183724512698,
+     0.5279770446338152,
+     0.5946900254627068
     ],
-    "telematics_gini_lift": 0.4586,
-    "ae_gbm": 0.9904
+    "telematics_gini_lift": 0.4578,
+    "ae_gbm": 0.9899
    },
    "no_sex": {
     "excluded": [
@@ -1094,17 +1518,17 @@
      0.32382529680651345
     ],
     "gini_gbm": [
-     0.741931049360216,
-     0.716482616657845,
-     0.7675009808105007
+     0.7425180874480413,
+     0.7159374900646587,
+     0.7674932133999249
     ],
     "gini_telematics_glm": [
-     0.5604436873633478,
-     0.527458583114686,
-     0.5937544972021266
+     0.5613600154862157,
+     0.5280574847145292,
+     0.5947750089756757
     ],
-    "telematics_gini_lift": 0.4574,
-    "ae_gbm": 0.9805
+    "telematics_gini_lift": 0.458,
+    "ae_gbm": 0.9726
    },
    "no_credit": {
     "excluded": [
@@ -1116,17 +1540,17 @@
      0.2749304682338632
     ],
     "gini_gbm": [
-     0.7342348189751405,
-     0.7079752381424244,
-     0.7594963103306815
+     0.7352287214561408,
+     0.7091005342443878,
+     0.7598448988902788
     ],
     "gini_telematics_glm": [
-     0.5421690273098141,
-     0.5113508222230678,
-     0.576905763573873
+     0.543168374805419,
+     0.5122768864249377,
+     0.5774962605374272
     ],
-    "telematics_gini_lift": 0.4998,
-    "ae_gbm": 0.9901
+    "telematics_gini_lift": 0.5008,
+    "ae_gbm": 0.9834
    },
    "no_sex_no_credit": {
     "excluded": [
@@ -1139,148 +1563,148 @@
      0.2760257845535097
     ],
     "gini_gbm": [
-     0.7319160189988778,
-     0.7047522946037693,
-     0.758325845058505
+     0.7348292448878982,
+     0.7086861222593247,
+     0.7601805907451498
     ],
     "gini_telematics_glm": [
-     0.5421424962769115,
-     0.5112975376580322,
-     0.5768746563156155
+     0.5431220548436724,
+     0.5122892904353293,
+     0.5774608691160454
     ],
-    "telematics_gini_lift": 0.4969,
-    "ae_gbm": 0.982
+    "telematics_gini_lift": 0.4998,
+    "ae_gbm": 0.9764
    }
   },
   "tier_mix_by_sex": {
    "all_factors": {
     "Female": {
-     "1": 0.1921,
-     "2": 0.2079,
-     "3": 0.1983,
-     "4": 0.2012,
-     "5": 0.2004
+     "1": 0.1943,
+     "2": 0.2063,
+     "3": 0.1943,
+     "4": 0.2031,
+     "5": 0.202
     },
     "Male": {
-     "1": 0.2067,
-     "2": 0.2008,
-     "3": 0.2017,
-     "4": 0.2018,
-     "5": 0.1891
+     "1": 0.2093,
+     "2": 0.2022,
+     "3": 0.1897,
+     "4": 0.2066,
+     "5": 0.1923
     }
    },
    "no_sex": {
     "Female": {
-     "1": 0.1956,
+     "1": 0.1976,
      "2": 0.2027,
-     "3": 0.1928,
-     "4": 0.2056,
-     "5": 0.2033
+     "3": 0.1955,
+     "4": 0.2047,
+     "5": 0.1995
     },
     "Male": {
-     "1": 0.2075,
-     "2": 0.2049,
-     "3": 0.2022,
-     "4": 0.204,
-     "5": 0.1815
+     "1": 0.2123,
+     "2": 0.2038,
+     "3": 0.1955,
+     "4": 0.2039,
+     "5": 0.1846
     }
    },
    "no_credit": {
     "Female": {
-     "1": 0.1959,
-     "2": 0.2001,
-     "3": 0.2002,
-     "4": 0.2047,
-     "5": 0.1991
+     "1": 0.1995,
+     "2": 0.1979,
+     "3": 0.2024,
+     "4": 0.1973,
+     "5": 0.2028
     },
     "Male": {
-     "1": 0.2076,
-     "2": 0.1992,
-     "3": 0.1976,
-     "4": 0.2071,
-     "5": 0.1886
+     "1": 0.2127,
+     "2": 0.2031,
+     "3": 0.1862,
+     "4": 0.2031,
+     "5": 0.1949
     }
    },
    "no_sex_no_credit": {
     "Female": {
-     "1": 0.1982,
-     "2": 0.1963,
-     "3": 0.1981,
-     "4": 0.2021,
+     "1": 0.1989,
+     "2": 0.1989,
+     "3": 0.1931,
+     "4": 0.2037,
      "5": 0.2053
     },
     "Male": {
-     "1": 0.2082,
-     "2": 0.2046,
-     "3": 0.1978,
-     "4": 0.2005,
-     "5": 0.1888
+     "1": 0.2152,
+     "2": 0.2007,
+     "3": 0.1912,
+     "4": 0.2033,
+     "5": 0.1897
     }
    }
   },
   "tier_mix_by_sex_glm": {
    "all_factors": {
     "Female": {
-     "1": 0.1876,
+     "1": 0.1889,
      "2": 0.1923,
-     "3": 0.205,
-     "4": 0.2054,
-     "5": 0.2096
+     "3": 0.203,
+     "4": 0.2098,
+     "5": 0.206
     },
     "Male": {
-     "1": 0.2144,
-     "2": 0.2033,
-     "3": 0.1934,
-     "4": 0.1973,
-     "5": 0.1916
+     "1": 0.2192,
+     "2": 0.1988,
+     "3": 0.1939,
+     "4": 0.1986,
+     "5": 0.1895
     }
    },
    "no_sex": {
     "Female": {
-     "1": 0.1875,
-     "2": 0.1924,
-     "3": 0.2053,
-     "4": 0.2053,
-     "5": 0.2095
+     "1": 0.1891,
+     "2": 0.1921,
+     "3": 0.203,
+     "4": 0.2098,
+     "5": 0.206
     },
     "Male": {
-     "1": 0.2143,
-     "2": 0.2035,
-     "3": 0.1935,
-     "4": 0.1971,
-     "5": 0.1916
+     "1": 0.2191,
+     "2": 0.1988,
+     "3": 0.194,
+     "4": 0.1986,
+     "5": 0.1895
     }
    },
    "no_credit": {
     "Female": {
-     "1": 0.1891,
-     "2": 0.1901,
-     "3": 0.2083,
-     "4": 0.2028,
-     "5": 0.2096
+     "1": 0.1888,
+     "2": 0.1939,
+     "3": 0.2036,
+     "4": 0.2062,
+     "5": 0.2076
     },
     "Male": {
-     "1": 0.2149,
-     "2": 0.2034,
-     "3": 0.1924,
-     "4": 0.1977,
-     "5": 0.1916
+     "1": 0.2167,
+     "2": 0.2023,
+     "3": 0.1904,
+     "4": 0.1996,
+     "5": 0.191
     }
    },
    "no_sex_no_credit": {
     "Female": {
-     "1": 0.1891,
-     "2": 0.1901,
-     "3": 0.2085,
-     "4": 0.2023,
-     "5": 0.2101
+     "1": 0.1888,
+     "2": 0.1939,
+     "3": 0.2037,
+     "4": 0.206,
+     "5": 0.2076
     },
     "Male": {
-     "1": 0.215,
-     "2": 0.2033,
-     "3": 0.1923,
-     "4": 0.1978,
-     "5": 0.1916
+     "1": 0.2167,
+     "2": 0.2023,
+     "3": 0.1903,
+     "4": 0.1998,
+     "5": 0.1909
     }
    }
   },
@@ -1291,12 +1715,12 @@
      "Male": 1.0548
     },
     "gbm": {
-     "Female": 0.9819,
-     "Male": 0.9976
+     "Female": 0.9783,
+     "Male": 0.9998
     },
     "telematics_glm": {
-     "Female": 0.9754,
-     "Male": 1.0478
+     "Female": 0.9753,
+     "Male": 1.0482
     }
    },
    "no_sex": {
@@ -1305,12 +1729,12 @@
      "Male": 1.0297
     },
     "gbm": {
-     "Female": 0.9675,
-     "Male": 0.9915
+     "Female": 0.9667,
+     "Male": 0.9776
     },
     "telematics_glm": {
-     "Female": 0.9778,
-     "Male": 1.0455
+     "Female": 0.9768,
+     "Male": 1.0467
     }
    },
    "no_credit": {
@@ -1319,12 +1743,12 @@
      "Male": 1.0585
     },
     "gbm": {
-     "Female": 0.9691,
-     "Male": 1.0083
+     "Female": 0.9722,
+     "Male": 0.993
     },
     "telematics_glm": {
-     "Female": 0.9787,
-     "Male": 1.0524
+     "Female": 0.9786,
+     "Male": 1.0525
     }
    },
    "no_sex_no_credit": {
@@ -1333,49 +1757,2262 @@
      "Male": 1.0382
     },
     "gbm": {
-     "Female": 0.98,
-     "Male": 0.9837
+     "Female": 0.9734,
+     "Male": 0.9789
     },
     "telematics_glm": {
-     "Female": 0.9778,
-     "Male": 1.0533
+     "Female": 0.9771,
+     "Male": 1.054
     }
+   }
+  },
+  "ae_by_group": {
+   "all_factors": {
+    "traditional_glm": [
+     {
+      "attribute": "Sex",
+      "group": "Female",
+      "drivers": 6907,
+      "claims": 308.0,
+      "expected": 315.4946,
+      "ae": 0.9762,
+      "lo": 0.8703,
+      "hi": 1.0916,
+      "family_lo": 0.821,
+      "family_hi": 1.151
+     },
+     {
+      "attribute": "Sex",
+      "group": "Male",
+      "drivers": 8093,
+      "claims": 370.0,
+      "expected": 350.7621,
+      "ae": 1.0548,
+      "lo": 0.9501,
+      "hi": 1.168,
+      "family_lo": 0.9011,
+      "family_hi": 1.2261
+     },
+     {
+      "attribute": "Age",
+      "group": "16-24",
+      "drivers": 410,
+      "claims": 32.0,
+      "expected": 33.4083,
+      "ae": 0.9578,
+      "lo": 0.6552,
+      "hi": 1.3522,
+      "family_lo": 0.5358,
+      "family_hi": 1.5689
+     },
+     {
+      "attribute": "Age",
+      "group": "25-34",
+      "drivers": 2159,
+      "claims": 142.0,
+      "expected": 121.9542,
+      "ae": 1.1644,
+      "lo": 0.9807,
+      "hi": 1.3724,
+      "family_lo": 0.8983,
+      "family_hi": 1.4813
+     },
+     {
+      "attribute": "Age",
+      "group": "35-44",
+      "drivers": 2605,
+      "claims": 141.0,
+      "expected": 133.4426,
+      "ae": 1.0566,
+      "lo": 0.8894,
+      "hi": 1.2461,
+      "family_lo": 0.8144,
+      "family_hi": 1.3453
+     },
+     {
+      "attribute": "Age",
+      "group": "45-54",
+      "drivers": 3312,
+      "claims": 170.0,
+      "expected": 173.2848,
+      "ae": 0.981,
+      "lo": 0.8391,
+      "hi": 1.1401,
+      "family_lo": 0.7748,
+      "family_hi": 1.223
+     },
+     {
+      "attribute": "Age",
+      "group": "55-64",
+      "drivers": 3081,
+      "claims": 109.0,
+      "expected": 120.6276,
+      "ae": 0.9036,
+      "lo": 0.742,
+      "hi": 1.09,
+      "family_lo": 0.6705,
+      "family_hi": 1.1882
+     },
+     {
+      "attribute": "Age",
+      "group": "65+",
+      "drivers": 3433,
+      "claims": 84.0,
+      "expected": 83.5394,
+      "ae": 1.0055,
+      "lo": 0.802,
+      "hi": 1.2449,
+      "family_lo": 0.7137,
+      "family_hi": 1.3719
+     },
+     {
+      "attribute": "Region",
+      "group": "Rural",
+      "drivers": 3290,
+      "claims": 127.0,
+      "expected": 115.5637,
+      "ae": 1.099,
+      "lo": 0.9162,
+      "hi": 1.3076,
+      "family_lo": 0.8346,
+      "family_hi": 1.417
+     },
+     {
+      "attribute": "Region",
+      "group": "Urban",
+      "drivers": 11710,
+      "claims": 551.0,
+      "expected": 550.6931,
+      "ae": 1.0006,
+      "lo": 0.9187,
+      "hi": 1.0877,
+      "family_lo": 0.88,
+      "family_hi": 1.1322
+     },
+     {
+      "attribute": "Credit score",
+      "group": "Under 700",
+      "drivers": 1850,
+      "claims": 158.0,
+      "expected": 144.862,
+      "ae": 1.0907,
+      "lo": 0.9273,
+      "hi": 1.2746,
+      "family_lo": 0.8534,
+      "family_hi": 1.3707
+     },
+     {
+      "attribute": "Credit score",
+      "group": "700-749",
+      "drivers": 1349,
+      "claims": 99.0,
+      "expected": 88.1131,
+      "ae": 1.1236,
+      "lo": 0.9132,
+      "hi": 1.3679,
+      "family_lo": 0.8207,
+      "family_hi": 1.4969
+     },
+     {
+      "attribute": "Credit score",
+      "group": "750-799",
+      "drivers": 2270,
+      "claims": 120.0,
+      "expected": 117.7462,
+      "ae": 1.0191,
+      "lo": 0.845,
+      "hi": 1.2186,
+      "family_lo": 0.7675,
+      "family_hi": 1.3235
+     },
+     {
+      "attribute": "Credit score",
+      "group": "800-849",
+      "drivers": 5127,
+      "claims": 188.0,
+      "expected": 201.6414,
+      "ae": 0.9323,
+      "lo": 0.8038,
+      "hi": 1.0756,
+      "family_lo": 0.7453,
+      "family_hi": 1.1501
+     },
+     {
+      "attribute": "Credit score",
+      "group": "850+",
+      "drivers": 4404,
+      "claims": 113.0,
+      "expected": 113.894,
+      "ae": 0.9922,
+      "lo": 0.8177,
+      "hi": 1.1928,
+      "family_lo": 0.7403,
+      "family_hi": 1.2985
+     }
+    ],
+    "gbm": [
+     {
+      "attribute": "Sex",
+      "group": "Female",
+      "drivers": 6907,
+      "claims": 308.0,
+      "expected": 314.8407,
+      "ae": 0.9783,
+      "lo": 0.8721,
+      "hi": 1.0939,
+      "family_lo": 0.8227,
+      "family_hi": 1.1534
+     },
+     {
+      "attribute": "Sex",
+      "group": "Male",
+      "drivers": 8093,
+      "claims": 370.0,
+      "expected": 370.0813,
+      "ae": 0.9998,
+      "lo": 0.9005,
+      "hi": 1.107,
+      "family_lo": 0.8541,
+      "family_hi": 1.1621
+     },
+     {
+      "attribute": "Age",
+      "group": "16-24",
+      "drivers": 410,
+      "claims": 32.0,
+      "expected": 37.4508,
+      "ae": 0.8545,
+      "lo": 0.5844,
+      "hi": 1.2062,
+      "family_lo": 0.478,
+      "family_hi": 1.3995
+     },
+     {
+      "attribute": "Age",
+      "group": "25-34",
+      "drivers": 2159,
+      "claims": 142.0,
+      "expected": 150.6637,
+      "ae": 0.9425,
+      "lo": 0.7939,
+      "hi": 1.1109,
+      "family_lo": 0.7271,
+      "family_hi": 1.199
+     },
+     {
+      "attribute": "Age",
+      "group": "35-44",
+      "drivers": 2605,
+      "claims": 141.0,
+      "expected": 132.7519,
+      "ae": 1.0621,
+      "lo": 0.8941,
+      "hi": 1.2526,
+      "family_lo": 0.8186,
+      "family_hi": 1.3523
+     },
+     {
+      "attribute": "Age",
+      "group": "45-54",
+      "drivers": 3312,
+      "claims": 170.0,
+      "expected": 178.2623,
+      "ae": 0.9537,
+      "lo": 0.8157,
+      "hi": 1.1083,
+      "family_lo": 0.7531,
+      "family_hi": 1.1889
+     },
+     {
+      "attribute": "Age",
+      "group": "55-64",
+      "drivers": 3081,
+      "claims": 109.0,
+      "expected": 107.8514,
+      "ae": 1.0107,
+      "lo": 0.8298,
+      "hi": 1.2191,
+      "family_lo": 0.7499,
+      "family_hi": 1.329
+     },
+     {
+      "attribute": "Age",
+      "group": "65+",
+      "drivers": 3433,
+      "claims": 84.0,
+      "expected": 77.942,
+      "ae": 1.0777,
+      "lo": 0.8596,
+      "hi": 1.3343,
+      "family_lo": 0.7649,
+      "family_hi": 1.4705
+     },
+     {
+      "attribute": "Region",
+      "group": "Rural",
+      "drivers": 3290,
+      "claims": 127.0,
+      "expected": 112.7076,
+      "ae": 1.1268,
+      "lo": 0.9394,
+      "hi": 1.3407,
+      "family_lo": 0.8557,
+      "family_hi": 1.4529
+     },
+     {
+      "attribute": "Region",
+      "group": "Urban",
+      "drivers": 11710,
+      "claims": 551.0,
+      "expected": 572.2144,
+      "ae": 0.9629,
+      "lo": 0.8842,
+      "hi": 1.0468,
+      "family_lo": 0.8469,
+      "family_hi": 1.0896
+     },
+     {
+      "attribute": "Credit score",
+      "group": "Under 700",
+      "drivers": 1850,
+      "claims": 158.0,
+      "expected": 164.14,
+      "ae": 0.9626,
+      "lo": 0.8184,
+      "hi": 1.1249,
+      "family_lo": 0.7532,
+      "family_hi": 1.2097
+     },
+     {
+      "attribute": "Credit score",
+      "group": "700-749",
+      "drivers": 1349,
+      "claims": 99.0,
+      "expected": 93.6382,
+      "ae": 1.0573,
+      "lo": 0.8593,
+      "hi": 1.2872,
+      "family_lo": 0.7723,
+      "family_hi": 1.4086
+     },
+     {
+      "attribute": "Credit score",
+      "group": "750-799",
+      "drivers": 2270,
+      "claims": 120.0,
+      "expected": 138.322,
+      "ae": 0.8675,
+      "lo": 0.7193,
+      "hi": 1.0374,
+      "family_lo": 0.6533,
+      "family_hi": 1.1266
+     },
+     {
+      "attribute": "Credit score",
+      "group": "800-849",
+      "drivers": 5127,
+      "claims": 188.0,
+      "expected": 184.4543,
+      "ae": 1.0192,
+      "lo": 0.8787,
+      "hi": 1.1758,
+      "family_lo": 0.8147,
+      "family_hi": 1.2572
+     },
+     {
+      "attribute": "Credit score",
+      "group": "850+",
+      "drivers": 4404,
+      "claims": 113.0,
+      "expected": 104.3676,
+      "ae": 1.0827,
+      "lo": 0.8923,
+      "hi": 1.3017,
+      "family_lo": 0.8079,
+      "family_hi": 1.417
+     }
+    ],
+    "telematics_glm": [
+     {
+      "attribute": "Sex",
+      "group": "Female",
+      "drivers": 6907,
+      "claims": 308.0,
+      "expected": 315.813,
+      "ae": 0.9753,
+      "lo": 0.8694,
+      "hi": 1.0905,
+      "family_lo": 0.8202,
+      "family_hi": 1.1499
+     },
+     {
+      "attribute": "Sex",
+      "group": "Male",
+      "drivers": 8093,
+      "claims": 370.0,
+      "expected": 352.9927,
+      "ae": 1.0482,
+      "lo": 0.9441,
+      "hi": 1.1606,
+      "family_lo": 0.8954,
+      "family_hi": 1.2184
+     },
+     {
+      "attribute": "Age",
+      "group": "16-24",
+      "drivers": 410,
+      "claims": 32.0,
+      "expected": 37.1831,
+      "ae": 0.8606,
+      "lo": 0.5887,
+      "hi": 1.2149,
+      "family_lo": 0.4814,
+      "family_hi": 1.4096
+     },
+     {
+      "attribute": "Age",
+      "group": "25-34",
+      "drivers": 2159,
+      "claims": 142.0,
+      "expected": 125.9126,
+      "ae": 1.1278,
+      "lo": 0.9499,
+      "hi": 1.3293,
+      "family_lo": 0.87,
+      "family_hi": 1.4347
+     },
+     {
+      "attribute": "Age",
+      "group": "35-44",
+      "drivers": 2605,
+      "claims": 141.0,
+      "expected": 134.444,
+      "ae": 1.0488,
+      "lo": 0.8828,
+      "hi": 1.2369,
+      "family_lo": 0.8083,
+      "family_hi": 1.3353
+     },
+     {
+      "attribute": "Age",
+      "group": "45-54",
+      "drivers": 3312,
+      "claims": 170.0,
+      "expected": 172.575,
+      "ae": 0.9851,
+      "lo": 0.8426,
+      "hi": 1.1448,
+      "family_lo": 0.778,
+      "family_hi": 1.228
+     },
+     {
+      "attribute": "Age",
+      "group": "55-64",
+      "drivers": 3081,
+      "claims": 109.0,
+      "expected": 117.1076,
+      "ae": 0.9308,
+      "lo": 0.7643,
+      "hi": 1.1228,
+      "family_lo": 0.6906,
+      "family_hi": 1.2239
+     },
+     {
+      "attribute": "Age",
+      "group": "65+",
+      "drivers": 3433,
+      "claims": 84.0,
+      "expected": 81.5834,
+      "ae": 1.0296,
+      "lo": 0.8213,
+      "hi": 1.2747,
+      "family_lo": 0.7308,
+      "family_hi": 1.4048
+     },
+     {
+      "attribute": "Region",
+      "group": "Rural",
+      "drivers": 3290,
+      "claims": 127.0,
+      "expected": 115.7831,
+      "ae": 1.0969,
+      "lo": 0.9144,
+      "hi": 1.3051,
+      "family_lo": 0.833,
+      "family_hi": 1.4143
+     },
+     {
+      "attribute": "Region",
+      "group": "Urban",
+      "drivers": 11710,
+      "claims": 551.0,
+      "expected": 553.0226,
+      "ae": 0.9963,
+      "lo": 0.9149,
+      "hi": 1.0831,
+      "family_lo": 0.8763,
+      "family_hi": 1.1274
+     },
+     {
+      "attribute": "Credit score",
+      "group": "Under 700",
+      "drivers": 1850,
+      "claims": 158.0,
+      "expected": 148.2452,
+      "ae": 1.0658,
+      "lo": 0.9061,
+      "hi": 1.2456,
+      "family_lo": 0.834,
+      "family_hi": 1.3394
+     },
+     {
+      "attribute": "Credit score",
+      "group": "700-749",
+      "drivers": 1349,
+      "claims": 99.0,
+      "expected": 87.5654,
+      "ae": 1.1306,
+      "lo": 0.9189,
+      "hi": 1.3764,
+      "family_lo": 0.8259,
+      "family_hi": 1.5063
+     },
+     {
+      "attribute": "Credit score",
+      "group": "750-799",
+      "drivers": 2270,
+      "claims": 120.0,
+      "expected": 119.4629,
+      "ae": 1.0045,
+      "lo": 0.8328,
+      "hi": 1.2011,
+      "family_lo": 0.7565,
+      "family_hi": 1.3045
+     },
+     {
+      "attribute": "Credit score",
+      "group": "800-849",
+      "drivers": 5127,
+      "claims": 188.0,
+      "expected": 202.2865,
+      "ae": 0.9294,
+      "lo": 0.8013,
+      "hi": 1.0721,
+      "family_lo": 0.7429,
+      "family_hi": 1.1464
+     },
+     {
+      "attribute": "Credit score",
+      "group": "850+",
+      "drivers": 4404,
+      "claims": 113.0,
+      "expected": 111.2457,
+      "ae": 1.0158,
+      "lo": 0.8371,
+      "hi": 1.2212,
+      "family_lo": 0.758,
+      "family_hi": 1.3294
+     }
+    ]
+   },
+   "no_sex": {
+    "traditional_glm": [
+     {
+      "attribute": "Sex",
+      "group": "Female",
+      "drivers": 6907,
+      "claims": 308.0,
+      "expected": 306.9887,
+      "ae": 1.0033,
+      "lo": 0.8944,
+      "hi": 1.1218,
+      "family_lo": 0.8437,
+      "family_hi": 1.1829
+     },
+     {
+      "attribute": "Sex",
+      "group": "Male",
+      "drivers": 8093,
+      "claims": 370.0,
+      "expected": 359.3317,
+      "ae": 1.0297,
+      "lo": 0.9274,
+      "hi": 1.1401,
+      "family_lo": 0.8796,
+      "family_hi": 1.1969
+     },
+     {
+      "attribute": "Age",
+      "group": "16-24",
+      "drivers": 410,
+      "claims": 32.0,
+      "expected": 33.3768,
+      "ae": 0.9588,
+      "lo": 0.6558,
+      "hi": 1.3535,
+      "family_lo": 0.5363,
+      "family_hi": 1.5704
+     },
+     {
+      "attribute": "Age",
+      "group": "25-34",
+      "drivers": 2159,
+      "claims": 142.0,
+      "expected": 121.9015,
+      "ae": 1.1649,
+      "lo": 0.9812,
+      "hi": 1.373,
+      "family_lo": 0.8987,
+      "family_hi": 1.4819
+     },
+     {
+      "attribute": "Age",
+      "group": "35-44",
+      "drivers": 2605,
+      "claims": 141.0,
+      "expected": 133.5201,
+      "ae": 1.056,
+      "lo": 0.8889,
+      "hi": 1.2454,
+      "family_lo": 0.8139,
+      "family_hi": 1.3445
+     },
+     {
+      "attribute": "Age",
+      "group": "45-54",
+      "drivers": 3312,
+      "claims": 170.0,
+      "expected": 173.4057,
+      "ae": 0.9804,
+      "lo": 0.8385,
+      "hi": 1.1393,
+      "family_lo": 0.7742,
+      "family_hi": 1.2222
+     },
+     {
+      "attribute": "Age",
+      "group": "55-64",
+      "drivers": 3081,
+      "claims": 109.0,
+      "expected": 120.5325,
+      "ae": 0.9043,
+      "lo": 0.7425,
+      "hi": 1.0909,
+      "family_lo": 0.671,
+      "family_hi": 1.1892
+     },
+     {
+      "attribute": "Age",
+      "group": "65+",
+      "drivers": 3433,
+      "claims": 84.0,
+      "expected": 83.5839,
+      "ae": 1.005,
+      "lo": 0.8016,
+      "hi": 1.2442,
+      "family_lo": 0.7133,
+      "family_hi": 1.3712
+     },
+     {
+      "attribute": "Region",
+      "group": "Rural",
+      "drivers": 3290,
+      "claims": 127.0,
+      "expected": 115.5849,
+      "ae": 1.0988,
+      "lo": 0.916,
+      "hi": 1.3073,
+      "family_lo": 0.8344,
+      "family_hi": 1.4168
+     },
+     {
+      "attribute": "Region",
+      "group": "Urban",
+      "drivers": 11710,
+      "claims": 551.0,
+      "expected": 550.7355,
+      "ae": 1.0005,
+      "lo": 0.9187,
+      "hi": 1.0876,
+      "family_lo": 0.88,
+      "family_hi": 1.1321
+     },
+     {
+      "attribute": "Credit score",
+      "group": "Under 700",
+      "drivers": 1850,
+      "claims": 158.0,
+      "expected": 145.0328,
+      "ae": 1.0894,
+      "lo": 0.9262,
+      "hi": 1.2731,
+      "family_lo": 0.8524,
+      "family_hi": 1.3691
+     },
+     {
+      "attribute": "Credit score",
+      "group": "700-749",
+      "drivers": 1349,
+      "claims": 99.0,
+      "expected": 87.9915,
+      "ae": 1.1251,
+      "lo": 0.9144,
+      "hi": 1.3698,
+      "family_lo": 0.8219,
+      "family_hi": 1.499
+     },
+     {
+      "attribute": "Credit score",
+      "group": "750-799",
+      "drivers": 2270,
+      "claims": 120.0,
+      "expected": 117.7916,
+      "ae": 1.0187,
+      "lo": 0.8446,
+      "hi": 1.2182,
+      "family_lo": 0.7672,
+      "family_hi": 1.323
+     },
+     {
+      "attribute": "Credit score",
+      "group": "800-849",
+      "drivers": 5127,
+      "claims": 188.0,
+      "expected": 201.6324,
+      "ae": 0.9324,
+      "lo": 0.8039,
+      "hi": 1.0756,
+      "family_lo": 0.7453,
+      "family_hi": 1.1501
+     },
+     {
+      "attribute": "Credit score",
+      "group": "850+",
+      "drivers": 4404,
+      "claims": 113.0,
+      "expected": 113.8721,
+      "ae": 0.9923,
+      "lo": 0.8178,
+      "hi": 1.1931,
+      "family_lo": 0.7405,
+      "family_hi": 1.2987
+     }
+    ],
+    "gbm": [
+     {
+      "attribute": "Sex",
+      "group": "Female",
+      "drivers": 6907,
+      "claims": 308.0,
+      "expected": 318.6048,
+      "ae": 0.9667,
+      "lo": 0.8618,
+      "hi": 1.0809,
+      "family_lo": 0.813,
+      "family_hi": 1.1398
+     },
+     {
+      "attribute": "Sex",
+      "group": "Male",
+      "drivers": 8093,
+      "claims": 370.0,
+      "expected": 378.4644,
+      "ae": 0.9776,
+      "lo": 0.8805,
+      "hi": 1.0825,
+      "family_lo": 0.8351,
+      "family_hi": 1.1364
+     },
+     {
+      "attribute": "Age",
+      "group": "16-24",
+      "drivers": 410,
+      "claims": 32.0,
+      "expected": 37.5651,
+      "ae": 0.8519,
+      "lo": 0.5827,
+      "hi": 1.2026,
+      "family_lo": 0.4765,
+      "family_hi": 1.3953
+     },
+     {
+      "attribute": "Age",
+      "group": "25-34",
+      "drivers": 2159,
+      "claims": 142.0,
+      "expected": 151.998,
+      "ae": 0.9342,
+      "lo": 0.7869,
+      "hi": 1.1011,
+      "family_lo": 0.7207,
+      "family_hi": 1.1885
+     },
+     {
+      "attribute": "Age",
+      "group": "35-44",
+      "drivers": 2605,
+      "claims": 141.0,
+      "expected": 138.2171,
+      "ae": 1.0201,
+      "lo": 0.8587,
+      "hi": 1.2031,
+      "family_lo": 0.7862,
+      "family_hi": 1.2989
+     },
+     {
+      "attribute": "Age",
+      "group": "45-54",
+      "drivers": 3312,
+      "claims": 170.0,
+      "expected": 185.3026,
+      "ae": 0.9174,
+      "lo": 0.7847,
+      "hi": 1.0662,
+      "family_lo": 0.7245,
+      "family_hi": 1.1437
+     },
+     {
+      "attribute": "Age",
+      "group": "55-64",
+      "drivers": 3081,
+      "claims": 109.0,
+      "expected": 107.2945,
+      "ae": 1.0159,
+      "lo": 0.8342,
+      "hi": 1.2255,
+      "family_lo": 0.7538,
+      "family_hi": 1.3359
+     },
+     {
+      "attribute": "Age",
+      "group": "65+",
+      "drivers": 3433,
+      "claims": 84.0,
+      "expected": 76.6918,
+      "ae": 1.0953,
+      "lo": 0.8736,
+      "hi": 1.356,
+      "family_lo": 0.7774,
+      "family_hi": 1.4944
+     },
+     {
+      "attribute": "Region",
+      "group": "Rural",
+      "drivers": 3290,
+      "claims": 127.0,
+      "expected": 111.6311,
+      "ae": 1.1377,
+      "lo": 0.9484,
+      "hi": 1.3536,
+      "family_lo": 0.864,
+      "family_hi": 1.4669
+     },
+     {
+      "attribute": "Region",
+      "group": "Urban",
+      "drivers": 11710,
+      "claims": 551.0,
+      "expected": 585.4381,
+      "ae": 0.9412,
+      "lo": 0.8642,
+      "hi": 1.0231,
+      "family_lo": 0.8278,
+      "family_hi": 1.065
+     },
+     {
+      "attribute": "Credit score",
+      "group": "Under 700",
+      "drivers": 1850,
+      "claims": 158.0,
+      "expected": 169.9797,
+      "ae": 0.9295,
+      "lo": 0.7902,
+      "hi": 1.0863,
+      "family_lo": 0.7273,
+      "family_hi": 1.1681
+     },
+     {
+      "attribute": "Credit score",
+      "group": "700-749",
+      "drivers": 1349,
+      "claims": 99.0,
+      "expected": 96.5415,
+      "ae": 1.0255,
+      "lo": 0.8334,
+      "hi": 1.2485,
+      "family_lo": 0.7491,
+      "family_hi": 1.3663
+     },
+     {
+      "attribute": "Credit score",
+      "group": "750-799",
+      "drivers": 2270,
+      "claims": 120.0,
+      "expected": 138.7554,
+      "ae": 0.8648,
+      "lo": 0.717,
+      "hi": 1.0341,
+      "family_lo": 0.6513,
+      "family_hi": 1.1231
+     },
+     {
+      "attribute": "Credit score",
+      "group": "800-849",
+      "drivers": 5127,
+      "claims": 188.0,
+      "expected": 186.5753,
+      "ae": 1.0076,
+      "lo": 0.8687,
+      "hi": 1.1624,
+      "family_lo": 0.8055,
+      "family_hi": 1.2429
+     },
+     {
+      "attribute": "Credit score",
+      "group": "850+",
+      "drivers": 4404,
+      "claims": 113.0,
+      "expected": 105.2173,
+      "ae": 1.074,
+      "lo": 0.8851,
+      "hi": 1.2912,
+      "family_lo": 0.8014,
+      "family_hi": 1.4055
+     }
+    ],
+    "telematics_glm": [
+     {
+      "attribute": "Sex",
+      "group": "Female",
+      "drivers": 6907,
+      "claims": 308.0,
+      "expected": 315.3072,
+      "ae": 0.9768,
+      "lo": 0.8708,
+      "hi": 1.0922,
+      "family_lo": 0.8215,
+      "family_hi": 1.1517
+     },
+     {
+      "attribute": "Sex",
+      "group": "Male",
+      "drivers": 8093,
+      "claims": 370.0,
+      "expected": 353.5066,
+      "ae": 1.0467,
+      "lo": 0.9427,
+      "hi": 1.1589,
+      "family_lo": 0.8941,
+      "family_hi": 1.2166
+     },
+     {
+      "attribute": "Age",
+      "group": "16-24",
+      "drivers": 410,
+      "claims": 32.0,
+      "expected": 37.1807,
+      "ae": 0.8607,
+      "lo": 0.5887,
+      "hi": 1.215,
+      "family_lo": 0.4814,
+      "family_hi": 1.4097
+     },
+     {
+      "attribute": "Age",
+      "group": "25-34",
+      "drivers": 2159,
+      "claims": 142.0,
+      "expected": 125.9078,
+      "ae": 1.1278,
+      "lo": 0.9499,
+      "hi": 1.3293,
+      "family_lo": 0.8701,
+      "family_hi": 1.4348
+     },
+     {
+      "attribute": "Age",
+      "group": "35-44",
+      "drivers": 2605,
+      "claims": 141.0,
+      "expected": 134.4493,
+      "ae": 1.0487,
+      "lo": 0.8828,
+      "hi": 1.2368,
+      "family_lo": 0.8083,
+      "family_hi": 1.3353
+     },
+     {
+      "attribute": "Age",
+      "group": "45-54",
+      "drivers": 3312,
+      "claims": 170.0,
+      "expected": 172.5788,
+      "ae": 0.9851,
+      "lo": 0.8425,
+      "hi": 1.1448,
+      "family_lo": 0.7779,
+      "family_hi": 1.228
+     },
+     {
+      "attribute": "Age",
+      "group": "55-64",
+      "drivers": 3081,
+      "claims": 109.0,
+      "expected": 117.1048,
+      "ae": 0.9308,
+      "lo": 0.7643,
+      "hi": 1.1228,
+      "family_lo": 0.6906,
+      "family_hi": 1.224
+     },
+     {
+      "attribute": "Age",
+      "group": "65+",
+      "drivers": 3433,
+      "claims": 84.0,
+      "expected": 81.5924,
+      "ae": 1.0295,
+      "lo": 0.8212,
+      "hi": 1.2746,
+      "family_lo": 0.7307,
+      "family_hi": 1.4047
+     },
+     {
+      "attribute": "Region",
+      "group": "Rural",
+      "drivers": 3290,
+      "claims": 127.0,
+      "expected": 115.7794,
+      "ae": 1.0969,
+      "lo": 0.9144,
+      "hi": 1.3051,
+      "family_lo": 0.833,
+      "family_hi": 1.4144
+     },
+     {
+      "attribute": "Region",
+      "group": "Urban",
+      "drivers": 11710,
+      "claims": 551.0,
+      "expected": 553.0344,
+      "ae": 0.9963,
+      "lo": 0.9149,
+      "hi": 1.0831,
+      "family_lo": 0.8763,
+      "family_hi": 1.1274
+     },
+     {
+      "attribute": "Credit score",
+      "group": "Under 700",
+      "drivers": 1850,
+      "claims": 158.0,
+      "expected": 148.2452,
+      "ae": 1.0658,
+      "lo": 0.9061,
+      "hi": 1.2456,
+      "family_lo": 0.834,
+      "family_hi": 1.3394
+     },
+     {
+      "attribute": "Credit score",
+      "group": "700-749",
+      "drivers": 1349,
+      "claims": 99.0,
+      "expected": 87.5591,
+      "ae": 1.1307,
+      "lo": 0.9189,
+      "hi": 1.3765,
+      "family_lo": 0.8259,
+      "family_hi": 1.5064
+     },
+     {
+      "attribute": "Credit score",
+      "group": "750-799",
+      "drivers": 2270,
+      "claims": 120.0,
+      "expected": 119.4748,
+      "ae": 1.0044,
+      "lo": 0.8327,
+      "hi": 1.201,
+      "family_lo": 0.7564,
+      "family_hi": 1.3043
+     },
+     {
+      "attribute": "Credit score",
+      "group": "800-849",
+      "drivers": 5127,
+      "claims": 188.0,
+      "expected": 202.287,
+      "ae": 0.9294,
+      "lo": 0.8013,
+      "hi": 1.0721,
+      "family_lo": 0.7429,
+      "family_hi": 1.1464
+     },
+     {
+      "attribute": "Credit score",
+      "group": "850+",
+      "drivers": 4404,
+      "claims": 113.0,
+      "expected": 111.2477,
+      "ae": 1.0158,
+      "lo": 0.8371,
+      "hi": 1.2212,
+      "family_lo": 0.758,
+      "family_hi": 1.3294
+     }
+    ]
+   },
+   "no_credit": {
+    "traditional_glm": [
+     {
+      "attribute": "Sex",
+      "group": "Female",
+      "drivers": 6907,
+      "claims": 308.0,
+      "expected": 315.4399,
+      "ae": 0.9764,
+      "lo": 0.8704,
+      "hi": 1.0918,
+      "family_lo": 0.8211,
+      "family_hi": 1.1512
+     },
+     {
+      "attribute": "Sex",
+      "group": "Male",
+      "drivers": 8093,
+      "claims": 370.0,
+      "expected": 349.5376,
+      "ae": 1.0585,
+      "lo": 0.9534,
+      "hi": 1.1721,
+      "family_lo": 0.9043,
+      "family_hi": 1.2304
+     },
+     {
+      "attribute": "Age",
+      "group": "16-24",
+      "drivers": 410,
+      "claims": 32.0,
+      "expected": 33.0345,
+      "ae": 0.9687,
+      "lo": 0.6626,
+      "hi": 1.3675,
+      "family_lo": 0.5419,
+      "family_hi": 1.5866
+     },
+     {
+      "attribute": "Age",
+      "group": "25-34",
+      "drivers": 2159,
+      "claims": 142.0,
+      "expected": 121.502,
+      "ae": 1.1687,
+      "lo": 0.9844,
+      "hi": 1.3775,
+      "family_lo": 0.9016,
+      "family_hi": 1.4868
+     },
+     {
+      "attribute": "Age",
+      "group": "35-44",
+      "drivers": 2605,
+      "claims": 141.0,
+      "expected": 132.9382,
+      "ae": 1.0606,
+      "lo": 0.8928,
+      "hi": 1.2509,
+      "family_lo": 0.8175,
+      "family_hi": 1.3504
+     },
+     {
+      "attribute": "Age",
+      "group": "45-54",
+      "drivers": 3312,
+      "claims": 170.0,
+      "expected": 172.2604,
+      "ae": 0.9869,
+      "lo": 0.8441,
+      "hi": 1.1469,
+      "family_lo": 0.7794,
+      "family_hi": 1.2303
+     },
+     {
+      "attribute": "Age",
+      "group": "55-64",
+      "drivers": 3081,
+      "claims": 109.0,
+      "expected": 121.4868,
+      "ae": 0.8972,
+      "lo": 0.7367,
+      "hi": 1.0823,
+      "family_lo": 0.6657,
+      "family_hi": 1.1798
+     },
+     {
+      "attribute": "Age",
+      "group": "65+",
+      "drivers": 3433,
+      "claims": 84.0,
+      "expected": 83.7555,
+      "ae": 1.0029,
+      "lo": 0.8,
+      "hi": 1.2417,
+      "family_lo": 0.7118,
+      "family_hi": 1.3684
+     },
+     {
+      "attribute": "Region",
+      "group": "Rural",
+      "drivers": 3290,
+      "claims": 127.0,
+      "expected": 114.8477,
+      "ae": 1.1058,
+      "lo": 0.9219,
+      "hi": 1.3157,
+      "family_lo": 0.8398,
+      "family_hi": 1.4259
+     },
+     {
+      "attribute": "Region",
+      "group": "Urban",
+      "drivers": 11710,
+      "claims": 551.0,
+      "expected": 550.1298,
+      "ae": 1.0016,
+      "lo": 0.9197,
+      "hi": 1.0888,
+      "family_lo": 0.8809,
+      "family_hi": 1.1334
+     },
+     {
+      "attribute": "Credit score",
+      "group": "Under 700",
+      "drivers": 1850,
+      "claims": 158.0,
+      "expected": 98.2754,
+      "ae": 1.6077,
+      "lo": 1.3668,
+      "hi": 1.8789,
+      "family_lo": 1.258,
+      "family_hi": 2.0204
+     },
+     {
+      "attribute": "Credit score",
+      "group": "700-749",
+      "drivers": 1349,
+      "claims": 99.0,
+      "expected": 72.0851,
+      "ae": 1.3734,
+      "lo": 1.1162,
+      "hi": 1.672,
+      "family_lo": 1.0032,
+      "family_hi": 1.8298
+     },
+     {
+      "attribute": "Credit score",
+      "group": "750-799",
+      "drivers": 2270,
+      "claims": 120.0,
+      "expected": 115.7378,
+      "ae": 1.0368,
+      "lo": 0.8596,
+      "hi": 1.2398,
+      "family_lo": 0.7808,
+      "family_hi": 1.3464
+     },
+     {
+      "attribute": "Credit score",
+      "group": "800-849",
+      "drivers": 5127,
+      "claims": 188.0,
+      "expected": 232.9732,
+      "ae": 0.807,
+      "lo": 0.6957,
+      "hi": 0.9309,
+      "family_lo": 0.6451,
+      "family_hi": 0.9954
+     },
+     {
+      "attribute": "Credit score",
+      "group": "850+",
+      "drivers": 4404,
+      "claims": 113.0,
+      "expected": 145.9059,
+      "ae": 0.7745,
+      "lo": 0.6383,
+      "hi": 0.9311,
+      "family_lo": 0.5779,
+      "family_hi": 1.0136
+     }
+    ],
+    "gbm": [
+     {
+      "attribute": "Sex",
+      "group": "Female",
+      "drivers": 6907,
+      "claims": 308.0,
+      "expected": 316.8055,
+      "ae": 0.9722,
+      "lo": 0.8666,
+      "hi": 1.0871,
+      "family_lo": 0.8176,
+      "family_hi": 1.1463
+     },
+     {
+      "attribute": "Sex",
+      "group": "Male",
+      "drivers": 8093,
+      "claims": 370.0,
+      "expected": 372.6098,
+      "ae": 0.993,
+      "lo": 0.8944,
+      "hi": 1.0995,
+      "family_lo": 0.8483,
+      "family_hi": 1.1542
+     },
+     {
+      "attribute": "Age",
+      "group": "16-24",
+      "drivers": 410,
+      "claims": 32.0,
+      "expected": 37.1191,
+      "ae": 0.8621,
+      "lo": 0.5897,
+      "hi": 1.217,
+      "family_lo": 0.4822,
+      "family_hi": 1.412
+     },
+     {
+      "attribute": "Age",
+      "group": "25-34",
+      "drivers": 2159,
+      "claims": 142.0,
+      "expected": 148.9226,
+      "ae": 0.9535,
+      "lo": 0.8031,
+      "hi": 1.1239,
+      "family_lo": 0.7356,
+      "family_hi": 1.213
+     },
+     {
+      "attribute": "Age",
+      "group": "35-44",
+      "drivers": 2605,
+      "claims": 141.0,
+      "expected": 132.6652,
+      "ae": 1.0628,
+      "lo": 0.8946,
+      "hi": 1.2534,
+      "family_lo": 0.8191,
+      "family_hi": 1.3532
+     },
+     {
+      "attribute": "Age",
+      "group": "45-54",
+      "drivers": 3312,
+      "claims": 170.0,
+      "expected": 183.9972,
+      "ae": 0.9239,
+      "lo": 0.7903,
+      "hi": 1.0737,
+      "family_lo": 0.7297,
+      "family_hi": 1.1518
+     },
+     {
+      "attribute": "Age",
+      "group": "55-64",
+      "drivers": 3081,
+      "claims": 109.0,
+      "expected": 108.8834,
+      "ae": 1.0011,
+      "lo": 0.822,
+      "hi": 1.2076,
+      "family_lo": 0.7428,
+      "family_hi": 1.3164
+     },
+     {
+      "attribute": "Age",
+      "group": "65+",
+      "drivers": 3433,
+      "claims": 84.0,
+      "expected": 77.828,
+      "ae": 1.0793,
+      "lo": 0.8609,
+      "hi": 1.3363,
+      "family_lo": 0.766,
+      "family_hi": 1.4726
+     },
+     {
+      "attribute": "Region",
+      "group": "Rural",
+      "drivers": 3290,
+      "claims": 127.0,
+      "expected": 112.4426,
+      "ae": 1.1295,
+      "lo": 0.9416,
+      "hi": 1.3438,
+      "family_lo": 0.8577,
+      "family_hi": 1.4563
+     },
+     {
+      "attribute": "Region",
+      "group": "Urban",
+      "drivers": 11710,
+      "claims": 551.0,
+      "expected": 576.9728,
+      "ae": 0.955,
+      "lo": 0.8769,
+      "hi": 1.0382,
+      "family_lo": 0.84,
+      "family_hi": 1.0806
+     },
+     {
+      "attribute": "Credit score",
+      "group": "Under 700",
+      "drivers": 1850,
+      "claims": 158.0,
+      "expected": 129.0419,
+      "ae": 1.2244,
+      "lo": 1.0409,
+      "hi": 1.4309,
+      "family_lo": 0.9581,
+      "family_hi": 1.5387
+     },
+     {
+      "attribute": "Credit score",
+      "group": "700-749",
+      "drivers": 1349,
+      "claims": 99.0,
+      "expected": 76.1673,
+      "ae": 1.2998,
+      "lo": 1.0564,
+      "hi": 1.5824,
+      "family_lo": 0.9494,
+      "family_hi": 1.7317
+     },
+     {
+      "attribute": "Credit score",
+      "group": "750-799",
+      "drivers": 2270,
+      "claims": 120.0,
+      "expected": 125.2276,
+      "ae": 0.9583,
+      "lo": 0.7945,
+      "hi": 1.1458,
+      "family_lo": 0.7216,
+      "family_hi": 1.2444
+     },
+     {
+      "attribute": "Credit score",
+      "group": "800-849",
+      "drivers": 5127,
+      "claims": 188.0,
+      "expected": 224.6229,
+      "ae": 0.837,
+      "lo": 0.7216,
+      "hi": 0.9655,
+      "family_lo": 0.669,
+      "family_hi": 1.0324
+     },
+     {
+      "attribute": "Credit score",
+      "group": "850+",
+      "drivers": 4404,
+      "claims": 113.0,
+      "expected": 134.3557,
+      "ae": 0.8411,
+      "lo": 0.6931,
+      "hi": 1.0112,
+      "family_lo": 0.6276,
+      "family_hi": 1.1007
+     }
+    ],
+    "telematics_glm": [
+     {
+      "attribute": "Sex",
+      "group": "Female",
+      "drivers": 6907,
+      "claims": 308.0,
+      "expected": 314.7269,
+      "ae": 0.9786,
+      "lo": 0.8724,
+      "hi": 1.0943,
+      "family_lo": 0.823,
+      "family_hi": 1.1538
+     },
+     {
+      "attribute": "Sex",
+      "group": "Male",
+      "drivers": 8093,
+      "claims": 370.0,
+      "expected": 351.532,
+      "ae": 1.0525,
+      "lo": 0.948,
+      "hi": 1.1654,
+      "family_lo": 0.8991,
+      "family_hi": 1.2234
+     },
+     {
+      "attribute": "Age",
+      "group": "16-24",
+      "drivers": 410,
+      "claims": 32.0,
+      "expected": 36.115,
+      "ae": 0.8861,
+      "lo": 0.6061,
+      "hi": 1.2508,
+      "family_lo": 0.4956,
+      "family_hi": 1.4513
+     },
+     {
+      "attribute": "Age",
+      "group": "25-34",
+      "drivers": 2159,
+      "claims": 142.0,
+      "expected": 125.4129,
+      "ae": 1.1323,
+      "lo": 0.9537,
+      "hi": 1.3346,
+      "family_lo": 0.8735,
+      "family_hi": 1.4404
+     },
+     {
+      "attribute": "Age",
+      "group": "35-44",
+      "drivers": 2605,
+      "claims": 141.0,
+      "expected": 132.7549,
+      "ae": 1.0621,
+      "lo": 0.894,
+      "hi": 1.2526,
+      "family_lo": 0.8186,
+      "family_hi": 1.3523
+     },
+     {
+      "attribute": "Age",
+      "group": "45-54",
+      "drivers": 3312,
+      "claims": 170.0,
+      "expected": 172.3878,
+      "ae": 0.9861,
+      "lo": 0.8435,
+      "hi": 1.146,
+      "family_lo": 0.7788,
+      "family_hi": 1.2294
+     },
+     {
+      "attribute": "Age",
+      "group": "55-64",
+      "drivers": 3081,
+      "claims": 109.0,
+      "expected": 117.7347,
+      "ae": 0.9258,
+      "lo": 0.7602,
+      "hi": 1.1168,
+      "family_lo": 0.687,
+      "family_hi": 1.2174
+     },
+     {
+      "attribute": "Age",
+      "group": "65+",
+      "drivers": 3433,
+      "claims": 84.0,
+      "expected": 81.8536,
+      "ae": 1.0262,
+      "lo": 0.8186,
+      "hi": 1.2705,
+      "family_lo": 0.7284,
+      "family_hi": 1.4002
+     },
+     {
+      "attribute": "Region",
+      "group": "Rural",
+      "drivers": 3290,
+      "claims": 127.0,
+      "expected": 115.4378,
+      "ae": 1.1002,
+      "lo": 0.9172,
+      "hi": 1.309,
+      "family_lo": 0.8355,
+      "family_hi": 1.4186
+     },
+     {
+      "attribute": "Region",
+      "group": "Urban",
+      "drivers": 11710,
+      "claims": 551.0,
+      "expected": 550.8211,
+      "ae": 1.0003,
+      "lo": 0.9185,
+      "hi": 1.0874,
+      "family_lo": 0.8798,
+      "family_hi": 1.132
+     },
+     {
+      "attribute": "Credit score",
+      "group": "Under 700",
+      "drivers": 1850,
+      "claims": 158.0,
+      "expected": 102.4005,
+      "ae": 1.543,
+      "lo": 1.3118,
+      "hi": 1.8032,
+      "family_lo": 1.2073,
+      "family_hi": 1.939
+     },
+     {
+      "attribute": "Credit score",
+      "group": "700-749",
+      "drivers": 1349,
+      "claims": 99.0,
+      "expected": 72.3269,
+      "ae": 1.3688,
+      "lo": 1.1125,
+      "hi": 1.6664,
+      "family_lo": 0.9999,
+      "family_hi": 1.8237
+     },
+     {
+      "attribute": "Credit score",
+      "group": "750-799",
+      "drivers": 2270,
+      "claims": 120.0,
+      "expected": 116.7903,
+      "ae": 1.0275,
+      "lo": 0.8519,
+      "hi": 1.2286,
+      "family_lo": 0.7738,
+      "family_hi": 1.3343
+     },
+     {
+      "attribute": "Credit score",
+      "group": "800-849",
+      "drivers": 5127,
+      "claims": 188.0,
+      "expected": 233.2871,
+      "ae": 0.8059,
+      "lo": 0.6948,
+      "hi": 0.9297,
+      "family_lo": 0.6442,
+      "family_hi": 0.994
+     },
+     {
+      "attribute": "Credit score",
+      "group": "850+",
+      "drivers": 4404,
+      "claims": 113.0,
+      "expected": 141.454,
+      "ae": 0.7988,
+      "lo": 0.6584,
+      "hi": 0.9604,
+      "family_lo": 0.5961,
+      "family_hi": 1.0455
+     }
+    ]
+   },
+   "no_sex_no_credit": {
+    "traditional_glm": [
+     {
+      "attribute": "Sex",
+      "group": "Female",
+      "drivers": 6907,
+      "claims": 308.0,
+      "expected": 308.6132,
+      "ae": 0.998,
+      "lo": 0.8897,
+      "hi": 1.1159,
+      "family_lo": 0.8393,
+      "family_hi": 1.1767
+     },
+     {
+      "attribute": "Sex",
+      "group": "Male",
+      "drivers": 8093,
+      "claims": 370.0,
+      "expected": 356.3862,
+      "ae": 1.0382,
+      "lo": 0.9351,
+      "hi": 1.1496,
+      "family_lo": 0.8869,
+      "family_hi": 1.2068
+     },
+     {
+      "attribute": "Age",
+      "group": "16-24",
+      "drivers": 410,
+      "claims": 32.0,
+      "expected": 33.0214,
+      "ae": 0.9691,
+      "lo": 0.6628,
+      "hi": 1.368,
+      "family_lo": 0.5421,
+      "family_hi": 1.5873
+     },
+     {
+      "attribute": "Age",
+      "group": "25-34",
+      "drivers": 2159,
+      "claims": 142.0,
+      "expected": 121.4471,
+      "ae": 1.1692,
+      "lo": 0.9848,
+      "hi": 1.3781,
+      "family_lo": 0.902,
+      "family_hi": 1.4875
+     },
+     {
+      "attribute": "Age",
+      "group": "35-44",
+      "drivers": 2605,
+      "claims": 141.0,
+      "expected": 132.9957,
+      "ae": 1.0602,
+      "lo": 0.8924,
+      "hi": 1.2503,
+      "family_lo": 0.8171,
+      "family_hi": 1.3499
+     },
+     {
+      "attribute": "Age",
+      "group": "45-54",
+      "drivers": 3312,
+      "claims": 170.0,
+      "expected": 172.3443,
+      "ae": 0.9864,
+      "lo": 0.8437,
+      "hi": 1.1463,
+      "family_lo": 0.779,
+      "family_hi": 1.2297
+     },
+     {
+      "attribute": "Age",
+      "group": "55-64",
+      "drivers": 3081,
+      "claims": 109.0,
+      "expected": 121.4018,
+      "ae": 0.8978,
+      "lo": 0.7372,
+      "hi": 1.0831,
+      "family_lo": 0.6662,
+      "family_hi": 1.1806
+     },
+     {
+      "attribute": "Age",
+      "group": "65+",
+      "drivers": 3433,
+      "claims": 84.0,
+      "expected": 83.7892,
+      "ae": 1.0025,
+      "lo": 0.7996,
+      "hi": 1.2412,
+      "family_lo": 0.7115,
+      "family_hi": 1.3678
+     },
+     {
+      "attribute": "Region",
+      "group": "Rural",
+      "drivers": 3290,
+      "claims": 127.0,
+      "expected": 114.8375,
+      "ae": 1.1059,
+      "lo": 0.9219,
+      "hi": 1.3158,
+      "family_lo": 0.8398,
+      "family_hi": 1.426
+     },
+     {
+      "attribute": "Region",
+      "group": "Urban",
+      "drivers": 11710,
+      "claims": 551.0,
+      "expected": 550.1619,
+      "ae": 1.0015,
+      "lo": 0.9196,
+      "hi": 1.0887,
+      "family_lo": 0.8809,
+      "family_hi": 1.1333
+     },
+     {
+      "attribute": "Credit score",
+      "group": "Under 700",
+      "drivers": 1850,
+      "claims": 158.0,
+      "expected": 98.3838,
+      "ae": 1.606,
+      "lo": 1.3653,
+      "hi": 1.8768,
+      "family_lo": 1.2566,
+      "family_hi": 2.0182
+     },
+     {
+      "attribute": "Credit score",
+      "group": "700-749",
+      "drivers": 1349,
+      "claims": 99.0,
+      "expected": 72.0495,
+      "ae": 1.3741,
+      "lo": 1.1168,
+      "hi": 1.6729,
+      "family_lo": 1.0037,
+      "family_hi": 1.8307
+     },
+     {
+      "attribute": "Credit score",
+      "group": "750-799",
+      "drivers": 2270,
+      "claims": 120.0,
+      "expected": 115.8537,
+      "ae": 1.0358,
+      "lo": 0.8588,
+      "hi": 1.2386,
+      "family_lo": 0.78,
+      "family_hi": 1.3451
+     },
+     {
+      "attribute": "Credit score",
+      "group": "800-849",
+      "drivers": 5127,
+      "claims": 188.0,
+      "expected": 233.0086,
+      "ae": 0.8068,
+      "lo": 0.6956,
+      "hi": 0.9308,
+      "family_lo": 0.645,
+      "family_hi": 0.9952
+     },
+     {
+      "attribute": "Credit score",
+      "group": "850+",
+      "drivers": 4404,
+      "claims": 113.0,
+      "expected": 145.7038,
+      "ae": 0.7755,
+      "lo": 0.6392,
+      "hi": 0.9324,
+      "family_lo": 0.5787,
+      "family_hi": 1.015
+     }
+    ],
+    "gbm": [
+     {
+      "attribute": "Sex",
+      "group": "Female",
+      "drivers": 6907,
+      "claims": 308.0,
+      "expected": 316.4209,
+      "ae": 0.9734,
+      "lo": 0.8677,
+      "hi": 1.0884,
+      "family_lo": 0.8186,
+      "family_hi": 1.1477
+     },
+     {
+      "attribute": "Sex",
+      "group": "Male",
+      "drivers": 8093,
+      "claims": 370.0,
+      "expected": 377.9846,
+      "ae": 0.9789,
+      "lo": 0.8817,
+      "hi": 1.0839,
+      "family_lo": 0.8362,
+      "family_hi": 1.1378
+     },
+     {
+      "attribute": "Age",
+      "group": "16-24",
+      "drivers": 410,
+      "claims": 32.0,
+      "expected": 38.3847,
+      "ae": 0.8337,
+      "lo": 0.5702,
+      "hi": 1.1769,
+      "family_lo": 0.4663,
+      "family_hi": 1.3655
+     },
+     {
+      "attribute": "Age",
+      "group": "25-34",
+      "drivers": 2159,
+      "claims": 142.0,
+      "expected": 149.9869,
+      "ae": 0.9467,
+      "lo": 0.7974,
+      "hi": 1.1159,
+      "family_lo": 0.7304,
+      "family_hi": 1.2044
+     },
+     {
+      "attribute": "Age",
+      "group": "35-44",
+      "drivers": 2605,
+      "claims": 141.0,
+      "expected": 135.8635,
+      "ae": 1.0378,
+      "lo": 0.8736,
+      "hi": 1.2239,
+      "family_lo": 0.7999,
+      "family_hi": 1.3214
+     },
+     {
+      "attribute": "Age",
+      "group": "45-54",
+      "drivers": 3312,
+      "claims": 170.0,
+      "expected": 183.5737,
+      "ae": 0.9261,
+      "lo": 0.7921,
+      "hi": 1.0762,
+      "family_lo": 0.7313,
+      "family_hi": 1.1545
+     },
+     {
+      "attribute": "Age",
+      "group": "55-64",
+      "drivers": 3081,
+      "claims": 109.0,
+      "expected": 108.7402,
+      "ae": 1.0024,
+      "lo": 0.8231,
+      "hi": 1.2092,
+      "family_lo": 0.7438,
+      "family_hi": 1.3181
+     },
+     {
+      "attribute": "Age",
+      "group": "65+",
+      "drivers": 3433,
+      "claims": 84.0,
+      "expected": 77.8565,
+      "ae": 1.0789,
+      "lo": 0.8606,
+      "hi": 1.3358,
+      "family_lo": 0.7657,
+      "family_hi": 1.4721
+     },
+     {
+      "attribute": "Region",
+      "group": "Rural",
+      "drivers": 3290,
+      "claims": 127.0,
+      "expected": 112.755,
+      "ae": 1.1263,
+      "lo": 0.939,
+      "hi": 1.3401,
+      "family_lo": 0.8554,
+      "family_hi": 1.4523
+     },
+     {
+      "attribute": "Region",
+      "group": "Urban",
+      "drivers": 11710,
+      "claims": 551.0,
+      "expected": 581.6505,
+      "ae": 0.9473,
+      "lo": 0.8698,
+      "hi": 1.0298,
+      "family_lo": 0.8332,
+      "family_hi": 1.072
+     },
+     {
+      "attribute": "Credit score",
+      "group": "Under 700",
+      "drivers": 1850,
+      "claims": 158.0,
+      "expected": 129.449,
+      "ae": 1.2206,
+      "lo": 1.0377,
+      "hi": 1.4264,
+      "family_lo": 0.9551,
+      "family_hi": 1.5339
+     },
+     {
+      "attribute": "Credit score",
+      "group": "700-749",
+      "drivers": 1349,
+      "claims": 99.0,
+      "expected": 76.1808,
+      "ae": 1.2995,
+      "lo": 1.0562,
+      "hi": 1.5821,
+      "family_lo": 0.9493,
+      "family_hi": 1.7314
+     },
+     {
+      "attribute": "Credit score",
+      "group": "750-799",
+      "drivers": 2270,
+      "claims": 120.0,
+      "expected": 124.4308,
+      "ae": 0.9644,
+      "lo": 0.7996,
+      "hi": 1.1532,
+      "family_lo": 0.7263,
+      "family_hi": 1.2524
+     },
+     {
+      "attribute": "Credit score",
+      "group": "800-849",
+      "drivers": 5127,
+      "claims": 188.0,
+      "expected": 227.978,
+      "ae": 0.8246,
+      "lo": 0.711,
+      "hi": 0.9513,
+      "family_lo": 0.6592,
+      "family_hi": 1.0172
+     },
+     {
+      "attribute": "Credit score",
+      "group": "850+",
+      "drivers": 4404,
+      "claims": 113.0,
+      "expected": 136.3669,
+      "ae": 0.8286,
+      "lo": 0.6829,
+      "hi": 0.9963,
+      "family_lo": 0.6183,
+      "family_hi": 1.0845
+     }
+    ],
+    "telematics_glm": [
+     {
+      "attribute": "Sex",
+      "group": "Female",
+      "drivers": 6907,
+      "claims": 308.0,
+      "expected": 315.2056,
+      "ae": 0.9771,
+      "lo": 0.871,
+      "hi": 1.0926,
+      "family_lo": 0.8217,
+      "family_hi": 1.1521
+     },
+     {
+      "attribute": "Sex",
+      "group": "Male",
+      "drivers": 8093,
+      "claims": 370.0,
+      "expected": 351.0458,
+      "ae": 1.054,
+      "lo": 0.9493,
+      "hi": 1.1671,
+      "family_lo": 0.9004,
+      "family_hi": 1.2251
+     },
+     {
+      "attribute": "Age",
+      "group": "16-24",
+      "drivers": 410,
+      "claims": 32.0,
+      "expected": 36.1163,
+      "ae": 0.886,
+      "lo": 0.606,
+      "hi": 1.2508,
+      "family_lo": 0.4956,
+      "family_hi": 1.4512
+     },
+     {
+      "attribute": "Age",
+      "group": "25-34",
+      "drivers": 2159,
+      "claims": 142.0,
+      "expected": 125.4185,
+      "ae": 1.1322,
+      "lo": 0.9537,
+      "hi": 1.3345,
+      "family_lo": 0.8735,
+      "family_hi": 1.4404
+     },
+     {
+      "attribute": "Age",
+      "group": "35-44",
+      "drivers": 2605,
+      "claims": 141.0,
+      "expected": 132.7482,
+      "ae": 1.0622,
+      "lo": 0.8941,
+      "hi": 1.2527,
+      "family_lo": 0.8186,
+      "family_hi": 1.3524
+     },
+     {
+      "attribute": "Age",
+      "group": "45-54",
+      "drivers": 3312,
+      "claims": 170.0,
+      "expected": 172.3852,
+      "ae": 0.9862,
+      "lo": 0.8435,
+      "hi": 1.1461,
+      "family_lo": 0.7788,
+      "family_hi": 1.2294
+     },
+     {
+      "attribute": "Age",
+      "group": "55-64",
+      "drivers": 3081,
+      "claims": 109.0,
+      "expected": 117.7374,
+      "ae": 0.9258,
+      "lo": 0.7602,
+      "hi": 1.1168,
+      "family_lo": 0.6869,
+      "family_hi": 1.2174
+     },
+     {
+      "attribute": "Age",
+      "group": "65+",
+      "drivers": 3433,
+      "claims": 84.0,
+      "expected": 81.8458,
+      "ae": 1.0263,
+      "lo": 0.8186,
+      "hi": 1.2707,
+      "family_lo": 0.7284,
+      "family_hi": 1.4003
+     },
+     {
+      "attribute": "Region",
+      "group": "Rural",
+      "drivers": 3290,
+      "claims": 127.0,
+      "expected": 115.4427,
+      "ae": 1.1001,
+      "lo": 0.9171,
+      "hi": 1.3089,
+      "family_lo": 0.8354,
+      "family_hi": 1.4185
+     },
+     {
+      "attribute": "Region",
+      "group": "Urban",
+      "drivers": 11710,
+      "claims": 551.0,
+      "expected": 550.8087,
+      "ae": 1.0003,
+      "lo": 0.9186,
+      "hi": 1.0875,
+      "family_lo": 0.8799,
+      "family_hi": 1.132
+     },
+     {
+      "attribute": "Credit score",
+      "group": "Under 700",
+      "drivers": 1850,
+      "claims": 158.0,
+      "expected": 102.4031,
+      "ae": 1.5429,
+      "lo": 1.3117,
+      "hi": 1.8031,
+      "family_lo": 1.2073,
+      "family_hi": 1.939
+     },
+     {
+      "attribute": "Credit score",
+      "group": "700-749",
+      "drivers": 1349,
+      "claims": 99.0,
+      "expected": 72.3288,
+      "ae": 1.3687,
+      "lo": 1.1125,
+      "hi": 1.6664,
+      "family_lo": 0.9998,
+      "family_hi": 1.8236
+     },
+     {
+      "attribute": "Credit score",
+      "group": "750-799",
+      "drivers": 2270,
+      "claims": 120.0,
+      "expected": 116.7729,
+      "ae": 1.0276,
+      "lo": 0.852,
+      "hi": 1.2288,
+      "family_lo": 0.7739,
+      "family_hi": 1.3345
+     },
+     {
+      "attribute": "Credit score",
+      "group": "800-849",
+      "drivers": 5127,
+      "claims": 188.0,
+      "expected": 233.2831,
+      "ae": 0.8059,
+      "lo": 0.6948,
+      "hi": 0.9297,
+      "family_lo": 0.6442,
+      "family_hi": 0.9941
+     },
+     {
+      "attribute": "Credit score",
+      "group": "850+",
+      "drivers": 4404,
+      "claims": 113.0,
+      "expected": 141.4636,
+      "ae": 0.7988,
+      "lo": 0.6583,
+      "hi": 0.9604,
+      "family_lo": 0.5961,
+      "family_hi": 1.0454
+     }
+    ]
    }
   },
   "gini_lost_dropping_both": {
    "traditional_glm": 0.0486,
-   "gbm": 0.0103,
-   "telematics_glm": 0.0183
+   "gbm": 0.0066,
+   "telematics_glm": 0.0182
+  },
+  "gini_lost_dropping_both_ci": {
+   "traditional_glm": [
+    0.0485884965259219,
+    0.0270549702434334,
+    0.06864841978320946
+   ],
+   "gbm": [
+    0.006627084792833693,
+    -0.0003930513100414644,
+    0.013591209338463847
+   ],
+   "telematics_glm": [
+    0.018196317607597434,
+    0.010015660530282324,
+    0.026498663760293757
+   ]
   },
   "migration_vs_all_factors": {
    "no_sex": {
-    "ubi_tier": 0.2048,
-    "glm_tier": 0.0007,
-    "total_risk_tier": 0.1836
+    "ubi_tier": 0.2018,
+    "glm_tier": 0.0002,
+    "total_risk_tier": 0.188
    },
    "no_credit": {
-    "ubi_tier": 0.2233,
-    "glm_tier": 0.0497,
-    "total_risk_tier": 0.2548
+    "ubi_tier": 0.2243,
+    "glm_tier": 0.0548,
+    "total_risk_tier": 0.2537
    },
    "no_sex_no_credit": {
-    "ubi_tier": 0.2295,
-    "glm_tier": 0.0498,
-    "total_risk_tier": 0.253
+    "ubi_tier": 0.2262,
+    "glm_tier": 0.0547,
+    "total_risk_tier": 0.2509
    }
   },
   "proxy": {
-   "sex_auc_from_telematics": 0.6727,
-   "sex_auc_from_all_other": 0.7031,
-   "credit_r2_from_telematics": 0.1814,
-   "credit_r2_from_all_other": 0.2627
+   "sex_auc_from_telematics": 0.6715,
+   "sex_auc_from_all_other": 0.7044,
+   "credit_r2_from_telematics": 0.1921,
+   "credit_r2_from_all_other": 0.2651
   }
  },
  "headline": {
   "gini_traditional": 0.2836,
-  "gini_chosen": 0.7422,
-  "gini_lift_from_telematics": 0.4586,
-  "calibration_ae_test": 0.9904,
-  "share_earning_discount": 0.8057
+  "gini_chosen": 0.7415,
+  "gini_traditional_gbm": 0.3378,
+  "gini_lift_from_telematics": 0.4037,
+  "gini_lift_total": 0.4578,
+  "calibration_ae_test": 0.9899,
+  "share_earning_discount": 0.8033
  }
 }
