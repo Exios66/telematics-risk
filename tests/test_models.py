@@ -57,3 +57,14 @@ def test_monotone_constraint_on_mileage(prepared):
     row = prepared.iloc[[0] * 20].copy()
     row[F.ANNUAL_MILES] = np.linspace(100, 40000, 20)
     assert np.all(np.diff(m.predict(row)) >= -1e-12)
+
+
+def test_tuning_result_does_not_depend_on_the_number_of_workers(prepared, monkeypatch):
+    monkeypatch.setattr(G, "GRID", {"num_leaves": [3, 7], "min_data_in_leaf": [50],
+                                    "lambda_l2": [10.0]})
+    got = []
+    for workers in (1, 4):
+        m = G.PoissonGBM(F.gbm_features(C.TRADITIONAL, True), num_boost_round=40)
+        m.tune(prepared, prepared.NB_Claim, prepared.exposure, n_folds=3, workers=workers)
+        got.append(m.cv_results_)
+    assert got[0].equals(got[1])

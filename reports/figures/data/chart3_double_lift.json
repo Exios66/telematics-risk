@@ -4,73 +4,73 @@
  "bins": [
   {
    "bin": 1,
-   "exposure": 1286.587269,
-   "actual_rel": 0.132787,
-   "model_a_rel": 0.078693,
-   "model_b_rel": 0.569882
+   "exposure": 1286.116359,
+   "actual_rel": 0.162354,
+   "model_a_rel": 0.084712,
+   "model_b_rel": 0.604898
   },
   {
    "bin": 2,
-   "exposure": 1286.748802,
-   "actual_rel": 0.236035,
-   "model_a_rel": 0.197151,
-   "model_b_rel": 0.806375
+   "exposure": 1287.800137,
+   "actual_rel": 0.162142,
+   "model_a_rel": 0.19014,
+   "model_b_rel": 0.762716
   },
   {
    "bin": 3,
-   "exposure": 1287.665982,
-   "actual_rel": 0.294834,
-   "model_a_rel": 0.282727,
-   "model_b_rel": 0.838564
+   "exposure": 1286.403833,
+   "actual_rel": 0.398417,
+   "model_a_rel": 0.307663,
+   "model_b_rel": 0.903254
   },
   {
    "bin": 4,
-   "exposure": 1286.49692,
-   "actual_rel": 0.250837,
-   "model_a_rel": 0.407329,
-   "model_b_rel": 0.946103
+   "exposure": 1287.099247,
+   "actual_rel": 0.280216,
+   "model_a_rel": 0.403599,
+   "model_b_rel": 0.932888
   },
   {
    "bin": 5,
-   "exposure": 1286.819986,
-   "actual_rel": 0.42779,
-   "model_a_rel": 0.520911,
-   "model_b_rel": 0.975151
+   "exposure": 1287.548255,
+   "actual_rel": 0.589722,
+   "model_a_rel": 0.5498,
+   "model_b_rel": 1.02476
   },
   {
    "bin": 6,
-   "exposure": 1287.186858,
-   "actual_rel": 0.604635,
-   "model_a_rel": 0.715821,
-   "model_b_rel": 1.095278
+   "exposure": 1287.028063,
+   "actual_rel": 0.398223,
+   "model_a_rel": 0.677385,
+   "model_b_rel": 1.033616
   },
   {
    "bin": 7,
-   "exposure": 1287.411362,
-   "actual_rel": 0.76672,
-   "model_a_rel": 0.890209,
-   "model_b_rel": 1.102836
+   "exposure": 1286.852841,
+   "actual_rel": 0.57529,
+   "model_a_rel": 0.89306,
+   "model_b_rel": 1.092123
   },
   {
    "bin": 8,
-   "exposure": 1286.521561,
-   "actual_rel": 1.106611,
-   "model_a_rel": 1.168677,
-   "model_b_rel": 1.131248
+   "exposure": 1286.962355,
+   "actual_rel": 1.22423,
+   "model_a_rel": 1.155009,
+   "model_b_rel": 1.105868
   },
   {
    "bin": 9,
-   "exposure": 1287.041752,
-   "actual_rel": 1.386392,
-   "model_a_rel": 1.649811,
-   "model_b_rel": 1.164194
+   "exposure": 1287.143053,
+   "actual_rel": 1.474769,
+   "model_a_rel": 1.730565,
+   "model_b_rel": 1.220382
   },
   {
    "bin": 10,
-   "exposure": 1287.581109,
-   "actual_rel": 4.79137,
-   "model_a_rel": 4.183971,
-   "model_b_rel": 1.235796
+   "exposure": 1287.107461,
+   "actual_rel": 4.734141,
+   "model_a_rel": 4.109612,
+   "model_b_rel": 1.183684
   }
  ]
 }

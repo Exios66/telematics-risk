@@ -43,7 +43,8 @@ class Input:
 INPUTS: list[Input] = [
     Input("tm_log_annual_miles", "tm_annual_miles", "mi/yr", "Mileage & usage", "int",
           np.log1p, np.expm1, log_grid=True),
-    Input("Annual.pct.driven", "Annual.pct.driven", "of days", "Mileage & usage", "pct"),
+    Input("tm_days_driven_share", "tm_days_driven_share", "of insured days", "Mileage & usage",
+          "pct"),
     Input("Avgdays.week", "Avgdays.week", "days/wk", "Mileage & usage", "num"),
     Input("Pct.drive.wkend", "Pct.drive.wkend", "of driving", "Timing", "pct"),
     Input("tm_rush_share", "tm_rush_share", "of driving", "Timing", "pct"),

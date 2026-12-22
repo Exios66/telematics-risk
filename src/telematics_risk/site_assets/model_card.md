@@ -7,7 +7,7 @@ This card covers two models from one pipeline run. The **filed model** is the on
 | | Filed model | Benchmark |
 |---|---|---|
 | **Type** | Poisson GLM, log link, log-exposure offset (statsmodels) | LightGBM, Poisson objective, same offset, monotone constraints |
-| **Inputs** | 10 traditional rating factors plus policy term, and an 11-term telematics block (splines on mileage, usage pattern and harsh events) | The same traditional factors plus 38 raw device fields |
+| **Inputs** | 10 traditional rating factors plus policy term, and an 11-term telematics block (splines on mileage, usage pattern and harsh events) | The same traditional factors plus 39 device fields, with mileage and days driven put on an insured-time basis |
 | **UBI score** | The telematics block's product of relativities, normalized to average 1.0 over validation drivers weighted by traditional expected claims | GBM ÷ traditional GLM prediction, normalized to average 1.0 over validation drivers weighted by traditional expected claims |
 | **Calibration** | Maximum likelihood (balance holds on train) | Two-parameter Poisson recalibration on validation (intercept ×[[cal_factor]], slope [[cal_slope]]) |
 
@@ -39,7 +39,7 @@ Run settings: run on [[run_date]] with [[versions]]; seed [[run_seed]], [[n_boot
 | Actual-to-expected | [[ae_glm]] | [[ae_gbm]] | – |
 | Poisson deviance | [[dev_tel]] | [[dev_gbm]] | [[dev_trad]] |
 
-The filed model captures [[glm_share_of_lift]] of the benchmark's lift over the traditional plan.
+The filed model captures [[glm_share_of_lift]] of the benchmark's lift over the traditional plan. That lift (+[[lift_gbm]]) mixes two things: boosting on traditional factors alone reaches [[g_gbm_trad]] (+[[lift_boost]]), and driving data adds the other +[[lift_tm]].
 
 ## Pricing
 
@@ -55,8 +55,20 @@ Every model was refit without sex, without credit score, and without both.
 | Without sex and credit | Filed model | Benchmark | Traditional plan |
 |---|---|---|---|
 | Gini lost | [[lost_glm]] ([[lost_glm_pct]]) | [[lost_gbm]] ([[lost_gbm_pct]]) | [[lost_trad]] ([[lost_trad_pct]]) |
-| A/E, women · men | [[ae_fem_glm_nosex]] · [[ae_male_glm_nosex]] | [[ae_fem_gbm_nosex]] · [[ae_male_gbm_nosex]] | [[ae_fem_trad_nosex]] · [[ae_male_trad_nosex]] |
+| Paired 95% interval | [[lost_glm_ci]] | [[lost_gbm_ci]] | [[lost_trad_ci]] |
+| A/E, women | [[ae_fem_glm_nosex_ci]] | [[ae_fem_gbm_nosex_ci]] | [[ae_fem_trad_nosex_ci]] |
+| A/E, men | [[ae_male_glm_nosex_ci]] | [[ae_male_gbm_nosex_ci]] | [[ae_male_trad_nosex_ci]] |
 | Drivers changing UBI tier | [[glm_migration]] | [[migration]] | – |
+
+The filed model with all its factors, by group (test set, exact 95% Poisson intervals):
+
+| Group | Drivers | Claims | A/E |
+|---|---|---|---|
+[[group_rows_md]]
+
+[[grp_out_all_cap]] of the [[grp_n]] intervals misses 1.00. The small groups have wide intervals, so this shows no evidence of mispricing rather than proof of none.
+
+**Known gap without credit.** Refit without sex and credit, the filed model under-predicts claims from drivers with credit scores under 700 (A/E [[ae_low_glm_ci]]) and over-predicts for scores of 850 and up ([[ae_high_glm_ci]]). The benchmark's figure under 700 is [[ae_low_gbm_ci]] and the traditional plan's [[ae_low_trad_ci]].
 
 The telematics fields predict sex with an AUC of [[sex_auc_tm]] and explain [[credit_r2_tm]] of the variance in credit score. Removing a column does not remove its proxies, so outcomes need monitoring by group. The filed model's low tier migration is structural, not evidence that it is fairer: its tier depends only on its telematics terms, while the benchmark's tier is a ratio to a traditional plan that itself changes when the factors are removed.
 
@@ -68,19 +80,21 @@ The telematics fields predict sex with an AUC of [[sex_auc_tm]] and explain [[cr
 * Share of driving on Thursday ranks number [[thu_rank]] in the benchmark's importance, with no behavioural rationale. Terms like it stay out of a filing.
 * There is no retention model, and early enrollees self-select.
 
-## Monitoring plan (proposed)
+## Monitoring plan
 
-These thresholds are a proposed starting point for review, not tuned values.
+`python -m telematics_risk.monitor` runs these checks on a period's drivers against the validation sample that set the tiers. The thresholds are proposed starting points, not tuned values.
 
 | What | Trigger for review |
 |---|---|
-| Actual-to-expected, by tier and by sex | Outside [[mon_ae_lo]] to [[mon_ae_hi]] |
-| Gini of the filed model | Drops by more than [[mon_gini_drop]] from this run |
+| Actual-to-expected, by tier, sex, age, region and credit | Outside [[mon_ae_lo]] to [[mon_ae_hi]], and the exact Poisson interval, adjusted for the number of cells, excludes 1.00 |
+| Gini of the filed model | Drops by more than [[mon_gini_drop]] from the baseline, and by more than chance explains given both samples |
 | Tier migration at renewal | More than [[mon_migration]] of renewing drivers change tier |
-| Drift in any telematics input | Population stability index above [[mon_psi]] |
-| Enrollment mix | Enrolled vs. matched non-enrolled drivers, to measure self-selection |
+| Drift in any telematics input | Population stability index above [[mon_psi]], and above what chance gives in a small period |
+| Enrollment mix | Enrolled vs. matched non-enrolled drivers, to measure self-selection (not automated: this data has no non-enrolled drivers) |
 
 Review cadence: [[mon_cadence]].
+
+Simulated on periods of [[mon_drivers]] drivers with a correct model, the actual-to-expected rule raises a false alarm in [[mon_fa_rule]] of periods; the band alone would in [[mon_fa_fixed]]. It catches a 25% rise in Tier 5 [[mon_t5_quarter]] of the time, but a doubling in Tier 1 ([[mon_t1_claims]] expected claims) only [[mon_t1_double]]. On the test set it sent [[mon_n_review]] of [[mon_n_checks]] checks to review and found too few claims to judge [[mon_n_few]].
 
 ## Regulatory context
 

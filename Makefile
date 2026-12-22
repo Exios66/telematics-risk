@@ -1,6 +1,6 @@
 PY ?= python
 
-.PHONY: help install install-browser data facts report report-fast realdata figures site screenshots test lint check all clean
+.PHONY: help install install-run install-browser data facts report report-fast realdata figures site screenshots test lint check all clean
 .DEFAULT_GOAL := help
 # each step reads the previous one's outputs, so `make -j all` must still run them in order
 .NOTPARALLEL:
@@ -10,6 +10,9 @@ help:               ## list the targets
 
 install:            ## install the package with dev tools
 	$(PY) -m pip install -e ".[dev]"
+
+install-run:        ## the same, at the exact versions behind the committed reports
+	$(PY) -m pip install -r requirements-run.txt -e ".[dev]"
 
 install-browser:    ## add Playwright for the browser tests and screenshots
 	$(PY) -m pip install -e ".[dev,browser]"

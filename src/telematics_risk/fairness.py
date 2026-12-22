@@ -14,6 +14,8 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
+from .evaluate import ae_interval
+
 VARIANTS: dict[str, tuple[str, ...]] = {
     "all_factors": (),
     "no_sex": ("Insured.sex",),
@@ -31,6 +33,52 @@ def tier_mix_by_group(tier: np.ndarray, group: pd.Series) -> pd.DataFrame:
 def ae_by_group(y, mu, group) -> pd.Series:
     d = pd.DataFrame({"y": y, "mu": mu, "g": np.asarray(group)}).groupby("g").sum()
     return d.y / d.mu
+
+
+AGE_BANDS = ((0, "16-24"), (25, "25-34"), (35, "35-44"), (45, "45-54"), (55, "55-64"),
+             (65, "65+"))
+CREDIT_BANDS = ((0, "Under 700"), (700, "700-749"), (750, "750-799"), (800, "800-849"),
+                (850, "850+"))
+
+
+def _band(v: pd.Series, bands) -> np.ndarray:
+    starts, names = zip(*bands, strict=True)
+    return np.asarray(names, object)[np.searchsorted(starts, v.to_numpy(float), "right") - 1]
+
+
+def groups(df: pd.DataFrame) -> dict[str, np.ndarray]:
+    """Every driver's group on each attribute the outcomes are checked by."""
+    return {"Sex": df["Insured.sex"].astype(str).to_numpy(object),
+            "Age": _band(df["Insured.age"], AGE_BANDS),
+            "Region": df["Region"].astype(str).to_numpy(object),
+            "Credit score": _band(df["Credit.score"], CREDIT_BANDS)}
+
+
+def group_order(attribute: str, names) -> list[str]:
+    known = {"Age": AGE_BANDS, "Credit score": CREDIT_BANDS}.get(attribute)
+    return [n for _, n in known if n in set(names)] if known else sorted(set(names))
+
+
+def ae_table(y, mu, cells: dict[str, np.ndarray], alpha: float = 0.05) -> list[dict]:
+    """Actual-to-expected for every group of every attribute, with exact Poisson intervals.
+
+    ``lo``/``hi`` are ordinary intervals for reading one group. ``family_lo``/``family_hi`` split
+    ``alpha`` across every group in the table, so that if the model were right everywhere the
+    chance of *any* of them missing 1 would be at most ``alpha``."""
+    y, mu = np.asarray(y, float), np.asarray(mu, float)
+    rows = []
+    for attr, g in cells.items():
+        for name in group_order(attr, g):
+            m = g == name
+            rows.append({"attribute": attr, "group": str(name), "drivers": int(m.sum()),
+                         "claims": float(y[m].sum()), "expected": float(mu[m].sum())})
+    k, e = (np.array([r[c] for r in rows]) for c in ("claims", "expected"))
+    ae, lo, hi = ae_interval(k, e, alpha)
+    _, flo, fhi = ae_interval(k, e, alpha / len(rows))
+    for i, r in enumerate(rows):
+        r.update(ae=float(ae[i]), lo=float(lo[i]), hi=float(hi[i]), family_lo=float(flo[i]),
+                 family_hi=float(fhi[i]))
+    return rows
 
 
 def migration(tier_a: np.ndarray, tier_b: np.ndarray) -> float:

@@ -1,11 +1,11 @@
 a,b,strength
-Annual.pct.driven,tm_annual_miles,0.05216823817898542
-policy_term,Accel.06miles,0.04739916695614171
-Car.age,Annual.pct.driven,0.04370696482380336
-Annual.pct.driven,Avgdays.week,0.04137575568480426
-Pct.drive.thr,Pct.drive.rush am,0.03900857499883407
-Annual.pct.driven,Pct.drive.sat,0.03756751219918094
-Annual.pct.driven,Pct.drive.rush pm,0.03491079294601029
-Car.age,Pct.drive.rush am,0.033862363434320815
-Annual.pct.driven,Left.turn.intensity08,0.03378182941380914
-Credit.score,Annual.pct.driven,0.032812974911355305
+policy_term,Accel.06miles,0.0511013835061889
+Car.age,tm_days_driven_share,0.0476197894712849
+tm_days_driven_share,Avgdays.week,0.04637887747132128
+policy_term,tm_days_driven_share,0.041345894308459835
+tm_days_driven_share,Pct.drive.rush am,0.03840019207999986
+tm_days_driven_share,Pct.drive.rush pm,0.037953132705280286
+Pct.drive.thr,Pct.drive.rush am,0.03648045946237318
+Pct.drive.tue,Pct.drive.sun,0.03504278964814228
+Credit.score,tm_days_driven_share,0.03365244859688062
+Territory,tm_days_driven_share,0.03361588522942172

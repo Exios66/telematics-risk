@@ -38,7 +38,7 @@ TRADITIONAL_TERMS = {
 # A compact, interpretable telematics block: mileage, usage pattern and driving behaviour.
 TELEMATICS_TERMS = {
     "tm_log_annual_miles": "bs({v}, df=4)",
-    "Annual.pct.driven": "bs({v}, df=3)",
+    "tm_days_driven_share": "bs({v}, df=3)",
     "Avgdays.week": "bs({v}, df=3)",
     "Pct.drive.wkend": "bs({v}, df=3)",
     "tm_rush_share": "bs({v}, df=3)",

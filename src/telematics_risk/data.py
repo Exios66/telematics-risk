@@ -10,6 +10,7 @@ import numpy as np
 import pandas as pd
 from sklearn.model_selection import train_test_split
 
+from . import __version__
 from . import config as C
 
 
@@ -22,7 +23,7 @@ def sha256(path: Path) -> str:
 
 
 # Some hosts (Mendeley Data) refuse urllib's default "Python-urllib/3.x" agent with a 403.
-USER_AGENT = "telematics-risk/0.1 (+python-urllib)"
+USER_AGENT = f"telematics-risk/{__version__} (+python-urllib)"
 
 
 def fetch(url: str, dest: Path) -> None:
@@ -53,6 +54,16 @@ def download(dest_dir: Path = C.DATA_RAW, force: bool = False) -> Path:
     return path
 
 
+def read_csv_exact(path: Path) -> pd.DataFrame:
+    """Read a CSV with every float parsed to the nearest double.
+
+    Before 3.1, pandas' default parser was off by one unit in the last place on some values:
+    enough to flip a tree split and move a Gini by 0.003 between versions. From 3.1 the default
+    is exact and the argument that asked for it is deprecated."""
+    exact_by_default = tuple(int(v) for v in pd.__version__.split(".")[:2]) >= (3, 1)
+    return pd.read_csv(path, **({} if exact_by_default else {"float_precision": "round_trip"}))
+
+
 def validate(df: pd.DataFrame) -> None:
     """Fail loudly if the file is not the one the analysis was built on."""
     missing = set(C.EXPECTED_COLUMNS) - set(df.columns)
@@ -70,7 +81,7 @@ def load(path: Path | None = None) -> pd.DataFrame:
     path = path or (C.DATA_RAW / C.DATA_FILE)
     if not path.exists():
         raise FileNotFoundError(f"{path} not found; run `make data` first.")
-    df = pd.read_csv(path)
+    df = read_csv_exact(path)
     validate(df)
     df["exposure"] = df[C.DURATION] / C.DAYS_PER_YEAR
     df["policy_id"] = np.arange(len(df))

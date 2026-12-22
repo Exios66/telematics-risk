@@ -3,6 +3,7 @@ import re
 
 import pytest
 
+from telematics_risk import config as C
 from telematics_risk import site
 
 
@@ -61,7 +62,8 @@ def test_run_meta_records_date_and_versions():
     from telematics_risk import pipeline
     m = pipeline.run_meta(n_boot=7)
     assert m["n_boot"] == 7 and len(m["run_date"]) == 10
-    assert set(m["versions"]) == {"python", "numpy", "pandas", "statsmodels", "lightgbm"}
+    assert set(m["versions"]) == {"python", "numpy", "pandas", "statsmodels", "lightgbm",
+                                  "scikit-learn", "scipy", "shap"}
 
 
 def test_model_card_states_run_date_and_versions(model_card):
@@ -185,7 +187,7 @@ def test_every_section_link_has_a_target(built_page):
 
     nav = re.search(r'<nav class="toc".*?</nav>', built_page, re.S).group(0)
     targets = re.findall(r'href="#([\w-]+)"', nav)
-    assert len(targets) == 9
+    assert len(targets) == 10
     for t in targets:
         assert f'id="{t}"' in built_page, t
 
@@ -263,3 +265,29 @@ def test_page_payload_is_rounded_but_faithful(built_page):
         for c_page, c_src in zip(data["pdp"][k].get("ice", []), v.get("ice", []), strict=True):
             assert all(abs(a - b) <= 1e-3 * abs(b) for a, b in zip(c_page, c_src, strict=True) if b)
     assert len(built_page.encode()) < 600_000
+
+
+def test_text_about_groups_matches_the_run(built_page, model_card):
+    """The page, memo and model card say in words what the committed run shows."""
+    fair = json.loads((C.REPORTS / "results.json").read_text())["fairness"]["ae_by_group"]
+    rows = fair["no_sex_no_credit"]["telematics_glm"]
+    out = [r for r in rows if r["lo"] > 1 or r["hi"] < 1]
+    assert out and {r["attribute"] for r in out} == {"Credit score"}
+    ae = {r["group"]: r for r in rows}
+    assert ae["Under 700"]["family_lo"] > 1 and ae["850+"]["hi"] < 1
+    assert ae["Under 700"]["ae"] > next(r["ae"] for r in fair["no_sex_no_credit"]["gbm"]
+                                        if r["group"] == "Under 700") > 1
+    assert not [r for r in fair["all_factors"]["telematics_glm"] if r["lo"] > 1 or r["hi"] < 1]
+    low, high = ("{ae:.2f} [{lo:.2f}, {hi:.2f}]".format(**ae[g]) for g in ("Under 700", "850+"))
+    assert f"under 700: their claims run at {low} times" in built_page
+    assert f"850 and up the figure is {high}" in built_page
+    assert f"under 700 (A/E {low})" in model_card and f"850 and up ({high})" in model_card
+    memo = (C.REPORTS / "memo.md").read_text(encoding="utf-8")
+    assert f"under 700 run at {low} times" in memo
+
+
+def test_section_references_point_at_their_section(built_page):
+    refs = re.findall(r'href="#([\w-]+)"[^>]*>[^<]*\(section (\d+)\)</a>', built_page)
+    assert refs
+    for target, number in refs:
+        assert re.search(rf'<h2 id="{target}"><span class="num">{number}</span>', built_page)

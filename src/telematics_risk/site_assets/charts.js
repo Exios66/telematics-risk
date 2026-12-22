@@ -402,7 +402,7 @@
         tiers.map((r, i) => [r.name, pct(r.share_drivers, 1), fmt(r.actual_freq, 3), fmt(r.trad_freq, 3), fmt(r.indicated_factor),
           fmt(r.Z_bs), fmt(r.credible_factor), fmt(r.lf_factor), fmt(fac[i]), fmt(P.relative_loss_ratio_before[String(r.tier)]), fmt(P.relative_loss_ratio_after[String(r.tier)])]),
         "tiers and pricing from the all-factor model");
-      table(tabHost, ["Model version", "Traditional GLM Gini", "GBM Gini", "Telematics lift"],
+      table(tabHost, ["Model version", "Traditional GLM Gini", "GBM Gini", "Difference"],
         Object.entries(F.variants).map(([k, v]) => [k.replaceAll("_", " "), fmt(v.gini_traditional_glm[0], 3), fmt(v.gini_gbm[0], 3), fmt(v.telematics_gini_lift, 3)]), "with and without contested factors");
     }
     ctl.addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return;
@@ -414,7 +414,7 @@
 
   /* ================= Chart 7: GLM relativities vs GBM partial dependence ================= */
   function chart7(host) {
-    const keys = ["tm_annual_miles", "Brake.08miles", "Annual.pct.driven", "Credit.score"];
+    const keys = ["tm_annual_miles", "Brake.08miles", "tm_days_driven_share", "Credit.score"];
     legend(host, [["s2", "Telematics GLM relativity"], ["s1", "GBM partial dependence"]]);
     const wrap = document.createElement("div"); wrap.className = "multiples two"; host.appendChild(wrap);
     keys.forEach((k, ki) => {
@@ -482,6 +482,35 @@
     table(host, ["Behaviour", "Fleet, per doubling", "95% interval", "Synthetic, per doubling", "95% interval"], keys.map((k) =>
       [name(k), fmt(fd[k].rate_ratio), `${fmt(fd[k].lo)}–${fmt(fd[k].hi)}`, fmt(comps[k].rate_ratio_per_doubling),
         `${fmt(comps[k].per_doubling_lo)}–${fmt(comps[k].per_doubling_hi)}`]), "common scale");
+  }
+
+  /* ================= Calibration by driver group ================= */
+  function chart9(host) {
+    const all = D.chart9.variants.all_factors, none = D.chart9.variants.no_sex_no_credit;
+    const nw = narrowHost(host), rowH = nw ? 48 : 34, sh = nw ? 8 : 0;
+    const vals = [...all, ...none].flatMap((r) => [r.lo, r.hi]), lo = Math.min(...vals) * 0.95, hi = Math.max(...vals) * 1.05;
+    /* round ticks in order of usefulness, skipping any closer than 38 px to one already kept */
+    const px = nw ? host.clientWidth - 22 : 514;
+    const ticks = [1, 0.5, 2, 0.75, 1.5, 1.25, 0.9, 1.1, 0.6].filter((v) => v > lo && v < hi)
+      .reduce((kept, v) => kept.every((k) => Math.abs(Math.log(v / k)) * px / Math.log(hi / lo) >= 38) ? [...kept, v] : kept, []);
+    legend(host, [["s1", "Filed model, all factors", "dot"], ["s2", "Refit without sex and credit", "ring"]]);
+    const f = frame(host, { width: 720, height: all.length * rowH + 56, fixedH: true, x: [lo, hi], xlog: true,
+      y: [all.length - 0.5, -0.5], margin: { l: nw ? 10 : 190, r: nw ? 12 : 16, b: 40, t: 8 }, yticks: [],
+      xlabel: "Actual-to-expected claims (log scale)", xticks: ticks.map((v) => [v, v]), aria: "Actual-to-expected claims by driver group" });
+    el("line", { x1: f.x(1), x2: f.x(1), y1: f.py[0], y2: f.py[1], class: "ref" }, f.g);
+    all.forEach((a, i) => {
+      const b = none[i], cy = f.y(i) + sh, label = `${a.attribute}: ${a.group}`;
+      if (nw) text(f.g, f.px[0], cy - 14, label, "tick halo", "start");
+      else text(f.g, f.px[0] - 10, cy + 4, label, "tick", "end");
+      el("line", { x1: f.x(a.lo), x2: f.x(a.hi), y1: cy - 5, y2: cy - 5, class: "whisker s1" }, f.g);
+      dot(f.g, f.x(a.ae), cy - 5, "s1", 5);
+      el("line", { x1: f.x(b.lo), x2: f.x(b.hi), y1: cy + 6, y2: cy + 6, class: "whisker s2" }, f.g);
+      el("circle", { cx: f.x(b.ae), cy: cy + 6, r: 5, class: "ring s2" }, f.g);
+      hoverTarget(f.g, { x: f.px[0], y: f.y(i) - rowH / 2, width: f.px[1] - f.px[0], height: rowH }, () =>
+        `<b>${label}</b><br><i class="key dot s1"></i>All factors ${fmt(a.ae)} [${fmt(a.lo)}, ${fmt(a.hi)}]<br><i class="key ring s2"></i>Without sex and credit ${fmt(b.ae)} [${fmt(b.lo)}, ${fmt(b.hi)}]<br>${a.claims.toLocaleString()} claims, ${a.drivers.toLocaleString()} drivers`);
+    });
+    table(host, ["Group", "Drivers", "Claims", "A/E, all factors", "95% interval", "A/E without sex and credit", "95% interval"], all.map((a, i) =>
+      [`${a.attribute}: ${a.group}`, a.drivers.toLocaleString(), a.claims, fmt(a.ae), `${fmt(a.lo)}–${fmt(a.hi)}`, fmt(none[i].ae), `${fmt(none[i].lo)}–${fmt(none[i].hi)}`]));
   }
 
   /* ================= Rate a driver: the filed GLM's telematics block ================= */
@@ -618,7 +647,7 @@
     draw();
   }
 
-  const charts = { chart1, chart2, chart3, chart4, chart5, chart6, chart7, chart8, rate };
+  const charts = { chart1, chart2, chart3, chart4, chart5, chart6, chart7, chart8, chart9, rate };
   const hosts = [...document.querySelectorAll("[data-chart]")];
   const widths = new Map();
   function render(host) { host.innerHTML = ""; widths.set(host, host.clientWidth); charts[host.dataset.chart](host); }

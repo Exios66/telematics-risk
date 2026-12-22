@@ -322,7 +322,7 @@ def chart6(t):
 
 def chart7(t):
     d = load("pdp_glm_vs_gbm")
-    keys = ["tm_annual_miles", "Brake.08miles", "Annual.pct.driven", "Credit.score"]
+    keys = ["tm_annual_miles", "Brake.08miles", "tm_days_driven_share", "Credit.score"]
     fig, axes = plt.subplots(1, 4, figsize=(12, 4.2))
     fig.subplots_adjust(top=0.72, bottom=0.16, left=0.06, right=0.99, wspace=0.25)
     for ax, k in zip(axes, keys, strict=True):
@@ -394,11 +394,36 @@ def chart8(t):
     return fig
 
 
+def chart9(t):
+    v = load("chart9_ae_by_group")["variants"]
+    rows = list(zip(v["all_factors"], v["no_sex_no_credit"], strict=True))[::-1]
+    fig, ax = plt.subplots(figsize=(8.5, 7.4))
+    fig.subplots_adjust(top=0.84, bottom=0.08, left=0.24, right=0.97)
+    for i, pair in enumerate(rows):
+        for r, dy, c, name in zip(pair, (0.17, -0.17), t["series"], (
+                "Filed model, all factors", "Refit without sex and credit"), strict=False):
+            ax.plot([r["lo"], r["hi"]], [i + dy] * 2, color=c, lw=1.5)
+            ring = {"mfc": "none", "mec": c, "ms": 7, "mew": 2} if dy < 0 else {
+                "color": c, "ms": 6, "mec": t["surface"], "mew": 1.5}
+            ax.plot(r["ae"], i + dy, "o", label=name if i == 0 else None, ls="none", **ring)
+    ax.axvline(1, color=t["axis"], lw=1)
+    ax.set_yticks(range(len(rows)), [f"{a['attribute']}: {a['group']}" for a, _ in rows],
+                  fontsize=9)
+    ax.set_ylim(-0.6, len(rows) - 0.4)
+    ax.grid(axis="y", visible=False)
+    ax.set_xlabel("Actual-to-expected claims, exact 95% Poisson interval")
+    ax.legend(loc="lower right", bbox_to_anchor=(1.0, 1.0), ncol=2, fontsize=9, frameon=False)
+    title(fig, t, "Is the filed model calibrated for every group?",
+          "Test set. Above 1.00, a group's claims exceed what the model expects.")
+    return fig
+
+
 CHARTS = {
     "chart1_frequency_by_band": chart1, "chart2_lorenz": chart2, "chart3_double_lift": chart3,
     "chart4_calibration": chart4, "chart5_shap_beeswarm": chart5,
     "chart5b_shap_waterfall": chart5b, "chart6_tiers_fairness": chart6,
     "chart7_glm_vs_gbm": chart7, "chart8_real_data_check": chart8,
+    "chart9_ae_by_group": chart9,
 }
 
 

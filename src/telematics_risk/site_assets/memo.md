@@ -2,11 +2,11 @@
 
 **To:** Head of Personal Auto Pricing · **From:** [[author]] · **Re:** Telematics risk tiers
 
-**Bottom line.** Driving data roughly doubles how well we can rank drivers by claim risk. A filable GLM with telematics terms captures [[glm_share_of_lift]] of the available gain. The score supports a five-tier UBI factor capped at 0.70 to 1.25. That factor only works if we rebalance the base rate: as designed, it gives [[share_disc]] of drivers a discount and loses [[prem_change]] of premium before rebalancing.
+**Bottom line.** Driving data roughly doubles how well we can rank drivers by claim risk. A filable GLM with telematics terms captures [[glm_share_of_lift]] of the total gain available from driving data and a more flexible model together. The score supports a five-tier UBI factor capped at 0.70 to 1.25. That factor only works if we rebalance the base rate: as designed, it gives [[share_disc]] of drivers a discount and loses [[prem_change]] of premium before rebalancing.
 
 ## What we found
 
-* **Lift.** On held-out drivers, the Gini (how well a model ranks risk; 0 is random) rises from [[g_trad]] on traditional factors to [[g_tel]] for the telematics GLM and [[g_gbm]] for a gradient-boosted model. The gain is +[[lift_gbm]] (95% interval [[lift_gbm_lo]] to [[lift_gbm_hi]]). Predictions are calibrated overall ([[ae_gbm]] actual-to-expected claims) and in the two riskiest deciles, which hold [[dec_top_claims]] of claims ([[dec_top_ae_lo]] to [[dec_top_ae_hi]]). The other eight deciles range from [[dec_rest_ae_lo]] to [[dec_rest_ae_hi]] on [[dec_rest_claims_lo]] to [[dec_rest_claims_hi]] claims each, too few to price on one by one.
+* **Lift.** On held-out drivers, the Gini (how well a model ranks risk; 0 is random) rises from [[g_trad]] on traditional factors to [[g_tel]] for the telematics GLM and [[g_gbm]] for a gradient-boosted model. The same boosted model without driving data scores [[g_gbm_trad]], so driving data itself is worth +[[lift_tm]] there (95% interval [[lift_tm_lo]] to [[lift_tm_hi]]) and +[[lift_tel]] in the GLM. Predictions are calibrated overall ([[ae_gbm]] actual-to-expected claims) and in the two riskiest deciles, which hold [[dec_top_claims]] of claims ([[dec_top_ae_lo]] to [[dec_top_ae_hi]]). The other eight deciles range from [[dec_rest_ae_lo]] to [[dec_rest_ae_hi]] on [[dec_rest_claims_lo]] to [[dec_rest_claims_hi]] claims each, too few to price on one by one.
 * **What drives it.** Mileage dominates, followed by [[shap_2]] and [[shap_3]]. Most of the GBM's extra lift over the GLM comes from flexibility on the same features, not new ones. The top three interactions add only +[[lift_int]] to the GLM.
 * **One feature to keep out.** Share of driving on Thursday ranks number [[thu_rank]] in importance. It has no behavioural rationale and is almost certainly an artifact of the synthetic data. It should not be filed, whatever it does to a holdout metric.
 
@@ -19,7 +19,11 @@
 
 ## Fairness and regulation
 
-Removing sex and credit score costs the traditional plan [[lost_trad_pct]] of its segmentation, but the telematics model only [[lost_gbm_pct]]. Driving behaviour can replace credit as a rating proxy where states restrict it. Pricing stays balanced by sex without either factor (GBM A/E [[ae_fem_gbm_nosex]] for women, [[ae_male_gbm_nosex]] for men). But [[migration]] of drivers change tier, and the telematics fields still predict sex with an AUC of [[sex_auc_tm]]. We should monitor outcomes by group, as the NAIC AI bulletin and Colorado SB21-169 expect.
+Removing sex and credit score costs the traditional plan [[lost_trad_pct]] of its segmentation, but the telematics model only [[lost_gbm_pct]]. So driving data can stand in for credit when *ranking* drivers, but not when pricing the lowest scores: without credit, claims from drivers scoring under 700 run at [[ae_low_glm_ci]] times what the filed model expects. Where a state bans credit, we should plan for that gap. Without either factor there is no evidence of mispricing by sex (GBM A/E [[ae_fem_gbm_nosex_ci]] for women, [[ae_male_gbm_nosex_ci]] for men). With every factor in it, the model we would file has [[grp_family_all]] of [[grp_n]] groups by sex, age, region and credit score out of line. But [[migration]] of drivers change tier, and the telematics fields still predict sex with an AUC of [[sex_auc_tm]]. We should monitor outcomes by group, as the NAIC AI bulletin and Colorado SB21-169 expect.
+
+## Running it
+
+The filed plan is saved as readable rating tables, and one command prices a file of drivers. A second checks each period for calibration, ranking, input drift and tier changes. A plain [[mon_ae_lo]] to [[mon_ae_hi]] tolerance band would raise a false alarm in [[mon_fa_fixed]] of periods this size; ours allows for claim volume and does so in [[mon_fa_rule]]. The trade-off is that Tier 1 has too few claims ([[mon_t1_claims]] expected) to confirm its discount in one period.
 
 ## Caveats and next steps
 
