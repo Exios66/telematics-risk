@@ -10,14 +10,14 @@ import pytest
 from conftest import make_fixture
 
 from telematics_risk import config as C
-from telematics_risk import data, datacard, pipeline, site
+from telematics_risk import data, datacard, monitor, pipeline, plots, score, site
 
 
 @pytest.fixture(scope="module")
 def run(tmp_path_factory):
-    """(results, reports folder) of a fast run on 20,000 generated policies."""
+    """(results, reports folder) of a fast run on 8,000 generated policies."""
     reports = tmp_path_factory.mktemp("reports")
-    df = make_fixture(20_000, seed=1)
+    df = make_fixture(8_000, seed=1)
     df["exposure"] = df["Duration"] / C.DAYS_PER_YEAR
     df["policy_id"] = np.arange(len(df))
     committed = C.FIGURES / "data" / "real_data_check.json"
@@ -58,6 +58,32 @@ def test_every_fairness_variant_is_reported(run):
     assert set(res["fairness"]["variants"]) == {"all_factors", "no_sex", "no_credit",
                                                 "no_sex_no_credit"}
     assert 0 <= res["fairness"]["proxy"]["sex_auc_from_telematics"] <= 1
+
+
+def test_group_calibration_covers_every_test_driver(run):
+    res, _ = run
+    for variant in res["fairness"]["ae_by_group"].values():
+        for rows in variant.values():
+            sex = [r for r in rows if r["attribute"] == "Sex"]
+            assert sum(r["drivers"] for r in sex) == res["data"]["split_sizes"]["test"]
+            assert all(r["lo"] <= r["ae"] <= r["hi"] for r in rows)
+
+
+def test_saved_plan_prices_and_monitors_a_raw_file(run, tmp_path):
+    res, reports = run
+    fp = res["filed_plan"]
+    assert fp["not_priced"] == 0 and fp["max_relative_error_score"] < 0.005
+    plan = ["--plan", str(reports / "filed_plan.json")]
+    f = tmp_path / "period.csv"
+    make_fixture(3000, seed=2).to_csv(f, index=False)
+    assert score.main([str(f), *plan, "--out", str(tmp_path / "scored.csv")]) == 0
+    assert monitor.main([str(f), *plan]) in (0, 1)
+
+
+def test_calibration_chart_draws(run, monkeypatch):
+    monkeypatch.setattr(plots, "DATA", run[1] / "figures" / "data")
+    plots.style(plots.THEMES["light"])
+    plots.plt.close(plots.chart9(plots.THEMES["light"]))
 
 
 def test_page_memo_and_model_card_build_from_a_fresh_run(run):

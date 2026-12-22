@@ -27,7 +27,7 @@ try { var t = localStorage.getItem("theme"); if (t === "dark" || t === "light") 
   <div class="bar-in">
     <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true"></span>Telematics Risk Model</a>
     <nav class="toc" aria-label="Sections">
-      <a href="#question">Question</a><a href="#data">Data</a><a href="#approach">Approach</a><a href="#results">Results</a><a href="#pricing">Pricing</a><a href="#fairness">Fairness</a><a href="#real-data">Real data</a><a href="#next">Next</a><a href="#glossary">Glossary</a>
+      <a href="#question">Question</a><a href="#data">Data</a><a href="#approach">Approach</a><a href="#results">Results</a><a href="#pricing">Pricing</a><a href="#fairness">Fairness</a><a href="#monitoring">Monitoring</a><a href="#real-data">Real data</a><a href="#next">Next</a><a href="#glossary">Glossary</a>
     </nav>
     <button id="theme-toggle" type="button">Dark mode</button>
   </div>
@@ -112,7 +112,7 @@ try { var t = localStorage.getItem("theme"); if (t === "dark" || t === "light") 
 [[metrics_rows]]
   </tbody>
 </table></div>
-<p>Where does the GBM's extra +[[lift_gbm_glm]] come from? A GBM restricted to the GLM's own eleven telematics features gets +[[lift_cur_glm]] over the GLM, so most of the gap is model flexibility on the same features. The remaining +[[lift_gbm_cur]] comes from the 28 raw device fields the GLM leaves out. Adding the top three GBM interactions to the GLM ([[int_terms]]) buys only +[[lift_int]]. The GBM's edge is spread across many small nonlinear effects, not a few interactions you could file.</p>
+<p>Where does the GBM's extra +[[lift_gbm_glm]] come from? A GBM restricted to the GLM's own eleven telematics features gets +[[lift_cur_glm]] over the GLM, so most of the gap is model flexibility on the same features. The remaining +[[lift_gbm_cur]] comes from giving the GBM every device field instead of those eleven features. Adding the top three GBM interactions to the GLM ([[int_terms]]) buys only +[[lift_int]]. The GBM's edge is spread across many small nonlinear effects, not a few interactions you could file.</p>
 
 <figure>
   <figcaption><b>Where the two models disagree, the GBM is closer</b><span>Double-lift chart, test set. Drivers are sorted by the ratio of GBM to GLM prediction; in each decile, whichever line tracks Actual is the better model.</span></figcaption>
@@ -168,22 +168,43 @@ try { var t = localStorage.getItem("theme"); if (t === "dark" || t === "light") 
   <figcaption><b>Rate a driver with the filed model</b><span>The filed GLM's eleven telematics inputs, each with its relativity to the book median. Their product, normalized to average ×1.00 weighted by traditional expected claims, sets the tier.</span></figcaption>
   <div data-chart="rate"></div>
 </figure>
+<p><b>Pricing a file of drivers.</b> The whole filed plan is saved as rating tables in <a href="[[repo]]/blob/main/reports/filed_plan.json">one readable JSON file</a>: a base frequency, one curve or level table for each of its [[plan_factors]] factors, the caps, the tier edges and the filed factors. One command prices a CSV of drivers with it, and gives a reason instead of a price for any row with a missing or impossible value. On the [[plan_drivers]] raw test drivers it puts [[plan_agree]] in the fitted model's tier.</p>
+<pre class="repro"><code>python -m telematics_risk.score drivers.csv --out scored.csv</code></pre>
 <p>How a program would use it: as a single filed rating factor (the tier) inside the GLM rating plan; as a renewal discount once a driver has enough monitored miles; as driver feedback (the waterfall above, translated into "your mileage and braking moved your score"); and through metrics a product analyst would own: enrolment and opt-out rates, loss ratio by tier, tier migration at renewal, and <b>self-selection</b>. Safe drivers opt in first, which flatters early results, so early loss ratios should be compared against matched non-enrolled drivers, not the whole book.</p>
 
 <!-- 7. Fairness -->
 <h2 id="fairness"><span class="num">6</span>Fairness, regulation and limits</h2>
 <p>About half of U.S. states have adopted the NAIC model bulletin on insurers' use of AI (December 2023). Colorado's SB21-169 requires insurers to test external data and models for unfair discrimination. Several states restrict or ban credit-based insurance scores, and some ban gender, in auto rating. So every model here was rebuilt without sex, without credit, and without both.</p>
 <ul>
-  <li><b>Telematics makes the contested factors nearly redundant.</b> Dropping both costs the traditional GLM [[lost_trad]] Gini ([[lost_trad_pct]] of its segmentation) but the telematics GBM only [[lost_gbm]] ([[lost_gbm_pct]]). This is the strongest argument in the case study: driving behaviour can replace proxies like credit.</li>
-  <li><b>Pricing stays fair by sex after removal.</b> Without sex or credit, the traditional GLM's actual-to-expected is [[ae_fem_trad_nosex]] for women and [[ae_male_trad_nosex]] for men; the GBM's is [[ae_fem_gbm_nosex]] and [[ae_male_gbm_nosex]].</li>
+  <li><b>Telematics makes the contested factors nearly redundant.</b> Dropping both costs the traditional GLM [[lost_trad]] Gini ([[lost_trad_pct]] of its segmentation) but the telematics GBM only [[lost_gbm]] ([[lost_gbm_pct]]; paired 95% intervals [[lost_trad_ci]] and [[lost_gbm_ci]]). This is the strongest argument in the case study: driving behaviour can replace proxies like credit.</li>
+  <li><b>No evidence of mispricing by sex after removal.</b> Without sex or credit, the traditional GLM's actual-to-expected is [[ae_fem_trad_nosex_ci]] for women and [[ae_male_trad_nosex_ci]] for men; the GBM's is [[ae_fem_gbm_nosex_ci]] and [[ae_male_gbm_nosex_ci]]. The brackets are 95% intervals: this test set could not rule out a gap of several points either way.</li>
   <li><b>But individuals move.</b> [[migration]] of drivers change UBI tier when the contested factors are removed, so the change is a product decision with winners and losers, not a free lunch.</li>
-  <li><b>The filed GLM behaves the same way.</b> Dropping both factors costs the telematics GLM [[lost_glm]] Gini ([[lost_glm_pct]] of its segmentation). Its actual-to-expected without them is [[ae_fem_glm_nosex]] for women and [[ae_male_glm_nosex]] for men, and [[glm_migration]] of drivers change GLM tier. That low migration is structural, not a sign of a fairer model: the GLM tier depends only on its telematics terms, while the GBM tier is a ratio to a traditional plan that itself changes when the factors are removed.</li>
+  <li><b>The filed GLM behaves the same way.</b> Dropping both factors costs the telematics GLM [[lost_glm]] Gini ([[lost_glm_pct]] of its segmentation). Its actual-to-expected without them is [[ae_fem_glm_nosex_ci]] for women and [[ae_male_glm_nosex_ci]] for men, and [[glm_migration]] of drivers change GLM tier. That low migration is structural, not a sign of a fairer model: the GLM tier depends only on its telematics terms, while the GBM tier is a ratio to a traditional plan that itself changes when the factors are removed.</li>
   <li><b>Proxies are moderate, not absent.</b> The telematics fields predict sex with an AUC of [[sex_auc_tm]] (all non-contested features: [[sex_auc_all]]) and explain [[credit_r2_tm]] of the variance in credit score. That is the test Colorado-style rules ask for, and it argues for monitoring outcomes by group, not just removing columns.</li>
 </ul>
+<figure>
+  <figcaption><b>Is the filed model calibrated for every group?</b><span>Actual-to-expected claims on the test set by sex, age, region and credit score, with exact 95% Poisson intervals. 1.00 means the group's claims match what the model expects.</span></figcaption>
+  <div data-chart="chart9"></div>
+</figure>
+<p>With all factors in the model, [[grp_out_all]] of the [[grp_n]] groups have a 95% interval that misses 1.00, and [[grp_family_all]] do once the intervals allow for looking at [[grp_n]] groups at once. Without sex and credit it is [[grp_out_none]] and [[grp_family_none]]. The widest interval, for [[grp_widest]], runs from [[grp_widest_lo]] to [[grp_widest_hi]], so a real gap there could go unseen. All three models are tabulated in <a href="[[reports_url]]/tables/ae_by_group.csv">ae_by_group.csv</a>.</p>
 <p>Privacy: this dataset has no GPS traces, but a real program would still need data minimization (store derived scores, not raw trips, beyond a short window), explicit consent, and a clear policy on whether data can raise a price or only lower it.</p>
 
-<!-- 8. Real data -->
-<h2 id="real-data"><span class="num">7</span>Is it real? A check on real fleet data</h2>
+<!-- 8. Monitoring -->
+<h2 id="monitoring"><span class="num">7</span>Watching the plan after launch</h2>
+<p>A filed plan needs a routine check that it still fits. This one compares each period's drivers with the validation sample that set the tiers: are claims in line with expectations by tier and by group, does the score still rank drivers, have the inputs drifted, and are drivers changing tier at renewal?</p>
+<p><b>A fixed tolerance band doesn't work at this size.</b> The usual rule sends any tier or group outside [[mon_ae_lo]] to [[mon_ae_hi]] actual-to-expected to review. In [[mon_sims]] simulated periods of [[mon_drivers]] drivers where the model was exactly right, that rule raised at least one false alarm in [[mon_fa_fixed]] of them. So a cell here goes to review only if it is outside the band <i>and</i> its exact Poisson interval, adjusted for the [[mon_cells]] cells checked, excludes 1.00. That cuts false alarms to [[mon_fa_rule]].</p>
+<p><b>The cost is what it can miss.</b> Tier 1 expects only [[mon_t1_claims]] claims in a period this size, so even if its true frequency doubled, the check would catch it [[mon_t1_double]] of the time. In Tier 5, with [[mon_t5_claims]] expected claims, a 25% rise is caught [[mon_t5_quarter]] of the time and a 50% rise [[mon_t5_half]]. A cell outside the band without enough evidence is reported as "too few claims", never as passed. Low-claim tiers need several periods pooled before anyone can say they are priced right.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Monitoring checks on the test set"><table class="metrics">
+  <thead><tr><th>Check on the test set</th><th>Cell</th><th>Value</th><th>Interval</th><th>Limit</th><th>Result</th></tr></thead>
+  <tbody>
+[[monitor_rows]]
+  </tbody>
+</table></div>
+<p class="chart-note">The test set stands in for a first period. It comes from the same population as the validation sample, so anything sent to review here is a false alarm: [[mon_n_review]] of [[mon_n_checks]] checks were, and [[mon_n_few]] had too few claims to tell. Tier and group intervals are adjusted for the number of cells. Tier migration needs two periods per driver, which this data doesn't have; the command checks it when given last period's file.</p>
+<pre class="repro"><code>python -m telematics_risk.monitor this_period.csv --previous last_period.csv</code></pre>
+
+<!-- 9. Real data -->
+<h2 id="real-data"><span class="num">8</span>Is it real? A check on real fleet data</h2>
 <p>Synthetic results invite an obvious question: do they hold on real data? The <a href="https://data.mendeley.com/datasets/zf5zv7d8rs/1">Irish fleet telematics set</a> (Murphy et al., 2024, CC BY 4.0) has real driving data for [[rd_drivers]] commercial drivers and [[rd_claims]] at-fault claims: too few to train on, enough to ask whether the synthetic model's key behaviours separate real claimants.</p>
 <figure>
   <figcaption><b>The synthetic effects do not carry over</b><span>Top: each fleet behaviour's one-feature Poisson rate ratio per standard deviation of its own log rate, with 95% bootstrap intervals. Bottom: the three behaviours both sets record, as rate ratios per doubling in common units.</span></figcaption>
@@ -192,8 +213,8 @@ try { var t = localStorage.getItem("theme"); if (t === "dark" || t === "light") 
 <p>With [[rd_claims]] claims, a rate ratio of about [[rd_detect]] per SD is detectable at 80% power. A per-SD ratio uses each population's own spread, so the top panel screens the fleet's behaviours but cannot be compared with the synthetic set. For the three behaviours both sets record, the bottom panel uses one scale: the rate ratio per doubling, with the fleet's kilometres per week and events per 1,000 km converted to the synthetic set's annual miles and events per 1,000 miles. Mileage is [[rd_km_dbl]] ([[rd_km_dbl_lo]]–[[rd_km_dbl_hi]]) against [[syn_km_dbl]] in the synthetic set, harsh braking [[rd_hb_dbl]] ([[rd_hb_dbl_lo]]–[[rd_hb_dbl_hi]]) against [[syn_hb_dbl]], and harsh acceleration [[rd_ha_dbl]] ([[rd_ha_dbl_lo]]–[[rd_ha_dbl_hi]]) against [[syn_ha_dbl]]: [[rd_below]] of 3 fleet intervals sit wholly below the synthetic value. Two differences remain: the synthetic model has an exposure offset (policies differ in time on risk) and the fleet model none (one shared claim window), and the two devices count harsh events at their own thresholds. Per SD, only lane departures without indicating ([[rd_lane]]) and motorway share clear 1.0. In [[rd_tests]] tests at the 5% level, two or more hits would happen by chance about one time in seven.</p>
 <p>The caveats cut both ways. These are full-time commercial drivers (mileage varies little), they were coached on their driving during monitoring, and their claims cover 2020–2021 while the driving data starts in April 2021, so this tests "do drivers with a claim history drive differently?", not prediction. It doesn't prove the synthetic relationships wrong for personal auto. It does show they can't be assumed, and that any real program needs to re-learn its factors on its own data.</p>
 
-<!-- 9. Next -->
-<h2 id="next"><span class="num">8</span>What I'd do with an insurer's data</h2>
+<!-- 10. Next -->
+<h2 id="next"><span class="num">9</span>What I'd do with an insurer's data</h2>
 <ul>
   <li>Re-fit on real policy-years with a proper exposure base (and check the exposure assumption first, as here).</li>
   <li>Test night driving, phone handling and speeding against the limit, the features real programs lean on and this dataset lacks.</li>

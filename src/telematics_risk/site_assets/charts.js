@@ -484,6 +484,42 @@
         `${fmt(comps[k].per_doubling_lo)}–${fmt(comps[k].per_doubling_hi)}`]), "common scale");
   }
 
+  /* ================= Calibration by driver group ================= */
+  function chart9(host) {
+    const V = D.chart9.variants;
+    let ver = host.dataset.ver || "all_factors";
+    const ctl = document.createElement("div"); ctl.className = "controls"; host.appendChild(ctl);
+    ctl.innerHTML = `<span class="ctl-label">Filed model</span>
+      <button type="button" data-g="all_factors">All factors</button>
+      <button type="button" data-g="no_sex_no_credit">Without sex and credit</button>`;
+    const body = document.createElement("div"); host.appendChild(body);
+    const every = Object.values(V).flat().flatMap((r) => [r.lo, r.hi]);
+    const lo = Math.min(...every) * 0.95, hi = Math.max(...every) * 1.05; // one scale for both versions
+    function draw() {
+      host.dataset.ver = ver; body.innerHTML = "";
+      ctl.querySelectorAll("[data-g]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.g === ver));
+      const rows = V[ver], nw = narrowHost(host), rowH = nw ? 40 : 26, sh = nw ? 7 : 0;
+      const f = frame(body, { width: 720, height: rows.length * rowH + 56, fixedH: true, x: [lo, hi], xlog: true,
+        y: [rows.length - 0.5, -0.5], margin: { l: nw ? 10 : 190, r: nw ? 12 : 16, b: 40, t: 8 }, yticks: [],
+        xlabel: "Actual-to-expected claims (log scale)", xticks: [0.6, 0.7, 0.8, 0.9, 1, 1.1, 1.25, 1.5].filter((v) => v > lo && v < hi && !(nw && (v === 0.9 || v === 1.1))).map((v) => [v, v]),
+        aria: "Actual-to-expected claims by driver group" });
+      el("line", { x1: f.x(1), x2: f.x(1), y1: f.py[0], y2: f.py[1], class: "ref" }, f.g);
+      rows.forEach((r, i) => {
+        const cy = f.y(i) + sh, label = `${r.attribute}: ${r.group}`;
+        if (nw) text(f.g, f.px[0], cy - 12, label, "tick halo", "start");
+        else text(f.g, f.px[0] - 10, cy + 4, label, "tick", "end");
+        el("line", { x1: f.x(r.lo), x2: f.x(r.hi), y1: cy, y2: cy, class: "whisker s1" }, f.g);
+        dot(f.g, f.x(r.ae), cy, "s1", 5);
+        hoverTarget(f.g, { x: f.px[0], y: f.y(i) - rowH / 2, width: f.px[1] - f.px[0], height: rowH }, () =>
+          `<b>${label}</b><br>Actual-to-expected ${fmt(r.ae)} [${fmt(r.lo)}, ${fmt(r.hi)}]<br>${r.claims.toLocaleString()} claims, ${r.expected.toFixed(0)} expected, ${r.drivers.toLocaleString()} drivers`);
+      });
+      table(body, ["Group", "Drivers", "Claims", "Expected", "A/E", "95% interval", `Interval adjusted for ${rows.length} groups`], rows.map((r) =>
+        [`${r.attribute}: ${r.group}`, r.drivers.toLocaleString(), r.claims, r.expected.toFixed(1), fmt(r.ae), `${fmt(r.lo)}–${fmt(r.hi)}`, `${fmt(r.family_lo)}–${fmt(r.family_hi)}`]));
+    }
+    ctl.addEventListener("click", (e) => { const b = e.target.closest("[data-g]"); if (b) { ver = b.dataset.g; draw(); } });
+    draw();
+  }
+
   /* ================= Rate a driver: the filed GLM's telematics block ================= */
   /* Mirrors glm_score.interp_score: clamp each input, interpolate its log relativity linearly
      in the curve's grid space (log1p(scale·x) or x), sum, exponentiate, normalize. */
@@ -618,7 +654,7 @@
     draw();
   }
 
-  const charts = { chart1, chart2, chart3, chart4, chart5, chart6, chart7, chart8, rate };
+  const charts = { chart1, chart2, chart3, chart4, chart5, chart6, chart7, chart8, chart9, rate };
   const hosts = [...document.querySelectorAll("[data-chart]")];
   const widths = new Map();
   function render(host) { host.innerHTML = ""; widths.set(host, host.clientWidth); charts[host.dataset.chart](host); }

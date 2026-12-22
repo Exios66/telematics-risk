@@ -25,6 +25,8 @@ def make_fixture(n: int = 3000, seed: int = 0) -> pd.DataFrame:
     })
     for c in C.TELEMATICS:
         df[c] = rng.gamma(2.0, 1.0, n)
+        if c.startswith("Pct."):  # shares of driving, 0 to 1
+            df[c] = 1 - np.exp(-df[c] / 8)
     df["Annual.pct.driven"] = rng.uniform(0.01, 1, n)
     df["Total.miles.driven"] = rng.gamma(2.0, 2500, n) * df.Duration / 365
     df["Avgdays.week"] = rng.uniform(1, 7, n)

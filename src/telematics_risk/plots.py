@@ -394,11 +394,30 @@ def chart8(t):
     return fig
 
 
+def chart9(t):
+    rows = load("chart9_ae_by_group")["variants"]["all_factors"][::-1]
+    fig, ax = plt.subplots(figsize=(8.5, 6.2))
+    fig.subplots_adjust(top=0.85, bottom=0.1, left=0.24, right=0.97)
+    for i, r in enumerate(rows):
+        ax.plot([r["lo"], r["hi"]], [i, i], color=t["series"][0], lw=1.5)
+        ax.plot(r["ae"], i, "o", color=t["series"][0], ms=6, mec=t["surface"], mew=1.5)
+    ax.axvline(1, color=t["axis"], lw=1)
+    ax.set_yticks(range(len(rows)), [f"{r['attribute']}: {r['group']}" for r in rows], fontsize=9)
+    ax.grid(axis="y", visible=False)
+    ax.set_xlabel("Actual-to-expected claims, exact 95% Poisson interval")
+    miss = sum(r["lo"] > 1 or r["hi"] < 1 for r in rows)
+    title(fig, t, "Calibration of the filed model by driver group",
+          f"Test set. {miss or 'None'} of {len(rows)} intervals "
+          f"{'misses' if miss == 1 else 'miss'} 1.00, where claims match what the model expects.")
+    return fig
+
+
 CHARTS = {
     "chart1_frequency_by_band": chart1, "chart2_lorenz": chart2, "chart3_double_lift": chart3,
     "chart4_calibration": chart4, "chart5_shap_beeswarm": chart5,
     "chart5b_shap_waterfall": chart5b, "chart6_tiers_fairness": chart6,
     "chart7_glm_vs_gbm": chart7, "chart8_real_data_check": chart8,
+    "chart9_ae_by_group": chart9,
 }
 
 

@@ -233,11 +233,86 @@ def context() -> dict:
         "mon_gini_drop": f2(C.MONITORING["gini_drop_alert"]),
         "mon_migration": pc(C.MONITORING["tier_migration_alert"]),
         "mon_psi": f2(C.MONITORING["psi_alert"]), "mon_cadence": C.MONITORING["cadence"],
+        **_group_context(fair), **_monitor_context(r["monitoring"]),
+        "plan_factors": r["filed_plan"]["factors"],
+        "plan_drivers": f"{r['filed_plan']['test_drivers']:,}",
+        "plan_agree": _agree_text(r["filed_plan"]),
         "metrics_rows": _metrics_rows(fm),
         "exhibit_rows": _exhibit_rows(tiers, prog, eff),
         "reports_url": REPO_URL + "/tree/main/reports",
         "repo": REPO_URL,
     }
+
+
+def _count(n: int) -> str:
+    return "none" if n == 0 else str(n)
+
+
+def _agree_text(plan: dict) -> str:
+    miss = plan["tier_disagreements"]
+    return "every one" if miss == 0 else f"all but {miss:,}"
+
+
+def _ci(r: dict, d: int = 2) -> str:
+    return f"{r['ae']:.{d}f} [{r['lo']:.{d}f}, {r['hi']:.{d}f}]"
+
+
+def _group_context(fair: dict) -> dict:
+    """Actual-to-expected by driver group, with intervals, and the Gini lost with its interval."""
+    out = {}
+    for m, key in (("telematics_glm", "glm"), ("gbm", "gbm"), ("traditional_glm", "trad")):
+        rows = fair["ae_by_group"]["no_sex_no_credit"][m]
+        for sex, tag in (("Female", "fem"), ("Male", "male")):
+            out[f"ae_{tag}_{key}_nosex_ci"] = _ci(next(r for r in rows if r["group"] == sex))
+        _, lo, hi = fair["gini_lost_dropping_both_ci"][m]
+        out[f"lost_{key}_ci"] = f"{lo:.3f} to {hi:.3f}"
+    for v, tag in (("all_factors", "all"), ("no_sex_no_credit", "none")):
+        rows = fair["ae_by_group"][v]["telematics_glm"]
+        for lo, hi, name in (("lo", "hi", "out"), ("family_lo", "family_hi", "family")):
+            out[f"grp_{name}_{tag}"] = _count(sum(r[lo] > 1 or r[hi] < 1 for r in rows))
+    rows = fair["ae_by_group"]["all_factors"]["telematics_glm"]
+    wide = max(rows, key=lambda r: r["hi"] - r["lo"])
+    label = {"Age": "drivers aged {}", "Credit score": "credit scores of {}",
+             "Sex": "{} drivers", "Region": "{} drivers"}[wide["attribute"]]
+    out.update(
+        grp_n=len(rows), grp_out_all_cap=out["grp_out_all"].capitalize(),
+        grp_widest=label.format(wide["group"].replace("-", "–")).replace("of Under", "under"),
+        grp_widest_lo=f2(wide["lo"]), grp_widest_hi=f2(wide["hi"]),
+        group_rows_md="\n".join(f"| {r['attribute']}: {r['group']} | {r['drivers']:,} | "
+                                f"{r['claims']:.0f} | {_ci(r)} |" for r in rows))
+    return out
+
+
+def _monitor_context(mon: dict) -> dict:
+    p, rows = mon["performance"], mon["review"]
+    t1, t5 = p["power"]["1"], p["power"]["5"]
+    status = [r["status"] for r in rows]
+    return {
+        "mon_sims": f"{p['simulations']:,}", "mon_drivers": f"{p['drivers']:,}",
+        "mon_cells": p["cells"], "mon_fa_fixed": pc(p["false_alarm_fixed_band"]),
+        "mon_fa_rule": pc(p["false_alarm_rule"], 1),
+        "mon_t1_claims": f"{t1['expected_claims']:.0f}", "mon_t1_double": pc(t1["2"]),
+        "mon_t5_claims": f"{t5['expected_claims']:.0f}", "mon_t5_quarter": pc(t5["1.25"]),
+        "mon_t5_half": pc(t5["1.5"]), "mon_n_checks": len(rows),
+        "mon_n_review": _count(status.count("review")),
+        "mon_n_few": _count(status.count("too few claims")),
+        "monitor_rows": "\n".join(_monitor_row(r) for r in _condensed(rows))}
+
+
+def _condensed(rows: list[dict]) -> list[dict]:
+    """The page shows every calibration and ranking check but only the largest input drift."""
+    drift = [r for r in rows if r["check"].startswith("Input drift")]
+    top = max(drift, key=lambda r: r["value"])
+    return [r for r in rows if r not in drift] + [
+        {**top, "cell": f"Largest of {len(drift)} inputs: {top['cell']}"}]
+
+
+def _monitor_row(r: dict) -> str:
+    d = 2 if r["check"] == "Actual-to-expected" else 3
+    ci = "–" if r["lo"] is None else f"{r['lo']:.{d}f}–{r['hi']:.{d}f}"
+    return (f"<tr><td>{html.escape(r['check'])}</td><td>{html.escape(r['cell'])}</td>"
+            f"<td>{r['value']:.{d}f}</td><td>{ci}</td><td>{html.escape(r['limit'])}</td>"
+            f"<td>{r['status']}</td></tr>")
 
 
 def _effective_text(eff: dict) -> str:
@@ -335,6 +410,7 @@ def build(out: Path = OUT, reports: Path = C.REPORTS) -> Path:
         "chart3": _load("chart3_double_lift"), "chart4": _load("chart4_calibration"),
         "chart5": {**_slim_beeswarm(_load("chart5_shap")), "importance": _importance()},
         "chart6": _load("chart6_tiers_fairness"), "pdp": _slim_ice(_load("pdp_glm_vs_gbm")),
+        "chart9": _load("chart9_ae_by_group"),
         "realdata": _load("real_data_check"), "rate": _load("rate_a_driver"),
     }
     data_js = "window.CASE_DATA = " + json.dumps(payload, separators=(",", ":")) + ";"

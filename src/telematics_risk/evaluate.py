@@ -92,6 +92,13 @@ def garwood_interval(claims, exposure, alpha: float = 0.05):
     return lo, hi
 
 
+def ae_interval(claims, expected, alpha: float = 0.05):
+    """Actual-to-expected with its exact Poisson interval: (ratio, lower, upper). Expected claims
+    are taken as given, so model error is not in the interval."""
+    lo, hi = garwood_interval(claims, expected, alpha)
+    return np.asarray(claims, float) / np.asarray(expected, float), lo, hi
+
+
 def lift_table(y, mu, w, k: int = 10) -> pd.DataFrame:
     """Actual vs. expected frequency by predicted-frequency decile (equal exposure)."""
     y, mu, w = (np.asarray(a, float) for a in (y, mu, w))

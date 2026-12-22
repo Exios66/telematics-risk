@@ -19,7 +19,11 @@
 
 ## Fairness and regulation
 
-Removing sex and credit score costs the traditional plan [[lost_trad_pct]] of its segmentation, but the telematics model only [[lost_gbm_pct]]. Driving behaviour can replace credit as a rating proxy where states restrict it. Pricing stays balanced by sex without either factor (GBM A/E [[ae_fem_gbm_nosex]] for women, [[ae_male_gbm_nosex]] for men). But [[migration]] of drivers change tier, and the telematics fields still predict sex with an AUC of [[sex_auc_tm]]. We should monitor outcomes by group, as the NAIC AI bulletin and Colorado SB21-169 expect.
+Removing sex and credit score costs the traditional plan [[lost_trad_pct]] of its segmentation, but the telematics model only [[lost_gbm_pct]]. Driving behaviour can replace credit as a rating proxy where states restrict it. Without either factor there is no evidence of mispricing by sex (GBM A/E [[ae_fem_gbm_nosex_ci]] for women, [[ae_male_gbm_nosex_ci]] for men). In the model we would file, [[grp_family_all]] of [[grp_n]] groups by sex, age, region and credit score is out of line once we allow for checking that many. But [[migration]] of drivers change tier, and the telematics fields still predict sex with an AUC of [[sex_auc_tm]]. We should monitor outcomes by group, as the NAIC AI bulletin and Colorado SB21-169 expect.
+
+## Running it
+
+The filed plan is saved as readable rating tables, and one command prices a file of drivers. A second checks each period for calibration, ranking, input drift and tier changes. A plain [[mon_ae_lo]] to [[mon_ae_hi]] tolerance band would raise a false alarm in [[mon_fa_fixed]] of periods this size; ours allows for claim volume and does so in [[mon_fa_rule]]. The trade-off is that Tier 1 has too few claims ([[mon_t1_claims]] expected) to confirm its discount in one period.
 
 ## Caveats and next steps
 
